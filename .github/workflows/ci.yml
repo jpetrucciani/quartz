@@ -40,4 +40,4 @@ jobs:
           "$WRAPPED/bin/qz" config show
 
       - name: Run Python CLI unit tests
-        run: nix-shell --run "PYTHONPATH=python/src uv run --with pytest pytest python/tests/test_qz_cli.py -q"
+        run: nix-shell --run "PYTHONPATH=python/src uv run --with pytest --with pillow pytest python/tests/test_qz_cli.py -q"
