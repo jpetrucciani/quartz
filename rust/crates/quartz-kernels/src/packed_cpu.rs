@@ -1127,7 +1127,7 @@ unsafe fn strip_q8_m4_avx512(
 // =============================================================================
 
 #[cfg(target_arch = "x86_64")]
-#[inline(always)]
+#[inline]
 #[target_feature(enable = "avx2")]
 unsafe fn hsum256_ps(v: std::arch::x86_64::__m256) -> f32 {
     use std::arch::x86_64::*;

@@ -295,7 +295,8 @@ pub fn run_sparse_query_with_loops_metal_resident(
     let mut new_global_kv: HashMap<usize, (Vec<f32>, Vec<f32>, usize, usize)> = HashMap::new();
     let mut shared_sliding: Option<(Buffer, Buffer, usize, usize, usize)> = None;
 
-    let mut run_layer_metal = |layer_idx: usize,
+    let mut run_layer_metal = |g: &mut MetalInner,
+                               layer_idx: usize,
                                b_h: &Buffer,
                                record_kv: bool,
                                shared_sl: &mut Option<(Buffer, Buffer, usize, usize, usize)>|
@@ -309,10 +310,10 @@ pub fn run_sparse_query_with_loops_metal_resident(
         let store_kv = kv_mode == "store";
 
         let cb = g.queue.new_command_buffer().to_owned();
-        let b_in_ln = cached_norm_buf(&mut g, model, &format!("{pfx}.input_layernorm.weight"))?;
+        let b_in_ln = cached_norm_buf(g, model, &format!("{pfx}.input_layernorm.weight"))?;
         g.encode_rms_norm(&cb, b_h, Some(&b_in_ln), &b_normed, seq_q, d, eps);
-        linear_metal_named(&mut g, &cb, model, &format!("{pfx}.self_attn.q_proj.weight"), &b_normed, seq_q, &b_q_raw)?;
-        let b_q_nw = cached_norm_buf(&mut g, model, &format!("{pfx}.self_attn.q_norm.weight"))?;
+        linear_metal_named(g, &cb, model, &format!("{pfx}.self_attn.q_proj.weight"), &b_normed, seq_q, &b_q_raw)?;
+        let b_q_nw = cached_norm_buf(g, model, &format!("{pfx}.self_attn.q_norm.weight"))?;
         g.encode_rms_norm(&cb, &b_q_raw, Some(&b_q_nw), &b_q, seq_q * n_heads, head_dim, eps);
 
         if is_sliding {
@@ -321,9 +322,9 @@ pub fn run_sparse_query_with_loops_metal_resident(
                 let (sk, sv, skvh, tkv, lp) = shared_sl.as_ref().unwrap();
                 (sk.clone(), sv.clone(), *skvh, *tkv, *lp)
             } else {
-                linear_metal_named(&mut g, &cb, model, &format!("{pfx}.self_attn.k_proj.weight"), &b_normed, seq_q, &b_k_raw)?;
-                linear_metal_named(&mut g, &cb, model, &format!("{pfx}.self_attn.v_proj.weight"), &b_normed, seq_q, &b_v_raw)?;
-                let b_k_nw = cached_norm_buf(&mut g, model, &format!("{pfx}.self_attn.k_norm.weight"))?;
+                linear_metal_named(g, &cb, model, &format!("{pfx}.self_attn.k_proj.weight"), &b_normed, seq_q, &b_k_raw)?;
+                linear_metal_named(g, &cb, model, &format!("{pfx}.self_attn.v_proj.weight"), &b_normed, seq_q, &b_v_raw)?;
+                let b_k_nw = cached_norm_buf(g, model, &format!("{pfx}.self_attn.k_norm.weight"))?;
                 g.encode_rms_norm(&cb, &b_k_raw, Some(&b_k_nw), &b_k_new, seq_q * kv_heads, head_dim, eps);
                 g.encode_rope_1d(&cb, &b_k_new, &b_cos_sl, &b_sin_sl, seq_q, kv_heads, head_dim);
                 g.encode_rms_norm(&cb, &b_v_raw, None, &b_v_new, seq_q * kv_heads, head_dim, eps);
@@ -370,9 +371,9 @@ pub fn run_sparse_query_with_loops_metal_resident(
         } else {
             g.encode_quartz_lazy_prope(&cb, &b_q, &b_cos_fu, &b_sin_fu, seq_q, n_heads, head_dim, rope_angles_fu, hi_off_fu);
             if !is_kv_shared {
-                linear_metal_named(&mut g, &cb, model, &format!("{pfx}.self_attn.k_proj.weight"), &b_normed, seq_q, &b_k_raw)?;
-                linear_metal_named(&mut g, &cb, model, &format!("{pfx}.self_attn.v_proj.weight"), &b_normed, seq_q, &b_v_raw)?;
-                let b_k_nw = cached_norm_buf(&mut g, model, &format!("{pfx}.self_attn.k_norm.weight"))?;
+                linear_metal_named(g, &cb, model, &format!("{pfx}.self_attn.k_proj.weight"), &b_normed, seq_q, &b_k_raw)?;
+                linear_metal_named(g, &cb, model, &format!("{pfx}.self_attn.v_proj.weight"), &b_normed, seq_q, &b_v_raw)?;
+                let b_k_nw = cached_norm_buf(g, model, &format!("{pfx}.self_attn.k_norm.weight"))?;
                 g.encode_rms_norm(&cb, &b_k_raw, Some(&b_k_nw), &b_k_new, seq_q * kv_heads, head_dim, eps);
                 g.encode_rms_norm(&cb, &b_v_raw, None, &b_v_new, seq_q * kv_heads, head_dim, eps);
             }
@@ -497,18 +498,18 @@ pub fn run_sparse_query_with_loops_metal_resident(
 
         // O-proj + GeGLU MLP + layer_scalar on Metal
         let cb3 = g.queue.new_command_buffer().to_owned();
-        linear_metal_named(&mut g, &cb3, model, &format!("{pfx}.self_attn.o_proj.weight"), &b_attn_out, seq_q, &b_proj_tmp)?;
-        let b_pa_ln = cached_norm_buf(&mut g, model, &format!("{pfx}.post_attention_layernorm.weight"))?;
+        linear_metal_named(g, &cb3, model, &format!("{pfx}.self_attn.o_proj.weight"), &b_attn_out, seq_q, &b_proj_tmp)?;
+        let b_pa_ln = cached_norm_buf(g, model, &format!("{pfx}.post_attention_layernorm.weight"))?;
         g.encode_rms_norm(&cb3, &b_proj_tmp, Some(&b_pa_ln), &b_normed, seq_q, d, eps);
         g.encode_residual_add(&cb3, b_h, &b_normed, seq_q * d);
 
-        let b_pf_ln = cached_norm_buf(&mut g, model, &format!("{pfx}.pre_feedforward_layernorm.weight"))?;
+        let b_pf_ln = cached_norm_buf(g, model, &format!("{pfx}.pre_feedforward_layernorm.weight"))?;
         g.encode_rms_norm(&cb3, b_h, Some(&b_pf_ln), &b_normed, seq_q, d, eps);
-        let inter = linear_metal_named(&mut g, &cb3, model, &format!("{pfx}.mlp.gate_proj.weight"), &b_normed, seq_q, &b_gate)?;
-        linear_metal_named(&mut g, &cb3, model, &format!("{pfx}.mlp.up_proj.weight"), &b_normed, seq_q, &b_up)?;
+        let inter = linear_metal_named(g, &cb3, model, &format!("{pfx}.mlp.gate_proj.weight"), &b_normed, seq_q, &b_gate)?;
+        linear_metal_named(g, &cb3, model, &format!("{pfx}.mlp.up_proj.weight"), &b_normed, seq_q, &b_up)?;
         g.encode_geglu_tanh(&cb3, &b_gate, &b_up, seq_q * inter);
-        linear_metal_named(&mut g, &cb3, model, &format!("{pfx}.mlp.down_proj.weight"), &b_gate, seq_q, &b_proj_tmp)?;
-        let b_pff_ln = cached_norm_buf(&mut g, model, &format!("{pfx}.post_feedforward_layernorm.weight"))?;
+        linear_metal_named(g, &cb3, model, &format!("{pfx}.mlp.down_proj.weight"), &b_gate, seq_q, &b_proj_tmp)?;
+        let b_pff_ln = cached_norm_buf(g, model, &format!("{pfx}.post_feedforward_layernorm.weight"))?;
         g.encode_rms_norm(&cb3, &b_proj_tmp, Some(&b_pff_ln), &b_normed, seq_q, d, eps);
         g.encode_residual_add(&cb3, b_h, &b_normed, seq_q * d);
 
@@ -522,10 +523,10 @@ pub fn run_sparse_query_with_loops_metal_resident(
     };
 
     for li in 0..core_start.min(num_layers) {
-        run_layer_metal(li, &b_hidden, true, &mut shared_sliding)?;
+        run_layer_metal(&mut g, li, &b_hidden, true, &mut shared_sliding)?;
     }
     for li in core_start..core_end.min(num_layers) {
-        run_layer_metal(li, &b_hidden, true, &mut shared_sliding)?;
+        run_layer_metal(&mut g, li, &b_hidden, true, &mut shared_sliding)?;
     }
 
     let betas = model.tensor_f32("looped_core.beta").ok();
@@ -548,7 +549,7 @@ pub fn run_sparse_query_with_loops_metal_resident(
 
         let mut scratch_sl = shared_sliding.clone();
         for li in core_start..core_end.min(num_layers) {
-            run_layer_metal(li, &b_hidden, false, &mut scratch_sl)?;
+            run_layer_metal(&mut g, li, &b_hidden, false, &mut scratch_sl)?;
         }
         let cb_bl = g.queue.new_command_buffer().to_owned();
         if let Some(ref blg) = b_loop_logits {
@@ -562,7 +563,7 @@ pub fn run_sparse_query_with_loops_metal_resident(
     }
 
     for li in core_end..num_layers {
-        run_layer_metal(li, &b_hidden, true, &mut shared_sliding)?;
+        run_layer_metal(&mut g, li, &b_hidden, true, &mut shared_sliding)?;
     }
 
     let cb_fin = g.queue.new_command_buffer().to_owned();

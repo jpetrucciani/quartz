@@ -1017,10 +1017,19 @@ fn run_kernel_benchmarks(top_k: usize) -> Value {
     #[cfg(not(feature = "cuda"))]
     let cuda_bench: Option<Value> = None;
 
+    #[cfg(target_arch = "x86_64")]
+    let avx512_detected = std::is_x86_feature_detected!("avx512f");
+    #[cfg(not(target_arch = "x86_64"))]
+    let avx512_detected = false;
+    #[cfg(target_arch = "x86_64")]
+    let avx2_detected = std::is_x86_feature_detected!("avx2");
+    #[cfg(not(target_arch = "x86_64"))]
+    let avx2_detected = false;
+
     json!({
         "top_k": top_k,
-        "avx512_detected": cfg!(target_arch = "x86_64") && std::is_x86_feature_detected!("avx512f"),
-        "avx2_detected": cfg!(target_arch = "x86_64") && std::is_x86_feature_detected!("avx2"),
+        "avx512_detected": avx512_detected,
+        "avx2_detected": avx2_detected,
         "hot_tier_scan_scaling": scan_scaling,
         "block_sparse_attn_hd512_8heads_ms": (sparse_attn_ms * 1000.0).round() / 1000.0,
         "lazy_prope_25_1024tok_8heads_ms": (lazy_prope_1k_ms * 1000.0).round() / 1000.0,
