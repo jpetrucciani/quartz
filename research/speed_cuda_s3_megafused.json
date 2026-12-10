@@ -1,0 +1,50 @@
+{
+  "2b-q4_0:cuda": {
+    "backend": "cuda-nvrtc-resident",
+    "base_tok_s": 209.23,
+    "mtp_tok_s": 225.83,
+    "speedup_x": 1.079,
+    "ttft_ms": 25.5,
+    "lossless_exact": false,
+    "verify_steps": 43,
+    "accepted": 21,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 6972, 1657, 531],
+    "sys1_p50_ms": null
+  },
+  "2b-int8:cuda": {
+    "backend": "cuda-nvrtc-resident",
+    "base_tok_s": 182.52,
+    "mtp_tok_s": 210.46,
+    "speedup_x": 1.153,
+    "ttft_ms": 17.12,
+    "lossless_exact": true,
+    "verify_steps": 42,
+    "accepted": 23,
+    "first_8_ids": [236770, 236761, 138, 1018, 115863, 506, 16499, 53121],
+    "sys1_p50_ms": null
+  },
+  "4b-q4_0:cuda": {
+    "backend": "cuda-nvrtc-resident",
+    "base_tok_s": 142.35,
+    "mtp_tok_s": 161.66,
+    "speedup_x": 1.136,
+    "ttft_ms": 20.8,
+    "lossless_exact": false,
+    "verify_steps": 42,
+    "accepted": 23,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 2731, 531, 3904],
+    "sys1_p50_ms": null
+  },
+  "4b-int8:cuda": {
+    "backend": "cuda-nvrtc-resident",
+    "base_tok_s": 119.1,
+    "mtp_tok_s": 137.92,
+    "speedup_x": 1.158,
+    "ttft_ms": 22.0,
+    "lossless_exact": false,
+    "verify_steps": 43,
+    "accepted": 21,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 6972, 1657, 531],
+    "sys1_p50_ms": null
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "n": 111,
+  "sys1_t1_acc": 0.4955,
+  "sys1_first40_t1_acc": 0.3,
+  "sys1_first40_t2_acc": 0.3,
+  "adaptive_cascade_acc": 0.4955,
+  "adaptive_escalated_count": 71,
+  "adaptive_p50_ms": 1299.3,
+  "adaptive_p95_ms": 4451.5,
+  "by_family": {
+    "adversarial": {
+      "n": 6,
+      "sys1_acc": 1.0,
+      "cascade_acc": 1.0
+    },
+    "ambiguous": {
+      "n": 7,
+      "sys1_acc": 0.5714,
+      "cascade_acc": 0.5714
+    },
+    "judge_hard": {
+      "n": 17,
+      "sys1_acc": 0.6471,
+      "cascade_acc": 0.5882
+    },
+    "long_policy": {
+      "n": 19,
+      "sys1_acc": 0.3684,
+      "cascade_acc": 0.4211
+    },
+    "multi_hop": {
+      "n": 18,
+      "sys1_acc": 0.3889,
+      "cascade_acc": 0.3889
+    },
+    "probability": {
+      "n": 10,
+      "sys1_acc": 0.4,
+      "cascade_acc": 0.4
+    },
+    "routing_hard": {
+      "n": 5,
+      "sys1_acc": 1.0,
+      "cascade_acc": 1.0
+    },
+    "temporal_numeric": {
+      "n": 15,
+      "sys1_acc": 0.0667,
+      "cascade_acc": 0.0667
+    },
+    "tradeoff": {
+      "n": 6,
+      "sys1_acc": 0.3333,
+      "cascade_acc": 0.3333
+    },
+    "trap": {
+      "n": 8,
+      "sys1_acc": 1.0,
+      "cascade_acc": 1.0
+    }
+  }
+}

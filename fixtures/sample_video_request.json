@@ -1,0 +1,37 @@
+{
+  "request_id": "req_video_001",
+  "media": {
+    "text": "Security camera clip with audio: verify if this is a synthetic test pattern or a real break-in.",
+    "video_path": "fixtures/sample_video_4s.mp4",
+    "video_fps": 1.0,
+    "video_max_frames": 4,
+    "video_token_budget": 70,
+    "video_extract_audio": true
+  },
+  "schema": [
+    {
+      "id": "is_real_incident",
+      "type": "noul",
+      "question": "Does this video clip show a real physical security incident?",
+      "options": ["no", "yes"]
+    },
+    {
+      "id": "clip_category",
+      "type": "choice",
+      "question": "What best describes the attached video clip?",
+      "options": ["test_pattern_or_synthetic", "indoor_office", "outdoor_street", "vehicle_dashcam"]
+    },
+    {
+      "id": "alert_severity",
+      "type": "score",
+      "question": "Rate alert severity from 1 (benign) to 5 (critical).",
+      "options": ["1", "2", "3", "4", "5"]
+    },
+    {
+      "id": "sound_window",
+      "type": "time_span",
+      "modality": "audio",
+      "question": "When in the clip's audio track is the steady tone present?"
+    }
+  ]
+}

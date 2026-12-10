@@ -1,0 +1,46 @@
+{
+  "text_public": {},
+  "image_box_public": {
+    "quartz-4b-v8-int8": {
+      "n": 300,
+      "box_intelligence": 61.4,
+      "mean_iou": 0.614,
+      "acc_at_0_5": 0.6933,
+      "acc_at_0_75": 0.4867,
+      "ece_at_0_5": 0.1634,
+      "calibration": 67.32,
+      "box_capability_score": 64.36,
+      "full_image_baseline_intel": 12.08,
+      "http_p50_ms": 2098.9,
+      "http_p95_ms": 2747.64,
+      "lm_head_faulted": true,
+      "by_group": {
+        "coco/ref": {
+          "n": 70,
+          "box_intelligence": 66.01,
+          "acc_at_0_5": 0.7714
+        },
+        "coco/single": {
+          "n": 80,
+          "box_intelligence": 80.0,
+          "acc_at_0_5": 0.925
+        },
+        "coco/small": {
+          "n": 50,
+          "box_intelligence": 38.29,
+          "acc_at_0_5": 0.4
+        },
+        "doc/doc": {
+          "n": 50,
+          "box_intelligence": 46.39,
+          "acc_at_0_5": 0.44
+        },
+        "ui/ui": {
+          "n": 50,
+          "box_intelligence": 63.28,
+          "acc_at_0_5": 0.76
+        }
+      }
+    }
+  }
+}

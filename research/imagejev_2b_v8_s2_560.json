@@ -1,0 +1,87 @@
+{
+  "text_public": {},
+  "image_box_public": {
+    "quartz-2b-v8-int8": {
+      "n": 300,
+      "box_intelligence": 51.22,
+      "mean_iou": 0.5122,
+      "acc_at_0_5": 0.5667,
+      "acc_at_0_75": 0.3833,
+      "ece_at_0_5": 0.1165,
+      "calibration": 76.71,
+      "box_capability_score": 63.96,
+      "full_image_baseline_intel": 12.08,
+      "http_p50_ms": 413.83,
+      "http_p95_ms": 459.99,
+      "lm_head_faulted": true,
+      "by_group": {
+        "coco/ref": {
+          "n": 70,
+          "box_intelligence": 62.45,
+          "acc_at_0_5": 0.7429
+        },
+        "coco/single": {
+          "n": 80,
+          "box_intelligence": 74.82,
+          "acc_at_0_5": 0.85
+        },
+        "coco/small": {
+          "n": 50,
+          "box_intelligence": 30.42,
+          "acc_at_0_5": 0.34
+        },
+        "doc/doc": {
+          "n": 50,
+          "box_intelligence": 21.29,
+          "acc_at_0_5": 0.14
+        },
+        "ui/ui": {
+          "n": 50,
+          "box_intelligence": 48.47,
+          "acc_at_0_5": 0.52
+        }
+      }
+    },
+    "quartz-2b-v8-nvfp4": {
+      "n": 300,
+      "box_intelligence": 48.46,
+      "mean_iou": 0.4846,
+      "acc_at_0_5": 0.5333,
+      "acc_at_0_75": 0.32,
+      "ece_at_0_5": 0.0996,
+      "calibration": 80.09,
+      "box_capability_score": 64.28,
+      "full_image_baseline_intel": 12.08,
+      "http_p50_ms": 458.34,
+      "http_p95_ms": 527.71,
+      "lm_head_faulted": true,
+      "by_group": {
+        "coco/ref": {
+          "n": 70,
+          "box_intelligence": 60.83,
+          "acc_at_0_5": 0.7
+        },
+        "coco/single": {
+          "n": 80,
+          "box_intelligence": 72.88,
+          "acc_at_0_5": 0.8375
+        },
+        "coco/small": {
+          "n": 50,
+          "box_intelligence": 26.9,
+          "acc_at_0_5": 0.3
+        },
+        "doc/doc": {
+          "n": 50,
+          "box_intelligence": 19.33,
+          "acc_at_0_5": 0.12
+        },
+        "ui/ui": {
+          "n": 50,
+          "box_intelligence": 42.78,
+          "acc_at_0_5": 0.46
+        }
+      }
+    }
+  }
+}

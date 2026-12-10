@@ -1,0 +1,1441 @@
+{
+  "h2o_lightning_4b": {
+    "endpoint": "http://h2o-node.example.internal:8015",
+    "model": "h2oai/h2o-lightning-4b",
+    "easy": {
+      "tier": "easy",
+      "n": 48,
+      "n_scored": 48,
+      "errors": 0,
+      "correct": 48,
+      "accuracy": 1.0,
+      "chance_baseline": 0.2844,
+      "chance_corrected_intelligence": 100.0,
+      "ece_10bin": 0.0405,
+      "calibration_score": 91.9,
+      "brier": 0.0028,
+      "probability_fidelity": null,
+      "http_p50_ms": 35.46,
+      "http_p95_ms": 39.3,
+      "server_p50_ms": 33.35,
+      "server_p95_ms": 37.03,
+      "wall_s": 1.57,
+      "decisions_per_s": 30.52,
+      "input_tokens": 6100,
+      "input_tok_per_s": 3878.5,
+      "per_family": {
+        "extraction": {
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0
+        },
+        "fact": {
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0
+        },
+        "tool_selection": {
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0
+        }
+      }
+    },
+    "original": {
+      "tier": "original",
+      "n": 72,
+      "n_scored": 72,
+      "errors": 0,
+      "correct": 71,
+      "accuracy": 0.9861,
+      "chance_baseline": 0.3111,
+      "chance_corrected_intelligence": 97.98,
+      "ece_10bin": 0.0679,
+      "calibration_score": 86.42,
+      "brier": 0.0336,
+      "probability_fidelity": null,
+      "http_p50_ms": 35.82,
+      "http_p95_ms": 37.04,
+      "server_p50_ms": 33.6,
+      "server_p95_ms": 34.7,
+      "wall_s": 2.4,
+      "decisions_per_s": 30.02,
+      "input_tokens": 9628,
+      "input_tok_per_s": 4013.9,
+      "per_family": {
+        "adequacy": {
+          "n": 12,
+          "correct": 11,
+          "accuracy": 0.9167
+        },
+        "extraction": {
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0
+        },
+        "ordinal": {
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0
+        },
+        "policy": {
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0
+        },
+        "routing": {
+          "n": 12,
+          "correct": 12,
+          "accuracy": 1.0
+        }
+      }
+    },
+    "hard_public": {
+      "tier": "hard_public",
+      "n": 111,
+      "n_scored": 111,
+      "errors": 0,
+      "correct": 86,
+      "accuracy": 0.7748,
+      "chance_baseline": 0.3362,
+      "chance_corrected_intelligence": 66.07,
+      "ece_10bin": 0.0634,
+      "calibration_score": 87.32,
+      "brier": 0.2955,
+      "probability_fidelity": null,
+      "http_p50_ms": 113.61,
+      "http_p95_ms": 469.49,
+      "server_p50_ms": 111.3,
+      "server_p95_ms": 466.5,
+      "wall_s": 20.07,
+      "decisions_per_s": 5.53,
+      "input_tokens": 135253,
+      "input_tok_per_s": 6740.4,
+      "per_family": {
+        "adversarial": {
+          "n": 6,
+          "correct": 6,
+          "accuracy": 1.0
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 6,
+          "accuracy": 0.8571
+        },
+        "judge_hard": {
+          "n": 17,
+          "correct": 12,
+          "accuracy": 0.7059
+        },
+        "long_policy": {
+          "n": 19,
+          "correct": 14,
+          "accuracy": 0.7368
+        },
+        "multi_hop": {
+          "n": 18,
+          "correct": 15,
+          "accuracy": 0.8333
+        },
+        "probability": {
+          "n": 10,
+          "correct": 10,
+          "accuracy": 1.0
+        },
+        "routing_hard": {
+          "n": 5,
+          "correct": 5,
+          "accuracy": 1.0
+        },
+        "temporal_numeric": {
+          "n": 15,
+          "correct": 5,
+          "accuracy": 0.3333
+        },
+        "tradeoff": {
+          "n": 6,
+          "correct": 5,
+          "accuracy": 0.8333
+        },
+        "trap": {
+          "n": 8,
+          "correct": 8,
+          "accuracy": 1.0
+        }
+      }
+    },
+    "summary_http": {
+      "overall_acc": 0.8874,
+      "overall_correct": 205,
+      "intelligence_v13_public": 85.08,
+      "calibration_hard_public": 87.32,
+      "capability_score_public": 86.2,
+      "speed_score_own_gpu": 93.04,
+      "jevbench_v13_composite_public_est": 81.78
+    },
+    "summary_server_lat": {
+      "overall_acc": 0.8874,
+      "overall_correct": 205,
+      "intelligence_v13_public": 85.08,
+      "calibration_hard_public": 87.32,
+      "capability_score_public": 86.2,
+      "speed_score_own_gpu": 93.22,
+      "jevbench_v13_composite_public_est": 81.82
+    },
+    "throughput": {
+      "c1": {
+        "concurrency": 1,
+        "n": 32,
+        "wall_s": 1.134,
+        "decisions_per_s": 28.23,
+        "input_tok_per_s": 3773.0,
+        "p50_ms": 36.52,
+        "p95_ms": 37.17
+      },
+      "c4": {
+        "concurrency": 4,
+        "n": 32,
+        "wall_s": 0.772,
+        "decisions_per_s": 41.45,
+        "input_tok_per_s": 5540.5,
+        "p50_ms": 96.86,
+        "p95_ms": 98.22
+      },
+      "c8": {
+        "concurrency": 8,
+        "n": 32,
+        "wall_s": 0.664,
+        "decisions_per_s": 48.22,
+        "input_tok_per_s": 6445.2,
+        "p50_ms": 160.58,
+        "p95_ms": 179.42
+      }
+    }
+  },
+  "quartz_4b_v8_pure_s1": {
+    "model": "quartz-4b-v8-int8",
+    "mode": "pure_s1",
+    "easy": {
+      "tier": "easy",
+      "n": 48,
+      "n_scored": 48,
+      "correct": 48,
+      "accuracy": 1.0,
+      "chance_baseline": 0.2844,
+      "chance_corrected_intelligence": 100.0,
+      "ece_10bin": 0.0789,
+      "calibration_score": 84.21,
+      "probability_fidelity": null,
+      "escalated": 0,
+      "escalation_rate": 0.0,
+      "tier3_escalated": 0,
+      "tier3_rate": 0.0,
+      "s2_parsed": 0,
+      "s2_changed": 0,
+      "http_p50_ms": 44.51,
+      "http_p95_ms": 70.63,
+      "per_family": {
+        "extraction": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "fact": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "tool_selection": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        }
+      },
+      "wall_s": 6.37,
+      "decisions_per_s": 7.54
+    },
+    "original": {
+      "tier": "original",
+      "n": 72,
+      "n_scored": 72,
+      "correct": 64,
+      "accuracy": 0.8889,
+      "chance_baseline": 0.3111,
+      "chance_corrected_intelligence": 83.87,
+      "ece_10bin": 0.2229,
+      "calibration_score": 55.42,
+      "probability_fidelity": null,
+      "escalated": 0,
+      "escalation_rate": 0.0,
+      "tier3_escalated": 0,
+      "tier3_rate": 0.0,
+      "s2_parsed": 0,
+      "s2_changed": 0,
+      "http_p50_ms": 42.24,
+      "http_p95_ms": 54.88,
+      "per_family": {
+        "adequacy": {
+          "n": 12,
+          "correct": 11,
+          "escalated": 0,
+          "accuracy": 0.9167
+        },
+        "extraction": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "ordinal": {
+          "n": 12,
+          "correct": 9,
+          "escalated": 0,
+          "accuracy": 0.75
+        },
+        "policy": {
+          "n": 12,
+          "correct": 11,
+          "escalated": 0,
+          "accuracy": 0.9167
+        },
+        "routing": {
+          "n": 12,
+          "correct": 9,
+          "escalated": 0,
+          "accuracy": 0.75
+        }
+      },
+      "wall_s": 3.19,
+      "decisions_per_s": 22.54
+    },
+    "hard_public": {
+      "tier": "hard_public",
+      "n": 111,
+      "n_scored": 111,
+      "correct": 52,
+      "accuracy": 0.4685,
+      "chance_baseline": 0.3362,
+      "chance_corrected_intelligence": 19.93,
+      "ece_10bin": 0.1193,
+      "calibration_score": 76.13,
+      "probability_fidelity": null,
+      "escalated": 0,
+      "escalation_rate": 0.0,
+      "tier3_escalated": 0,
+      "tier3_rate": 0.0,
+      "s2_parsed": 0,
+      "s2_changed": 0,
+      "http_p50_ms": 91.42,
+      "http_p95_ms": 427.05,
+      "per_family": {
+        "adversarial": {
+          "n": 6,
+          "correct": 6,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 2,
+          "escalated": 0,
+          "accuracy": 0.2857
+        },
+        "judge_hard": {
+          "n": 17,
+          "correct": 9,
+          "escalated": 0,
+          "accuracy": 0.5294
+        },
+        "long_policy": {
+          "n": 19,
+          "correct": 6,
+          "escalated": 0,
+          "accuracy": 0.3158
+        },
+        "multi_hop": {
+          "n": 18,
+          "correct": 7,
+          "escalated": 0,
+          "accuracy": 0.3889
+        },
+        "probability": {
+          "n": 10,
+          "correct": 6,
+          "escalated": 0,
+          "accuracy": 0.6
+        },
+        "routing_hard": {
+          "n": 5,
+          "correct": 5,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "temporal_numeric": {
+          "n": 15,
+          "correct": 1,
+          "escalated": 0,
+          "accuracy": 0.0667
+        },
+        "tradeoff": {
+          "n": 6,
+          "correct": 2,
+          "escalated": 0,
+          "accuracy": 0.3333
+        },
+        "trap": {
+          "n": 8,
+          "correct": 8,
+          "escalated": 0,
+          "accuracy": 1.0
+        }
+      },
+      "wall_s": 19.63,
+      "decisions_per_s": 5.65
+    },
+    "summary": {
+      "overall_acc": 0.71,
+      "overall_correct": 164,
+      "intelligence_v13_public": 60.37,
+      "calibration_hard_public": 76.13,
+      "capability_score_public": 68.25,
+      "speed_score_own_gpu": 92.15,
+      "jevbench_v13_composite_public_est": 72.36
+    },
+    "throughput": {
+      "c1": {
+        "concurrency": 1,
+        "n": 32,
+        "wall_s": 1.153,
+        "decisions_per_s": 27.76,
+        "input_tok_per_s": 2478.9,
+        "p50_ms": 35.85,
+        "p95_ms": 38.87
+      },
+      "c4": {
+        "concurrency": 4,
+        "n": 32,
+        "wall_s": 1.136,
+        "decisions_per_s": 28.17,
+        "input_tok_per_s": 2516.3,
+        "p50_ms": 142.09,
+        "p95_ms": 148.25
+      },
+      "c8": {
+        "concurrency": 8,
+        "n": 32,
+        "wall_s": 1.195,
+        "decisions_per_s": 26.78,
+        "input_tok_per_s": 2391.4,
+        "p50_ms": 295.7,
+        "p95_ms": 306.66
+      }
+    }
+  },
+  "quartz_4b_v8_flagship_moe_retool": {
+    "model": "quartz-4b-v8-int8",
+    "mode": "flagship_text_moe_retool",
+    "easy": {
+      "tier": "easy",
+      "n": 48,
+      "n_scored": 48,
+      "correct": 48,
+      "accuracy": 1.0,
+      "chance_baseline": 0.2844,
+      "chance_corrected_intelligence": 100.0,
+      "ece_10bin": 0.0789,
+      "calibration_score": 84.21,
+      "probability_fidelity": null,
+      "escalated": 0,
+      "escalation_rate": 0.0,
+      "tier3_escalated": 0,
+      "tier3_rate": 0.0,
+      "s2_parsed": 0,
+      "s2_changed": 0,
+      "http_p50_ms": 37.77,
+      "http_p95_ms": 41.45,
+      "per_family": {
+        "extraction": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "fact": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "tool_selection": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        }
+      },
+      "wall_s": 1.85
+    },
+    "original": {
+      "tier": "original",
+      "n": 72,
+      "n_scored": 72,
+      "correct": 71,
+      "accuracy": 0.9861,
+      "chance_baseline": 0.3111,
+      "chance_corrected_intelligence": 97.98,
+      "ece_10bin": 0.1381,
+      "calibration_score": 72.39,
+      "probability_fidelity": null,
+      "escalated": 33,
+      "escalation_rate": 0.4583,
+      "tier3_escalated": 0,
+      "tier3_rate": 0.0,
+      "s2_parsed": 33,
+      "s2_changed": 0,
+      "http_p50_ms": 40.74,
+      "http_p95_ms": 2000.59,
+      "per_family": {
+        "adequacy": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 6,
+          "accuracy": 1.0
+        },
+        "extraction": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 2,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 5,
+          "accuracy": 1.0
+        },
+        "ordinal": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 9,
+          "accuracy": 1.0
+        },
+        "policy": {
+          "n": 12,
+          "correct": 11,
+          "escalated": 5,
+          "accuracy": 0.9167
+        },
+        "routing": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 6,
+          "accuracy": 1.0
+        }
+      },
+      "wall_s": 41.86
+    },
+    "hard_public": {
+      "tier": "hard_public",
+      "n": 111,
+      "n_scored": 111,
+      "correct": 80,
+      "accuracy": 0.7207,
+      "chance_baseline": 0.3362,
+      "chance_corrected_intelligence": 57.93,
+      "ece_10bin": 0.0577,
+      "calibration_score": 88.45,
+      "probability_fidelity": null,
+      "escalated": 76,
+      "escalation_rate": 0.6847,
+      "tier3_escalated": 0,
+      "tier3_rate": 0.0,
+      "s2_parsed": 76,
+      "s2_changed": 0,
+      "http_p50_ms": 4627.8,
+      "http_p95_ms": 15482.8,
+      "per_family": {
+        "adversarial": {
+          "n": 6,
+          "correct": 6,
+          "escalated": 3,
+          "accuracy": 1.0
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 6,
+          "escalated": 6,
+          "accuracy": 0.8571
+        },
+        "judge_hard": {
+          "n": 17,
+          "correct": 16,
+          "escalated": 12,
+          "accuracy": 0.9412
+        },
+        "long_policy": {
+          "n": 19,
+          "correct": 14,
+          "escalated": 18,
+          "accuracy": 0.7368
+        },
+        "multi_hop": {
+          "n": 18,
+          "correct": 12,
+          "escalated": 18,
+          "accuracy": 0.6667
+        },
+        "probability": {
+          "n": 10,
+          "correct": 6,
+          "escalated": 0,
+          "accuracy": 0.6
+        },
+        "routing_hard": {
+          "n": 5,
+          "correct": 5,
+          "escalated": 2,
+          "accuracy": 1.0
+        },
+        "temporal_numeric": {
+          "n": 15,
+          "correct": 5,
+          "escalated": 12,
+          "accuracy": 0.3333
+        },
+        "tradeoff": {
+          "n": 6,
+          "correct": 2,
+          "escalated": 2,
+          "accuracy": 0.3333
+        },
+        "trap": {
+          "n": 8,
+          "correct": 8,
+          "escalated": 3,
+          "accuracy": 1.0
+        }
+      },
+      "wall_s": 612.86
+    },
+    "summary": {
+      "overall_acc": 0.8615,
+      "overall_correct": 199,
+      "intelligence_v13_public": 81.68,
+      "calibration_hard_public": 88.45,
+      "capability_score_public": 85.07,
+      "speed_score_own_gpu": 80.17,
+      "jevbench_v13_composite_public_est": 78.25
+    }
+  },
+  "quartz_4b_v8_int8_chat_speed": {
+    "decode_64tok_ms": 260.66,
+    "decode_tok_per_s": 245.5,
+    "prefill_tokens": 3791,
+    "prefill_1tok_ms": 378.81,
+    "prefill_tok_per_s": 10007.7
+  },
+  "quartz_4b_v8_nvfp4_pure_s1": {
+    "model": "quartz-4b-v8-nvfp4",
+    "mode": "pure_s1",
+    "easy": {
+      "tier": "easy",
+      "n": 48,
+      "n_scored": 48,
+      "correct": 48,
+      "accuracy": 1.0,
+      "chance_baseline": 0.2844,
+      "chance_corrected_intelligence": 100.0,
+      "ece_10bin": 0.0971,
+      "calibration_score": 80.58,
+      "probability_fidelity": null,
+      "escalated": 0,
+      "escalation_rate": 0.0,
+      "tier3_escalated": 0,
+      "tier3_rate": 0.0,
+      "s2_parsed": 0,
+      "s2_changed": 0,
+      "http_p50_ms": 43.33,
+      "http_p95_ms": 67.64,
+      "per_family": {
+        "extraction": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "fact": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "tool_selection": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        }
+      },
+      "wall_s": 4.9,
+      "decisions_per_s": 9.79
+    },
+    "original": {
+      "tier": "original",
+      "n": 72,
+      "n_scored": 72,
+      "correct": 66,
+      "accuracy": 0.9167,
+      "chance_baseline": 0.3111,
+      "chance_corrected_intelligence": 87.9,
+      "ece_10bin": 0.2579,
+      "calibration_score": 48.43,
+      "probability_fidelity": null,
+      "escalated": 0,
+      "escalation_rate": 0.0,
+      "tier3_escalated": 0,
+      "tier3_rate": 0.0,
+      "s2_parsed": 0,
+      "s2_changed": 0,
+      "http_p50_ms": 41.1,
+      "http_p95_ms": 52.04,
+      "per_family": {
+        "adequacy": {
+          "n": 12,
+          "correct": 11,
+          "escalated": 0,
+          "accuracy": 0.9167
+        },
+        "extraction": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "intent": {
+          "n": 12,
+          "correct": 11,
+          "escalated": 0,
+          "accuracy": 0.9167
+        },
+        "ordinal": {
+          "n": 12,
+          "correct": 10,
+          "escalated": 0,
+          "accuracy": 0.8333
+        },
+        "policy": {
+          "n": 12,
+          "correct": 12,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "routing": {
+          "n": 12,
+          "correct": 10,
+          "escalated": 0,
+          "accuracy": 0.8333
+        }
+      },
+      "wall_s": 3.12,
+      "decisions_per_s": 23.11
+    },
+    "hard_public": {
+      "tier": "hard_public",
+      "n": 111,
+      "n_scored": 111,
+      "correct": 55,
+      "accuracy": 0.4955,
+      "chance_baseline": 0.3362,
+      "chance_corrected_intelligence": 24.0,
+      "ece_10bin": 0.0833,
+      "calibration_score": 83.34,
+      "probability_fidelity": null,
+      "escalated": 0,
+      "escalation_rate": 0.0,
+      "tier3_escalated": 0,
+      "tier3_rate": 0.0,
+      "s2_parsed": 0,
+      "s2_changed": 0,
+      "http_p50_ms": 84.73,
+      "http_p95_ms": 402.72,
+      "per_family": {
+        "adversarial": {
+          "n": 6,
+          "correct": 6,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "ambiguous": {
+          "n": 7,
+          "correct": 3,
+          "escalated": 0,
+          "accuracy": 0.4286
+        },
+        "judge_hard": {
+          "n": 17,
+          "correct": 11,
+          "escalated": 0,
+          "accuracy": 0.6471
+        },
+        "long_policy": {
+          "n": 19,
+          "correct": 6,
+          "escalated": 0,
+          "accuracy": 0.3158
+        },
+        "multi_hop": {
+          "n": 18,
+          "correct": 8,
+          "escalated": 0,
+          "accuracy": 0.4444
+        },
+        "probability": {
+          "n": 10,
+          "correct": 5,
+          "escalated": 0,
+          "accuracy": 0.5
+        },
+        "routing_hard": {
+          "n": 5,
+          "correct": 5,
+          "escalated": 0,
+          "accuracy": 1.0
+        },
+        "temporal_numeric": {
+          "n": 15,
+          "correct": 1,
+          "escalated": 0,
+          "accuracy": 0.0667
+        },
+        "tradeoff": {
+          "n": 6,
+          "correct": 2,
+          "escalated": 0,
+          "accuracy": 0.3333
+        },
+        "trap": {
+          "n": 8,
+          "correct": 8,
+          "escalated": 0,
+          "accuracy": 1.0
+        }
+      },
+      "wall_s": 18.99,
+      "decisions_per_s": 5.85
+    },
+    "summary": {
+      "overall_acc": 0.7316,
+      "overall_correct": 169,
+      "intelligence_v13_public": 63.63,
+      "calibration_hard_public": 83.34,
+      "capability_score_public": 73.49,
+      "speed_score_own_gpu": 92.29,
+      "jevbench_v13_composite_public_est": 75.02
+    },
+    "throughput": {
+      "c1": {
+        "concurrency": 1,
+        "n": 32,
+        "wall_s": 1.14,
+        "decisions_per_s": 28.08,
+        "input_tok_per_s": 2507.9,
+        "p50_ms": 35.48,
+        "p95_ms": 37.57
+      },
+      "c8": {
+        "concurrency": 8,
+        "n": 32,
+        "wall_s": 1.116,
+        "decisions_per_s": 28.66,
+        "input_tok_per_s": 2559.9,
+        "p50_ms": 270.24,
+        "p95_ms": 287.97
+      }
+    }
+  },
+  "jevbench_v1422_2b_to_9b_peers": [
+    {
+      "rank": 1,
+      "key": "imajev_4b",
+      "display": "Imajev-4B",
+      "underlying": "",
+      "v14_score": 67.37,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 80.35,
+      "p50_ms_raw": 39.6,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 2,
+      "key": "plumb-4b",
+      "display": "Plumb-4B (crh225, JevK5 v0.2 + LoRA)",
+      "underlying": "",
+      "v14_score": 65.84,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 75.49,
+      "p50_ms_raw": 16.5,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 3,
+      "key": "decider-4b-v2",
+      "display": "decider-4b v2 (Mapika)",
+      "underlying": "",
+      "v14_score": 64.13,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 75.0,
+      "p50_ms_raw": 17.5,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 7,
+      "key": "hopper",
+      "display": "Hopper",
+      "underlying": "Qwen3.5-4B plus HopitAI/hopper LoRA",
+      "v14_score": 59.43,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 79.06,
+      "p50_ms_raw": 128.8,
+      "hard_p50_ms": 134.1
+    },
+    {
+      "rank": 9,
+      "key": "reflex-4b",
+      "display": "reflex 4B (kshetrajna12)",
+      "underlying": "Qwen/Qwen3.5-4B + kshetrajna12/reflex-qwen3.5-4b-lora",
+      "v14_score": 53.99,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 70.41,
+      "p50_ms_raw": 1799.7,
+      "hard_p50_ms": 1870.9
+    },
+    {
+      "rank": 12,
+      "key": "metask-jev-4b",
+      "display": "metask-jev-4b",
+      "underlying": "Qwen3.5-4B merged r16 LoRA, candidate-logit readout",
+      "v14_score": 47.78,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 66.9,
+      "p50_ms_raw": 65.7,
+      "hard_p50_ms": 85.6
+    },
+    {
+      "rank": 13,
+      "key": "semif-qwen3.5-4b",
+      "display": "SemIf, formerly OpenJev (Qwen3.5-4B, TheoLeeCJ)",
+      "underlying": "Qwen/Qwen3.5-4B (frozen, BF16)",
+      "v14_score": 47.69,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 66.76,
+      "p50_ms_raw": 198.0,
+      "hard_p50_ms": 223.2
+    },
+    {
+      "rank": 14,
+      "key": "jobe-qwen3.5-4b",
+      "display": "Jobe Qwen3.5-4B (frozen)",
+      "underlying": "Qwen/Qwen3.5-4B frozen BF16 backbone",
+      "v14_score": 46.94,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 66.1,
+      "p50_ms_raw": 134.6,
+      "hard_p50_ms": 138.7
+    },
+    {
+      "rank": 15,
+      "key": "localjev-qwen3.5-4b",
+      "display": "local-jev Qwen3.5-4B",
+      "underlying": "Qwen/Qwen3.5-4B text model, zero-shot next-token letter probabilities",
+      "v14_score": 46.8,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 73.3,
+      "p50_ms_raw": 707.6,
+      "hard_p50_ms": 775.0
+    },
+    {
+      "rank": 16,
+      "key": "system-one-open",
+      "display": "system-one-open (Gemma 4 E2B LoRA on an L4)",
+      "underlying": "google/gemma-4-E2B-it + LoRA",
+      "v14_score": 45.11,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 54.87,
+      "p50_ms_raw": 651.7,
+      "hard_p50_ms": 677.7
+    },
+    {
+      "rank": 17,
+      "key": "spark-s1-4b-v6",
+      "display": "spark-s1-4b-v6 (Open Spark Jev, abhishek085)",
+      "underlying": "Qwen/Qwen3.5-4B with a LoRA, read at the option-letter logits with a fitted temperature (n",
+      "v14_score": 44.62,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 47.58,
+      "p50_ms_raw": 314.3,
+      "hard_p50_ms": 319.9
+    },
+    {
+      "rank": 18,
+      "key": "malkuth-4b",
+      "display": "Malkuth-4B (newfull5, Kev post-train)",
+      "underlying": "",
+      "v14_score": 44.45,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 61.49,
+      "p50_ms_raw": 88.6,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 20,
+      "key": "qwen3-reranker-4b",
+      "display": "Qwen3-Reranker-4B",
+      "underlying": "4B instruction-aware generative reranker",
+      "v14_score": 43.49,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 65.22,
+      "p50_ms_raw": 130.2,
+      "hard_p50_ms": 262.6
+    },
+    {
+      "rank": 21,
+      "key": "decider-35b-a3b",
+      "display": "decider-35b-a3b (Mapika)",
+      "underlying": "Qwen3.5-35B-A3B-Base with a trained decision readout, 34.7B parameters / 3B active",
+      "v14_score": 41.18,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 65.28,
+      "p50_ms_raw": 291.9,
+      "hard_p50_ms": 311.8
+    },
+    {
+      "rank": 22,
+      "key": "raw-qwen3-4b-instruct-2507",
+      "display": "Raw Qwen3 4B Instruct 2507 direct logits",
+      "underlying": "Qwen3-4B-Instruct-2507 BF16",
+      "v14_score": 40.95,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 29.1,
+      "p50_ms_raw": 82.4,
+      "hard_p50_ms": 105.3
+    },
+    {
+      "rank": 23,
+      "key": "opensourcejev-qwen35-4b-q4km",
+      "display": "OpenSourceJev (Qwen3.5-4B Q4_K_M, native llama.cpp)",
+      "underlying": "",
+      "v14_score": 40.87,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 60.33,
+      "p50_ms_raw": null,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 24,
+      "key": "zerank-2",
+      "display": "ZeroEntropy zerank-2",
+      "underlying": "Qwen3-Reranker-derived 4B cross-encoder",
+      "v14_score": 40.21,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 75.76,
+      "p50_ms_raw": 126.6,
+      "hard_p50_ms": 233.9
+    },
+    {
+      "rank": 26,
+      "key": "malkuth-2b",
+      "display": "Malkuth-2B (newfull5, Kev post-train)",
+      "underlying": "",
+      "v14_score": 38.93,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 53.47,
+      "p50_ms_raw": 45.0,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 28,
+      "key": "jev-qwen3.5-9b-base-nvfp4",
+      "display": "JEV Qwen3.5-9B Base NVFP4",
+      "underlying": "Qwen3.5-9B Base NVFP4 with compact BF16 decision head",
+      "v14_score": 37.7,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 67.67,
+      "p50_ms_raw": 19.6,
+      "hard_p50_ms": 31.7
+    },
+    {
+      "rank": 30,
+      "key": "kev-4b",
+      "display": "kev 4B (research preview)",
+      "underlying": "Qwen3-4B-Base + LoRA + learned pointer head; jaredpalmer/kev-4b",
+      "v14_score": 36.14,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 39.64,
+      "p50_ms_raw": 550.2,
+      "hard_p50_ms": 718.3
+    },
+    {
+      "rank": 31,
+      "key": "decision-2b",
+      "display": "Decision 2B (FlyMy.AI, v59)",
+      "underlying": "openbmb/MiniCPM5-2B with a trained LoRA adapter and pointer head (26.2M trainable paramete",
+      "v14_score": 35.8,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 74.13,
+      "p50_ms_raw": 189.0,
+      "hard_p50_ms": 264.4
+    },
+    {
+      "rank": 32,
+      "key": "qwen35-9b-jev-data-mix-v2",
+      "display": "Qwen3.5-9B Jev-like data-mix v2",
+      "underlying": "",
+      "v14_score": 35.24,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 61.35,
+      "p50_ms_raw": null,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 38,
+      "key": "open-alternative-jev",
+      "display": "open-alternative-jev (Qwen3.5-4B, IkerMoel)",
+      "underlying": "Qwen/Qwen3.5-4B (frozen, BF16)",
+      "v14_score": 33.24,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 58.69,
+      "p50_ms_raw": 206.9,
+      "hard_p50_ms": 241.2
+    },
+    {
+      "rank": 39,
+      "key": "jev-local",
+      "display": "jev-local (Qwen3.5-9B)",
+      "underlying": "Qwen/Qwen3.5-9B, frozen, per-option mean log-probability",
+      "v14_score": 32.54,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 64.18,
+      "p50_ms_raw": 1045.0,
+      "hard_p50_ms": 1378.5
+    },
+    {
+      "rank": 41,
+      "key": "decider-2b",
+      "display": "decider-2b (Mapika)",
+      "underlying": "Qwen3.5-2B-Base with a trained decision readout, 1.9B",
+      "v14_score": 30.74,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 43.49,
+      "p50_ms_raw": 260.8,
+      "hard_p50_ms": 267.5
+    },
+    {
+      "rank": 45,
+      "key": "standardone-8b",
+      "display": "Standard One 8B (Standard Thinking)",
+      "underlying": "",
+      "v14_score": 29.07,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 65.85,
+      "p50_ms_raw": 23.8,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 47,
+      "key": "openjev-sglang",
+      "display": "openjev-sglang (Qwen3.6-35B-A3B on SGLang)",
+      "underlying": "Qwen3.6-35B-A3B",
+      "v14_score": 27.65,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 69.24,
+      "p50_ms_raw": 677.7,
+      "hard_p50_ms": 693.6
+    },
+    {
+      "rank": 51,
+      "key": "kev-8b",
+      "display": "kev 8B (research preview)",
+      "underlying": "Qwen3-8B-Base + LoRA + learned pointer head; jaredpalmer/kev-8b",
+      "v14_score": 25.56,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 40.17,
+      "p50_ms_raw": 590.4,
+      "hard_p50_ms": 762.8
+    },
+    {
+      "rank": 52,
+      "key": "jevone",
+      "display": "JevOne",
+      "underlying": "Qwen3.6-35B-A3B BF16 with JevOne bidirectional option-logit mapping",
+      "v14_score": 25.51,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 77.6,
+      "p50_ms_raw": 86.7,
+      "hard_p50_ms": 109.5
+    },
+    {
+      "rank": 53,
+      "key": "typecastlm",
+      "display": "typecastlm (Mikhail Gribov, Qwen3.5-4B computed head)",
+      "underlying": "",
+      "v14_score": 25.28,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 62.09,
+      "p50_ms_raw": 27.9,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 54,
+      "key": "simplejev-qwen3.6-35b-a3b",
+      "display": "SimpleJev Qwen3.6-35B-A3B",
+      "underlying": "Qwen3.6-35B-A3B through SimpleJev's direct-logit classifier",
+      "v14_score": 24.86,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 59.8,
+      "p50_ms_raw": 852.0,
+      "hard_p50_ms": 876.5
+    },
+    {
+      "rank": 56,
+      "key": "raw-qwen3-8b",
+      "display": "Raw Qwen3 8B direct logits",
+      "underlying": "Qwen3-8B BF16",
+      "v14_score": 23.68,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 24.1,
+      "p50_ms_raw": 84.9,
+      "hard_p50_ms": 150.3
+    },
+    {
+      "rank": 57,
+      "key": "system-one-sg",
+      "display": "system-one (Qwen3-8B, Sean Goedecke)",
+      "underlying": "Qwen/Qwen3-8B (frozen, BF16), the model of the author's demos",
+      "v14_score": 23.37,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 32.83,
+      "p50_ms_raw": 166.1,
+      "hard_p50_ms": 207.0
+    },
+    {
+      "rank": 62,
+      "key": "nimble-9b",
+      "display": "Bespoke Nimble 9B (Bespoke Labs)",
+      "underlying": "bespokelabs/Bespoke-Nimble-9B (LoRA, adapter unchanged since 93ec5d6), merged into Qwen/Qw",
+      "v14_score": 18.66,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 56.45,
+      "p50_ms_raw": 388.9,
+      "hard_p50_ms": 444.2
+    },
+    {
+      "rank": 65,
+      "key": "raw-qwen3-1.7b",
+      "display": "Raw Qwen3 1.7B direct logits",
+      "underlying": "Qwen3-1.7B BF16",
+      "v14_score": 18.06,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 24.29,
+      "p50_ms_raw": 66.6,
+      "hard_p50_ms": 72.4
+    },
+    {
+      "rank": 67,
+      "key": "jevact",
+      "display": "JevAct (einptein, jev1-2b-v2)",
+      "underlying": "the author's own checkpoint model/jev1-2b-v2/checkpoint-45000-67.53 over a Qwen3.5-2B base",
+      "v14_score": 16.93,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 55.06,
+      "p50_ms_raw": 399.3,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 71,
+      "key": "mghafiri-qwen3.5-0.8b-decision-model",
+      "display": "Qwen3.5-0.8B Decision Model (Mourad Ghafiri)",
+      "underlying": "Qwen3.5-0.8B-Base fine-tuned as a JevLite decision model with per-question calibration",
+      "v14_score": 14.54,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 68.23,
+      "p50_ms_raw": 7150.2,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 74,
+      "key": "smalljev",
+      "display": "smalljev semantic-v9",
+      "underlying": "MiniCPM5-2B-Base, 2.5B dense, with LoRA and native semantic decision heads",
+      "v14_score": 12.31,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 59.18,
+      "p50_ms_raw": 413.8,
+      "hard_p50_ms": 420.5
+    },
+    {
+      "rank": 77,
+      "key": "open-jev-zefan-9b",
+      "display": "Open-Jev 9B (Zefan Cai)",
+      "underlying": "Qwen3.5-9B plus rank-8 LoRA and trained scalar decision head",
+      "v14_score": 11.2,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 61.78,
+      "p50_ms_raw": 754.9,
+      "hard_p50_ms": 795.3
+    },
+    {
+      "rank": 78,
+      "key": "open-jev-zefan-2b",
+      "display": "Open-Jev 2B (Zefan Cai)",
+      "underlying": "Qwen3.5-2B plus rank-8 LoRA and trained scalar decision head",
+      "v14_score": 9.98,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 55.27,
+      "p50_ms_raw": 664.7,
+      "hard_p50_ms": 697.8
+    },
+    {
+      "rank": 80,
+      "key": "clm-8b",
+      "display": "CLM-8B (Contrastive-LM, clm-latest)",
+      "underlying": "",
+      "v14_score": 8.57,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 39.81,
+      "p50_ms_raw": 16.8,
+      "hard_p50_ms": null
+    },
+    {
+      "rank": 81,
+      "key": "simplejev-qwen3.5-0.8b",
+      "display": "SimpleJev (Qwen3.5-0.8B, CPU)",
+      "underlying": "Qwen3.5-0.8B through SimpleJev native assistant-prefill option-logit scorer",
+      "v14_score": 7.46,
+      "v13_score": null,
+      "hard_acc": null,
+      "std_acc": null,
+      "cal_score": 49.07,
+      "p50_ms_raw": 3993.8,
+      "hard_p50_ms": 8088.5
+    }
+  ]
+}

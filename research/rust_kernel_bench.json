@@ -1,0 +1,90 @@
+{
+  "avx2_detected": true,
+  "avx512_detected": true,
+  "block_sparse_attn_hd512_8heads_ms": 7.098,
+  "cold_slab_compression_ratio": 3.97,
+  "cold_slab_fp32_bytes_per_64tok": 524288,
+  "cold_slab_int8_bytes_per_64tok": 132096,
+  "cold_slab_int8_max_abs_err": 0.0028346478939056396,
+  "cuda_nvrtc_bench": {
+    "backend": "cuda-nvrtc-rtx5090",
+    "block_sparse_attn_hd512_fused_int8_prope_8heads_ms": 0.6199,
+    "hot_tier_scan_scaling_cuda": [
+      {
+        "context_tokens": 32768,
+        "cuda_scan_ms_all_4_unique_layers": 0.0743,
+        "cuda_scan_ms_per_layer": 0.0186,
+        "num_blocks": 512
+      },
+      {
+        "context_tokens": 131072,
+        "cuda_scan_ms_all_4_unique_layers": 0.0767,
+        "cuda_scan_ms_per_layer": 0.0192,
+        "num_blocks": 2048
+      },
+      {
+        "context_tokens": 262144,
+        "cuda_scan_ms_all_4_unique_layers": 0.1073,
+        "cuda_scan_ms_per_layer": 0.0268,
+        "num_blocks": 4096
+      },
+      {
+        "context_tokens": 524288,
+        "cuda_scan_ms_all_4_unique_layers": 0.2413,
+        "cuda_scan_ms_per_layer": 0.0603,
+        "num_blocks": 8192
+      },
+      {
+        "context_tokens": 1048576,
+        "cuda_scan_ms_all_4_unique_layers": 0.4122,
+        "cuda_scan_ms_per_layer": 0.103,
+        "num_blocks": 16384
+      }
+    ]
+  },
+  "hot_tier_scan_scaling": [
+    {
+      "context_tokens": 32768,
+      "hot_keys_4layers_mb_fp16": 3.0,
+      "num_blocks": 512,
+      "scan_ms_all_4_unique_layers": 0.18,
+      "scan_ms_per_layer": 0.045
+    },
+    {
+      "context_tokens": 131072,
+      "hot_keys_4layers_mb_fp16": 12.0,
+      "num_blocks": 2048,
+      "scan_ms_all_4_unique_layers": 0.431,
+      "scan_ms_per_layer": 0.108
+    },
+    {
+      "context_tokens": 262144,
+      "hot_keys_4layers_mb_fp16": 24.0,
+      "num_blocks": 4096,
+      "scan_ms_all_4_unique_layers": 0.986,
+      "scan_ms_per_layer": 0.246
+    },
+    {
+      "context_tokens": 524288,
+      "hot_keys_4layers_mb_fp16": 48.0,
+      "num_blocks": 8192,
+      "scan_ms_all_4_unique_layers": 5.965,
+      "scan_ms_per_layer": 1.491
+    },
+    {
+      "context_tokens": 1048576,
+      "hot_keys_4layers_mb_fp16": 96.0,
+      "num_blocks": 16384,
+      "scan_ms_all_4_unique_layers": 6.731,
+      "scan_ms_per_layer": 1.683
+    }
+  ],
+  "lazy_prope_25_1024tok_8heads_ms": 0.859,
+  "nosa_lru_decode_128steps": {
+    "hit_rate": 0.9619,
+    "hits": 7880,
+    "misses": 312,
+    "total_ms": 25.41
+  },
+  "top_k": 16
+}

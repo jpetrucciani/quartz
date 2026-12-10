@@ -1,0 +1,74 @@
+{
+  "name": "quartz-2b-v1",
+  "kind": "quartz",
+  "base_hf": "google/gemma-4-E2B-it",
+  "system1_standard": {
+    "boolq": {
+      "accuracy": 0.84,
+      "macro_f1": 0.8246,
+      "ece": 0.0473,
+      "brier": 0.1171,
+      "num_decisions": 500,
+      "mean_latency_ms": 19.07
+    },
+    "dbpedia_14": {
+      "accuracy": 0.95,
+      "macro_f1": 0.9488,
+      "ece": 0.0741,
+      "brier": 0.0074,
+      "num_decisions": 500,
+      "mean_latency_ms": 13.1
+    },
+    "arc_challenge": {
+      "accuracy": 0.7167,
+      "macro_f1": 0.713,
+      "ece": 0.1105,
+      "brier": 0.1053,
+      "num_decisions": 300,
+      "mean_latency_ms": 13.94
+    },
+    "contract_nli": {
+      "accuracy": 0.5279,
+      "macro_f1": 0.4707,
+      "ece": 0.0728,
+      "brier": 0.2086,
+      "num_decisions": 680,
+      "mean_latency_ms": 95.94
+    },
+    "quality": {
+      "accuracy": 0.3612,
+      "macro_f1": 0.3605,
+      "ece": 0.0994,
+      "brier": 0.1831,
+      "num_decisions": 443,
+      "mean_latency_ms": 111.68
+    }
+  },
+  "niah_sparse": {
+    "L=1024": {
+      "exact_first_tok_acc": 1.0,
+      "needle_block_recall": 1.0,
+      "mean_ms": 65.9
+    },
+    "L=4096": {
+      "exact_first_tok_acc": 1.0,
+      "needle_block_recall": 1.0,
+      "mean_ms": 225.1
+    },
+    "L=16384": {
+      "exact_first_tok_acc": 1.0,
+      "needle_block_recall": 1.0,
+      "mean_ms": 1601.4
+    }
+  },
+  "system2": {
+    "gsm8k": {
+      "gsm8k_exact": 0.38,
+      "n": 50
+    },
+    "json_valid_rate": 1.0,
+    "json_schema_exact_rate": 0.6,
+    "n_json": 20
+  },
+  "elapsed_sec": 113.2
+}

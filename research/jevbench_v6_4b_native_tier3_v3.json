@@ -1,0 +1,199 @@
+{
+  "model": "quartz-4b-v6-int8",
+  "conf_threshold": 0.75,
+  "easy": {
+    "tier": "easy",
+    "n": 48,
+    "n_scored": 48,
+    "correct": 48,
+    "accuracy": 1.0,
+    "chance_baseline": 0.2844,
+    "chance_corrected_intelligence": 100.0,
+    "ece_10bin": 0.042,
+    "calibration_score": 91.6,
+    "probability_fidelity": null,
+    "escalated": 0,
+    "escalation_rate": 0.0,
+    "tier3_escalated": 0,
+    "tier3_rate": 0.0,
+    "s2_parsed": 0,
+    "s2_changed": 0,
+    "http_p50_ms": 29.41,
+    "http_p95_ms": 35.5,
+    "per_family": {
+      "extraction": {
+        "n": 12,
+        "correct": 12,
+        "escalated": 0,
+        "accuracy": 1.0
+      },
+      "fact": {
+        "n": 12,
+        "correct": 12,
+        "escalated": 0,
+        "accuracy": 1.0
+      },
+      "intent": {
+        "n": 12,
+        "correct": 12,
+        "escalated": 0,
+        "accuracy": 1.0
+      },
+      "tool_selection": {
+        "n": 12,
+        "correct": 12,
+        "escalated": 0,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "original": {
+    "tier": "original",
+    "n": 72,
+    "n_scored": 72,
+    "correct": 71,
+    "accuracy": 0.9861,
+    "chance_baseline": 0.3111,
+    "chance_corrected_intelligence": 97.98,
+    "ece_10bin": 0.0969,
+    "calibration_score": 80.62,
+    "probability_fidelity": null,
+    "escalated": 24,
+    "escalation_rate": 0.3333,
+    "tier3_escalated": 12,
+    "tier3_rate": 0.1667,
+    "s2_parsed": 24,
+    "s2_changed": 0,
+    "http_p50_ms": 29.29,
+    "http_p95_ms": 3930.69,
+    "per_family": {
+      "adequacy": {
+        "n": 12,
+        "correct": 12,
+        "escalated": 6,
+        "accuracy": 1.0
+      },
+      "extraction": {
+        "n": 12,
+        "correct": 12,
+        "escalated": 1,
+        "accuracy": 1.0
+      },
+      "intent": {
+        "n": 12,
+        "correct": 12,
+        "escalated": 3,
+        "accuracy": 1.0
+      },
+      "ordinal": {
+        "n": 12,
+        "correct": 12,
+        "escalated": 6,
+        "accuracy": 1.0
+      },
+      "policy": {
+        "n": 12,
+        "correct": 11,
+        "escalated": 4,
+        "accuracy": 0.9167
+      },
+      "routing": {
+        "n": 12,
+        "correct": 12,
+        "escalated": 4,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "hard_public": {
+    "tier": "hard_public",
+    "n": 111,
+    "n_scored": 111,
+    "correct": 85,
+    "accuracy": 0.7658,
+    "chance_baseline": 0.3362,
+    "chance_corrected_intelligence": 64.71,
+    "ece_10bin": 0.1082,
+    "calibration_score": 78.36,
+    "probability_fidelity": null,
+    "escalated": 63,
+    "escalation_rate": 0.5676,
+    "tier3_escalated": 47,
+    "tier3_rate": 0.4234,
+    "s2_parsed": 63,
+    "s2_changed": 0,
+    "http_p50_ms": 4685.36,
+    "http_p95_ms": 34566.41,
+    "per_family": {
+      "adversarial": {
+        "n": 6,
+        "correct": 6,
+        "escalated": 1,
+        "accuracy": 1.0
+      },
+      "ambiguous": {
+        "n": 7,
+        "correct": 4,
+        "escalated": 4,
+        "accuracy": 0.5714
+      },
+      "judge_hard": {
+        "n": 17,
+        "correct": 16,
+        "escalated": 12,
+        "accuracy": 0.9412
+      },
+      "long_policy": {
+        "n": 19,
+        "correct": 12,
+        "escalated": 17,
+        "accuracy": 0.6316
+      },
+      "multi_hop": {
+        "n": 18,
+        "correct": 16,
+        "escalated": 14,
+        "accuracy": 0.8889
+      },
+      "probability": {
+        "n": 10,
+        "correct": 6,
+        "escalated": 0,
+        "accuracy": 0.6
+      },
+      "routing_hard": {
+        "n": 5,
+        "correct": 5,
+        "escalated": 0,
+        "accuracy": 1.0
+      },
+      "temporal_numeric": {
+        "n": 15,
+        "correct": 9,
+        "escalated": 12,
+        "accuracy": 0.6
+      },
+      "tradeoff": {
+        "n": 6,
+        "correct": 3,
+        "escalated": 2,
+        "accuracy": 0.5
+      },
+      "trap": {
+        "n": 8,
+        "correct": 8,
+        "escalated": 1,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "summary_public_only": {
+    "overall_acc": 0.8831,
+    "overall_esc_rate": 0.3766,
+    "intelligence_v13_public": 84.51,
+    "calibration_hard_public": 78.36,
+    "capability_score_public": 81.44,
+    "speed_score_own_gpu": 77.77,
+    "jevbench_v13_composite_public_est": 75.98
+  }
+}

@@ -1,0 +1,34 @@
+[package]
+name = "quartz-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "quartz"
+path = "src/main.rs"
+
+[features]
+default = []
+cuda = ["quartz-kernels/cuda", "quartz-rt/cuda"]
+metal = ["quartz-kernels/metal", "quartz-rt/metal"]
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+clap.workspace = true
+futures-util.workspace = true
+half.workspace = true
+quartz-format = { path = "../quartz-format" }
+quartz-kernels = { path = "../quartz-kernels" }
+quartz-kv = { path = "../quartz-kv" }
+quartz-media = { path = "../quartz-media" }
+quartz-rt = { path = "../quartz-rt" }
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true

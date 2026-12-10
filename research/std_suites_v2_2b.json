@@ -1,0 +1,57 @@
+{
+  "name": "quartz-2b-v2",
+  "kind": "quartz",
+  "base_hf": "google/gemma-4-E2B-it",
+  "system1_standard": {
+    "boolq": {
+      "accuracy": 0.856,
+      "macro_f1": 0.843,
+      "ece": 0.0383,
+      "brier": 0.1057,
+      "num_decisions": 500,
+      "mean_latency_ms": 17.69
+    },
+    "dbpedia_14": {
+      "accuracy": 0.95,
+      "macro_f1": 0.9493,
+      "ece": 0.1362,
+      "brier": 0.0086,
+      "num_decisions": 500,
+      "mean_latency_ms": 14.17
+    },
+    "arc_challenge": {
+      "accuracy": 0.6967,
+      "macro_f1": 0.6939,
+      "ece": 0.113,
+      "brier": 0.1097,
+      "num_decisions": 300,
+      "mean_latency_ms": 12.81
+    },
+    "contract_nli": {
+      "accuracy": 0.5044,
+      "macro_f1": 0.4582,
+      "ece": 0.0928,
+      "brier": 0.2147,
+      "num_decisions": 680,
+      "mean_latency_ms": 89.16
+    },
+    "quality": {
+      "accuracy": 0.3634,
+      "macro_f1": 0.3637,
+      "ece": 0.2001,
+      "brier": 0.1949,
+      "num_decisions": 443,
+      "mean_latency_ms": 115.83
+    }
+  },
+  "system2": {
+    "gsm8k": {
+      "gsm8k_exact": 0.38,
+      "n": 50
+    },
+    "json_valid_rate": 1.0,
+    "json_schema_exact_rate": 0.65,
+    "n_json": 20
+  },
+  "elapsed_sec": 100.7
+}

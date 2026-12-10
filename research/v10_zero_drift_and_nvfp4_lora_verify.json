@@ -1,0 +1,22 @@
+{
+  "zero_drift_int8": {
+    "s1_items_checked": 12,
+    "s1_max_prob_diff": 0.0,
+    "s2_base_exact_with_loras_loaded": true,
+    "s2_base_exact_after_hot_swap_roundtrip": true,
+    "hard_lora_reply_preview": "\nThe user wants me to calculate the product of 17 and 23.\n$17 \\times 23$\n\nCalculation:\n",
+    "hard_lora_ms": 234.3,
+    "back_to_base_ms": 121.79
+  },
+  "nvfp4_prefill_and_lora": {
+    "prompt_tokens": 3796,
+    "prefill_1tok_ms": 384.57,
+    "prefill_tok_per_s": 9870.9,
+    "base_64tok_ms": 1104.69,
+    "hard_lora_64tok_ms": 1104.39,
+    "box_lora_24tok_ms": 285.22,
+    "base_preview": "\nThe user wants me to act as a coverage reviewer and determine how the building water-damage portion of the claim must b",
+    "hard_lora_preview": "\nHere's a thinking process to arrive at the decision:\n\n1.  **Analyze the Core Loss:** The claim involves water damage ca",
+    "box_lora_preview": "\nThe user has provided a JSON structure that is essentially a placeholder or a very broad bounding box: `{\"box_"
+  }
+}

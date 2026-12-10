@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -f "${ROOT}/scripts/env.sh" ]]; then
+    # shellcheck disable=SC1091
+    source "${ROOT}/scripts/env.sh"
+fi
+export PYTHONPATH="${ROOT}/python/src${PYTHONPATH:+:${PYTHONPATH}}"
+PY="${QUARTZ_PYTHON:-python3}"
+
+exec "${PY}" "${ROOT}/python/src/quartz/qz.py" "$@"

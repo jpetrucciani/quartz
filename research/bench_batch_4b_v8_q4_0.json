@@ -1,0 +1,48 @@
+{
+  "backend": "cuda-nvrtc-resident",
+  "max_tokens": 64,
+  "model": "artifacts/quartz-4b-v8-q4_0.safetensors",
+  "quant_mode": "q4_0",
+  "results": [
+    {
+      "aggregate_decode_tok_s": 92.1,
+      "batch_size": 1,
+      "decode_ms": 683.82,
+      "exact_match_vs_b1": true,
+      "per_seq_decode_tok_s": 92.1,
+      "prefill_ms": 95.66,
+      "speedup_vs_b1": 1.0,
+      "total_generated_tokens": 64
+    },
+    {
+      "aggregate_decode_tok_s": 156.6,
+      "batch_size": 2,
+      "decode_ms": 804.51,
+      "exact_match_vs_b1": true,
+      "per_seq_decode_tok_s": 78.3,
+      "prefill_ms": 163.99,
+      "speedup_vs_b1": 1.7,
+      "total_generated_tokens": 128
+    },
+    {
+      "aggregate_decode_tok_s": 240.7,
+      "batch_size": 4,
+      "decode_ms": 1047.06,
+      "exact_match_vs_b1": true,
+      "per_seq_decode_tok_s": 60.2,
+      "prefill_ms": 329.85,
+      "speedup_vs_b1": 2.61,
+      "total_generated_tokens": 256
+    },
+    {
+      "aggregate_decode_tok_s": 301.7,
+      "batch_size": 8,
+      "decode_ms": 1670.77,
+      "exact_match_vs_b1": true,
+      "per_seq_decode_tok_s": 37.7,
+      "prefill_ms": 627.24,
+      "speedup_vs_b1": 3.27,
+      "total_generated_tokens": 512
+    }
+  ]
+}

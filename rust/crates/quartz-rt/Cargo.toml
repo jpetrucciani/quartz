@@ -1,0 +1,24 @@
+[package]
+name = "quartz-rt"
+version.workspace = true
+edition.workspace = true
+
+[features]
+default = []
+cuda = ["quartz-kernels/cuda"]
+metal = ["quartz-kernels/metal"]
+
+[dependencies]
+anyhow.workspace = true
+half.workspace = true
+quartz-format = { path = "../quartz-format" }
+quartz-kernels = { path = "../quartz-kernels" }
+quartz-kv = { path = "../quartz-kv" }
+quartz-media = { path = "../quartz-media" }
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokenizers.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+metal = "0.29"

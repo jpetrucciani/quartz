@@ -1,0 +1,35 @@
+{
+  "request_id": "req_001",
+  "media": {
+    "text": "Customer ticket #4821: 'The package arrived on time, box looks fine.'",
+    "image_path": "fixtures/box_photo.jpg",
+    "vision_token_budget": 140,
+    "audio_path": "fixtures/voicemail_12s.wav"
+  },
+  "schema": [
+    {
+      "id": "visual_damage",
+      "type": "noul",
+      "question": "Does the attached photo show visible physical damage to the package?",
+      "options": ["no", "yes"]
+    },
+    {
+      "id": "customer_sentiment",
+      "type": "choice",
+      "question": "What is the customer's true sentiment across text and voicemail?",
+      "options": ["satisfied", "neutral", "frustrated", "angry_escalation"]
+    },
+    {
+      "id": "urgency",
+      "type": "score",
+      "question": "Rate support urgency from 1 (low) to 5 (critical).",
+      "options": ["1", "2", "3", "4", "5"]
+    },
+    {
+      "id": "complaint_window",
+      "type": "time_span",
+      "modality": "audio",
+      "question": "When in the voicemail does the customer mention the broken item?"
+    }
+  ]
+}

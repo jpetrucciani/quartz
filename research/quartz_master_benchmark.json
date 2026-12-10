@@ -1,0 +1,2830 @@
+{
+  "sift_e2b_v4": {
+    "abstention_auroc": 0.9955826052263109,
+    "accuracy": 0.9210455644078417,
+    "box_count": 400,
+    "box_iou": 0.3233906269825499,
+    "box_iou_at_05": 0.2111111111111111,
+    "box_present_f1": 0.9832869080779945,
+    "brier_score": 0.04314801874325182,
+    "brier_sum": 0.12139787941356242,
+    "ece_15": 0.042761169925561504,
+    "macro_f1": 0.9051565112069208,
+    "mean_u_abstention": 0.9762914130240978,
+    "mean_u_answerable": 0.1099320886411626,
+    "multi_brier": 0.04500901953614802,
+    "multi_ece_15": 0.028415808196937814,
+    "multi_macro_f1": 0.8263406263406263,
+    "multi_micro_f1": 0.9402173913043478,
+    "multi_num_labels": 4048,
+    "nll": 0.24755124580339063,
+    "num_examples": 6200,
+    "num_single_fields": 11171,
+    "ordinal_count": 228,
+    "ordinal_mae": 0.49972192904600277,
+    "ordinal_rps": 0.06748955538675133,
+    "temporal_iou": 0.852172255994025,
+    "temporal_iou_at_05": 0.9800443458980045,
+    "text_span_count": 400,
+    "text_span_em": 0.3,
+    "text_span_f1": 0.49730627453372306,
+    "text_span_present_f1": 0.9126559714795008,
+    "time_present_brier": 0.019626393460127893,
+    "time_present_f1": 0.9814207650273225,
+    "time_span_count": 599
+  },
+  "sift_e4b_v1": {
+    "abstention_auroc": 0.9915932317856184,
+    "accuracy": 0.9249834452748085,
+    "brier_score": 0.03864344573150334,
+    "brier_sum": 0.11279082385962315,
+    "ece_15": 0.045924820160797394,
+    "macro_f1": 0.9039285469384544,
+    "mean_u_abstention": 0.9601068514016091,
+    "mean_u_answerable": 0.11586026477282489,
+    "multi_brier": 0.045986927236279396,
+    "multi_ece_15": 0.02914797683364228,
+    "multi_macro_f1": 0.8093499444924139,
+    "multi_micro_f1": 0.9377470355731226,
+    "multi_num_labels": 4048,
+    "nll": 0.23493769356534935,
+    "num_examples": 5400,
+    "num_single_fields": 10571,
+    "ordinal_count": 228,
+    "ordinal_mae": 0.48200982650516966,
+    "ordinal_rps": 0.06391606088690754,
+    "temporal_iou": 0.8552004360784687,
+    "temporal_iou_at_05": 0.991130820399113,
+    "time_present_brier": 0.015193078255198262,
+    "time_present_f1": 0.9889867841409692,
+    "time_span_count": 599
+  },
+  "sift_e4b_v2": {
+    "abstention_auroc": 0.9900375346357071,
+    "accuracy": 0.9279384119595381,
+    "box_count": 400,
+    "box_iou": 0.20239663424866122,
+    "box_iou_at_05": 0.06388888888888888,
+    "box_present_f1": 0.9888579387186629,
+    "brier_score": 0.03818110135608041,
+    "brier_sum": 0.10867721470646358,
+    "ece_15": 0.03578239183773653,
+    "macro_f1": 0.9117553149150986,
+    "mean_u_abstention": 0.9517801024327615,
+    "mean_u_answerable": 0.09811129448837527,
+    "multi_brier": 0.045937013673950165,
+    "multi_ece_15": 0.018534362358924604,
+    "multi_macro_f1": 0.8158762688526691,
+    "multi_micro_f1": 0.9382411067193676,
+    "multi_num_labels": 4048,
+    "nll": 0.22633837147424957,
+    "num_examples": 6200,
+    "num_single_fields": 11171,
+    "ordinal_count": 228,
+    "ordinal_mae": 0.48994589207232714,
+    "ordinal_rps": 0.0638418895467298,
+    "temporal_iou": 0.854534418804442,
+    "temporal_iou_at_05": 0.9844789356984479,
+    "text_span_count": 400,
+    "text_span_em": 0.2357142857142857,
+    "text_span_f1": 0.4101872050703796,
+    "text_span_present_f1": 0.9206349206349206,
+    "time_present_brier": 0.014908492227865973,
+    "time_present_f1": 0.9878987898789879,
+    "time_span_count": 599
+  },
+  "quartz_4b_v1_v4": {
+    "overall": {
+      "num_examples": 6200,
+      "num_single_fields": 11171,
+      "accuracy": 0.9271327544534956,
+      "ece_15": 0.006683680164270969,
+      "brier_score": 0.039022544430551614,
+      "brier_sum": 0.11021827990579516,
+      "nll": 0.21623147389223676,
+      "macro_f1": 0.9083274139824248,
+      "multi_num_labels": 4048,
+      "multi_macro_f1": 0.8074131741706674,
+      "multi_micro_f1": 0.9347826086956522,
+      "multi_brier": 0.04663408056989681,
+      "multi_ece_15": 0.013177173346531297,
+      "ordinal_count": 228,
+      "ordinal_mae": 0.41051733411947255,
+      "ordinal_rps": 0.05804031097917864,
+      "time_span_count": 599,
+      "time_present_f1": 0.9846827133479212,
+      "time_present_brier": 0.020442486953993408,
+      "temporal_iou": 0.8517923633908989,
+      "temporal_iou_at_05": 0.9800443458980045,
+      "box_count": 400,
+      "box_present_f1": 0.9902912621359223,
+      "box_iou": 0.28964624512605375,
+      "box_iou_at_05": 0.1638888888888889,
+      "text_span_count": 400,
+      "text_span_present_f1": 0.9179755671902269,
+      "text_span_f1": 0.45472516264315155,
+      "text_span_em": 0.26071428571428573,
+      "mean_u_answerable": 0.03611020943745671,
+      "mean_u_abstention": 0.9222789092752747,
+      "abstention_auroc": 0.9863400981291996
+    },
+    "by_modality": {
+      "audio": {
+        "num_examples": 675,
+        "num_single_fields": 1500,
+        "accuracy": 0.906,
+        "ece_15": 0.034588676952376704,
+        "brier_score": 0.028602115222430523,
+        "brier_sum": 0.1388270096149223,
+        "nll": 0.2939809988483623,
+        "macro_f1": 0.8824377339950239,
+        "mean_u_answerable": 0.050438940772165854,
+        "mean_u_abstention": 0.9999962673868452,
+        "abstention_auroc": 1.0
+      },
+      "image": {
+        "num_examples": 1427,
+        "num_single_fields": 1855,
+        "accuracy": 0.9574123989218328,
+        "ece_15": 0.014204396303933576,
+        "brier_score": 0.0230388670512809,
+        "brier_sum": 0.06734733036010013,
+        "nll": 0.14081815545494805,
+        "macro_f1": 0.9197097904857792,
+        "box_count": 400,
+        "box_present_f1": 0.9902912621359223,
+        "box_iou": 0.28964624512605375,
+        "box_iou_at_05": 0.1638888888888889,
+        "mean_u_answerable": 0.028249031022150883,
+        "mean_u_abstention": 0.902502109595346,
+        "abstention_auroc": 0.9904287239993897
+      },
+      "text": {
+        "num_examples": 2266,
+        "num_single_fields": 4129,
+        "accuracy": 0.905546137079196,
+        "ece_15": 0.00966501084751916,
+        "brier_score": 0.05561057271940034,
+        "brier_sum": 0.14192302760120848,
+        "nll": 0.2615603883578557,
+        "macro_f1": 0.913425910821053,
+        "multi_num_labels": 4048,
+        "multi_macro_f1": 0.8074131741706674,
+        "multi_micro_f1": 0.9347826086956522,
+        "multi_brier": 0.04663408056989681,
+        "multi_ece_15": 0.013177173346531297,
+        "ordinal_count": 228,
+        "ordinal_mae": 0.41051733411947255,
+        "ordinal_rps": 0.05804031097917864,
+        "text_span_count": 400,
+        "text_span_present_f1": 0.9179755671902269,
+        "text_span_f1": 0.45472516264315155,
+        "text_span_em": 0.26071428571428573,
+        "mean_u_answerable": 0.039107442873739816,
+        "mean_u_abstention": 0.9326836295945057,
+        "abstention_auroc": 0.9996296324874037
+      },
+      "text+audio": {
+        "num_examples": 554,
+        "num_single_fields": 995,
+        "accuracy": 0.9537688442211055,
+        "ece_15": 0.01884748562458176,
+        "brier_score": 0.025956623890549466,
+        "brier_sum": 0.07816753428755031,
+        "nll": 0.17242397922128994,
+        "macro_f1": 0.9219485617038182,
+        "time_span_count": 400,
+        "time_present_f1": 0.9777777777777777,
+        "time_present_brier": 0.02815428293927953,
+        "temporal_iou": 0.9021197069313429,
+        "temporal_iou_at_05": 0.9686411149825784,
+        "mean_u_answerable": 0.03346428574909966,
+        "mean_u_abstention": 0.8137262733818024,
+        "abstention_auroc": 0.9619068795303953
+      },
+      "text+audio+video": {
+        "num_examples": 65,
+        "num_single_fields": 130,
+        "accuracy": 1.0,
+        "ece_15": 0.010726951154411024,
+        "brier_score": 7.385474026111926e-5,
+        "brier_sum": 0.00023115468749617516,
+        "nll": 0.010806846960506003,
+        "macro_f1": 1.0,
+        "mean_u_answerable": 0.016771079291804478
+      },
+      "text+image": {
+        "num_examples": 878,
+        "num_single_fields": 1756,
+        "accuracy": 0.9197038724373576,
+        "ece_15": 0.02132131236726344,
+        "brier_score": 0.0485077467683346,
+        "brier_sum": 0.11779510498155227,
+        "nll": 0.2288831193887287,
+        "macro_f1": 0.8799705082869861,
+        "mean_u_answerable": 0.03468307466055256
+      },
+      "text+video": {
+        "num_examples": 335,
+        "num_single_fields": 806,
+        "accuracy": 0.9789081885856079,
+        "ece_15": 0.012255748664716912,
+        "brier_score": 0.011970809738200914,
+        "brier_sum": 0.034024144601471476,
+        "nll": 0.07253631216186329,
+        "macro_f1": 0.9343425401733478,
+        "time_span_count": 199,
+        "time_present_f1": 0.9969604863221885,
+        "time_present_brier": 0.004941389496131869,
+        "temporal_iou": 0.7637195121951219,
+        "temporal_iou_at_05": 1.0,
+        "mean_u_answerable": 0.020412420837795615
+      }
+    },
+    "by_source": {
+      "ag_news": {
+        "num_examples": 283,
+        "num_single_fields": 566,
+        "accuracy": 0.931095406360424,
+        "ece_15": 0.02239223151920723,
+        "brier_score": 0.038221866569989243,
+        "brier_sum": 0.11224548893976667,
+        "nll": 0.2292009807636106,
+        "macro_f1": 0.9303686483870115,
+        "mean_u_answerable": 0.037717784244843594
+      },
+      "banking77": {
+        "num_examples": 283,
+        "num_single_fields": 566,
+        "accuracy": 0.9134275618374559,
+        "ece_15": 0.018995975099995465,
+        "brier_score": 0.04434013310798045,
+        "brier_sum": 0.1322671790505065,
+        "nll": 0.2679799969193034,
+        "macro_f1": 0.8803404586571946,
+        "mean_u_answerable": 0.04517043123594337
+      },
+      "chartqa": {
+        "num_examples": 420,
+        "num_single_fields": 840,
+        "accuracy": 0.9369047619047619,
+        "ece_15": 0.027049648579999242,
+        "brier_score": 0.034603489285569604,
+        "brier_sum": 0.10257228203335138,
+        "nll": 0.20619476710228,
+        "macro_f1": 0.819312361409866,
+        "mean_u_answerable": 0.03419168975337276
+      },
+      "clinc_oos": {
+        "num_examples": 283,
+        "num_single_fields": 558,
+        "accuracy": 0.989247311827957,
+        "ece_15": 0.029040026980388954,
+        "brier_score": 0.006223457748791323,
+        "brier_sum": 0.01952809149860673,
+        "nll": 0.0541869123203998,
+        "macro_f1": 0.9899997602537309,
+        "mean_u_answerable": 0.031195289672329006,
+        "mean_u_abstention": 0.4352022334933281,
+        "abstention_auroc": 0.9977598566308244
+      },
+      "coco_box": {
+        "num_examples": 200,
+        "num_single_fields": 200,
+        "accuracy": 0.955,
+        "ece_15": 0.028645971143555174,
+        "brier_score": 0.036275840490133764,
+        "brier_sum": 0.07255168098026753,
+        "nll": 0.14771987761712077,
+        "macro_f1": 0.9315875489339059,
+        "box_count": 200,
+        "box_present_f1": 0.9781931464174455,
+        "box_iou": 0.23699548178960103,
+        "box_iou_at_05": 0.125,
+        "mean_u_answerable": 0.01996335439849645
+      },
+      "docvqa": {
+        "num_examples": 240,
+        "num_single_fields": 240,
+        "accuracy": 0.9958333333333333,
+        "ece_15": 0.023853729985359194,
+        "brier_score": 0.0012779894108851117,
+        "brier_sum": 0.005278583230892464,
+        "nll": 0.02589705318654499,
+        "macro_f1": 0.9952745849297573,
+        "mean_u_answerable": 0.02247838447801769
+      },
+      "esc50": {
+        "num_examples": 325,
+        "num_single_fields": 975,
+        "accuracy": 0.8564102564102564,
+        "ece_15": 0.04563697391850104,
+        "brier_score": 0.04357051972796238,
+        "brier_sum": 0.2120753785572548,
+        "nll": 0.44292992001045556,
+        "macro_f1": 0.8192996030086033,
+        "mean_u_answerable": 0.06568201855589181
+      },
+      "fleurs": {
+        "num_examples": 175,
+        "num_single_fields": 350,
+        "accuracy": 0.9971428571428571,
+        "ece_15": 0.017044799825911467,
+        "brier_score": 0.0011166465209926518,
+        "brier_sum": 0.004013830559971191,
+        "nll": 0.01940066240369604,
+        "macro_f1": 0.9951079622132254,
+        "mean_u_answerable": 0.020103172282023088
+      },
+      "go_emotions": {
+        "num_examples": 340,
+        "num_single_fields": 340,
+        "accuracy": 0.8323529411764706,
+        "ece_15": 0.04039611210573818,
+        "brier_score": 0.11766623034061037,
+        "brier_sum": 0.23533246068122074,
+        "nll": 0.36582791742580695,
+        "macro_f1": 0.8312890111516397,
+        "multi_num_labels": 4048,
+        "multi_macro_f1": 0.8074131741706674,
+        "multi_micro_f1": 0.9347826086956522,
+        "multi_brier": 0.04663408056989681,
+        "multi_ece_15": 0.013177173346531297,
+        "mean_u_answerable": 0.03979616514293883
+      },
+      "mnli": {
+        "num_examples": 283,
+        "num_single_fields": 849,
+        "accuracy": 0.8998822143698468,
+        "ece_15": 0.034281978733067306,
+        "brier_score": 0.0653192988157159,
+        "brier_sum": 0.15562310732979084,
+        "nll": 0.28208887629736157,
+        "macro_f1": 0.8997534188056595,
+        "mean_u_answerable": 0.030406104319578627
+      },
+      "refcoco_box": {
+        "num_examples": 200,
+        "num_single_fields": 0,
+        "box_count": 200,
+        "box_present_f1": 1.0,
+        "box_iou": 0.33176685579521603,
+        "box_iou_at_05": 0.195
+      },
+      "scienceqa": {
+        "num_examples": 540,
+        "num_single_fields": 1080,
+        "accuracy": 0.9518518518518518,
+        "ece_15": 0.014532638853616296,
+        "brier_score": 0.022957499335568513,
+        "brier_sum": 0.06586018247062365,
+        "nll": 0.1394527129670644,
+        "macro_f1": 0.868975686124922,
+        "mean_u_answerable": 0.030999826123351577
+      },
+      "squad_v2_span": {
+        "num_examples": 400,
+        "num_single_fields": 400,
+        "accuracy": 0.8825,
+        "ece_15": 0.07132639464634732,
+        "brier_score": 0.09533677643016938,
+        "brier_sum": 0.19067355286033877,
+        "nll": 0.34789012412498493,
+        "macro_f1": 0.8530779390273446,
+        "text_span_count": 400,
+        "text_span_present_f1": 0.9179755671902269,
+        "text_span_f1": 0.45472516264315155,
+        "text_span_em": 0.26071428571428573,
+        "mean_u_answerable": 0.03679896677611396
+      },
+      "synth_abstention": {
+        "num_examples": 500,
+        "num_single_fields": 500,
+        "accuracy": 1.0,
+        "ece_15": 0.016110813618023904,
+        "brier_score": 0.0004393040084746119,
+        "brier_sum": 0.0008786080169492238,
+        "nll": 0.016353838620409004,
+        "macro_f1": 1.0,
+        "mean_u_answerable": 0.03088803866505623,
+        "mean_u_abstention": 0.9546050317997106,
+        "abstention_auroc": 0.9964919999999999
+      },
+      "synth_audio_timespan": {
+        "num_examples": 400,
+        "num_single_fields": 687,
+        "accuracy": 0.9781659388646288,
+        "ece_15": 0.010916101348480643,
+        "brier_score": 0.016852996757322786,
+        "brier_sum": 0.03590978576006598,
+        "nll": 0.07821296304001582,
+        "macro_f1": 0.9907114845938375,
+        "time_span_count": 400,
+        "time_present_f1": 0.9777777777777777,
+        "time_present_brier": 0.02815428293927953,
+        "temporal_iou": 0.9021197069313429,
+        "temporal_iou_at_05": 0.9686411149825784,
+        "mean_u_answerable": 0.020203851940167262,
+        "mean_u_abstention": 0.8137262733818024,
+        "abstention_auroc": 0.9855727737630585
+      },
+      "synth_video_av_conflict": {
+        "num_examples": 65,
+        "num_single_fields": 130,
+        "accuracy": 1.0,
+        "ece_15": 0.010726951154411024,
+        "brier_score": 7.385474026111926e-5,
+        "brier_sum": 0.00023115468749617516,
+        "nll": 0.010806846960506003,
+        "macro_f1": 1.0,
+        "mean_u_answerable": 0.016771079291804478
+      },
+      "synth_video_qa": {
+        "num_examples": 136,
+        "num_single_fields": 408,
+        "accuracy": 0.9779411764705882,
+        "ece_15": 0.01915193323579832,
+        "brier_score": 0.013494227230080338,
+        "brier_sum": 0.036119891275321364,
+        "nll": 0.07066802990074819,
+        "macro_f1": 0.9286831655739218,
+        "mean_u_answerable": 0.023347316285841826
+      },
+      "synth_video_timespan": {
+        "num_examples": 199,
+        "num_single_fields": 398,
+        "accuracy": 0.9798994974874372,
+        "ece_15": 0.007035022594706125,
+        "brier_score": 0.010409115424917487,
+        "brier_sum": 0.031875740976017336,
+        "nll": 0.07445153618833307,
+        "macro_f1": 0.9739581623693296,
+        "time_span_count": 199,
+        "time_present_f1": 0.9969604863221885,
+        "time_present_brier": 0.004941389496131869,
+        "temporal_iou": 0.7637195121951219,
+        "temporal_iou_at_05": 1.0,
+        "mean_u_answerable": 0.017403784298089954
+      },
+      "synth_xmodal_conflict": {
+        "num_examples": 700,
+        "num_single_fields": 1400,
+        "accuracy": 0.9028571428571428,
+        "ece_15": 0.025721315352739683,
+        "brier_score": 0.05759079388893109,
+        "brier_sum": 0.15113303783955537,
+        "nll": 0.29926206902924274,
+        "macro_f1": 0.8815963684232557,
+        "mean_u_answerable": 0.04072787317380841
+      },
+      "yelp_ordinal": {
+        "num_examples": 228,
+        "num_single_fields": 684,
+        "accuracy": 0.8435672514619883,
+        "ece_15": 0.030096481858716072,
+        "brier_score": 0.06687559088805507,
+        "brier_sum": 0.21660343332445905,
+        "nll": 0.3828743875418801,
+        "macro_f1": 0.8405280806129197,
+        "ordinal_count": 228,
+        "ordinal_mae": 0.41051733411947255,
+        "ordinal_rps": 0.05804031097917864,
+        "mean_u_answerable": 0.052788048168393775
+      }
+    },
+    "conflict_slice": {
+      "num_examples": 384,
+      "num_single_fields": 768,
+      "accuracy": 0.8776041666666666,
+      "ece_15": 0.042079915881163686,
+      "brier_score": 0.0724952572972367,
+      "brier_sum": 0.19642582439018094,
+      "nll": 0.3947904748434096,
+      "macro_f1": 0.8281781101346962,
+      "mean_u_answerable": 0.04489704411268273
+    }
+  },
+  "quartz_2b_v1_v4": {
+    "overall": {
+      "num_examples": 6200,
+      "num_single_fields": 11171,
+      "accuracy": 0.9201503894011279,
+      "ece_15": 0.010697042002855608,
+      "brier_score": 0.043398783902388396,
+      "brier_sum": 0.12057995025339784,
+      "nll": 0.23596241138513616,
+      "macro_f1": 0.8897411414253308,
+      "multi_num_labels": 4048,
+      "multi_macro_f1": 0.8245044860173689,
+      "multi_micro_f1": 0.9407114624505929,
+      "multi_brier": 0.04950820782140918,
+      "multi_ece_15": 0.022026138223952527,
+      "ordinal_count": 228,
+      "ordinal_mae": 0.42982662476427197,
+      "ordinal_rps": 0.06260995678461512,
+      "time_span_count": 599,
+      "time_present_f1": 0.9846827133479212,
+      "time_present_brier": 0.019864158270878667,
+      "temporal_iou": 0.8512666131273626,
+      "temporal_iou_at_05": 0.9800443458980045,
+      "box_count": 400,
+      "box_present_f1": 0.9818181818181818,
+      "box_iou": 0.3735803770318931,
+      "box_iou_at_05": 0.3472222222222222,
+      "text_span_count": 400,
+      "text_span_present_f1": 0.911660777385159,
+      "text_span_f1": 0.5604251281435002,
+      "text_span_em": 0.32142857142857145,
+      "mean_u_answerable": 0.04077550196188837,
+      "mean_u_abstention": 0.9726025604983363,
+      "abstention_auroc": 0.9928619701577892
+    },
+    "by_modality": {
+      "audio": {
+        "num_examples": 675,
+        "num_single_fields": 1500,
+        "accuracy": 0.9126666666666666,
+        "ece_15": 0.016441420564980443,
+        "brier_score": 0.02784682236962371,
+        "brier_sum": 0.13559533888060066,
+        "nll": 0.29971678046868466,
+        "macro_f1": 0.8895546419289916,
+        "mean_u_answerable": 0.05416269516261915,
+        "mean_u_abstention": 1.0,
+        "abstention_auroc": 1.0
+      },
+      "image": {
+        "num_examples": 1427,
+        "num_single_fields": 1855,
+        "accuracy": 0.9617250673854447,
+        "ece_15": 0.010878112260611632,
+        "brier_score": 0.020358022264888937,
+        "brier_sum": 0.06350912795068794,
+        "nll": 0.13938801807899903,
+        "macro_f1": 0.9233022186393134,
+        "box_count": 400,
+        "box_present_f1": 0.9818181818181818,
+        "box_iou": 0.3735803770318931,
+        "box_iou_at_05": 0.3472222222222222,
+        "mean_u_answerable": 0.029809934184497417,
+        "mean_u_abstention": 0.9942420451614842,
+        "abstention_auroc": 0.9998440387190832
+      },
+      "text": {
+        "num_examples": 2266,
+        "num_single_fields": 4129,
+        "accuracy": 0.8961007507871155,
+        "ece_15": 0.016765201617504628,
+        "brier_score": 0.06175961983249687,
+        "brier_sum": 0.15592143006840758,
+        "nll": 0.28768108735450276,
+        "macro_f1": 0.9184503661186669,
+        "multi_num_labels": 4048,
+        "multi_macro_f1": 0.8245044860173689,
+        "multi_micro_f1": 0.9407114624505929,
+        "multi_brier": 0.04950820782140918,
+        "multi_ece_15": 0.022026138223952527,
+        "ordinal_count": 228,
+        "ordinal_mae": 0.42982662476427197,
+        "ordinal_rps": 0.06260995678461512,
+        "text_span_count": 400,
+        "text_span_present_f1": 0.911660777385159,
+        "text_span_f1": 0.5604251281435002,
+        "text_span_em": 0.32142857142857145,
+        "mean_u_answerable": 0.04625999005048934,
+        "mean_u_abstention": 0.9826890521350948,
+        "abstention_auroc": 0.999831534221701
+      },
+      "text+audio": {
+        "num_examples": 554,
+        "num_single_fields": 995,
+        "accuracy": 0.9457286432160804,
+        "ece_15": 0.015305296406301544,
+        "brier_score": 0.03100653070023741,
+        "brier_sum": 0.0912560905982459,
+        "nll": 0.2034008323828012,
+        "macro_f1": 0.8984496000685639,
+        "time_span_count": 400,
+        "time_present_f1": 0.9761092150170648,
+        "time_present_brier": 0.029272104023795764,
+        "temporal_iou": 0.9027453281780741,
+        "temporal_iou_at_05": 0.9721254355400697,
+        "mean_u_answerable": 0.039271967417218875,
+        "mean_u_abstention": 0.8841930072326049,
+        "abstention_auroc": 0.9703650998354606
+      },
+      "text+audio+video": {
+        "num_examples": 65,
+        "num_single_fields": 130,
+        "accuracy": 1.0,
+        "ece_15": 0.011176061975489038,
+        "brier_score": 7.858587110812635e-5,
+        "brier_sum": 0.00022163718795232214,
+        "nll": 0.011248349882059158,
+        "macro_f1": 1.0,
+        "mean_u_answerable": 0.017815464319517978
+      },
+      "text+image": {
+        "num_examples": 878,
+        "num_single_fields": 1756,
+        "accuracy": 0.8946469248291572,
+        "ece_15": 0.03185094033628344,
+        "brier_score": 0.06226472767376485,
+        "brier_sum": 0.15037384274738794,
+        "nll": 0.27348614217457706,
+        "macro_f1": 0.8515970489660671,
+        "mean_u_answerable": 0.03470040948484475
+      },
+      "text+video": {
+        "num_examples": 335,
+        "num_single_fields": 806,
+        "accuracy": 0.9727047146401985,
+        "ece_15": 0.01683360110885758,
+        "brier_score": 0.012493056853952076,
+        "brier_sum": 0.033637106718019005,
+        "nll": 0.06932154378775608,
+        "macro_f1": 0.8409151185142574,
+        "time_span_count": 199,
+        "time_present_f1": 1.0,
+        "time_present_brier": 0.0009537145464221879,
+        "temporal_iou": 0.7611788617886178,
+        "temporal_iou_at_05": 0.9939024390243902,
+        "mean_u_answerable": 0.029483746767284408
+      }
+    },
+    "by_source": {
+      "ag_news": {
+        "num_examples": 283,
+        "num_single_fields": 566,
+        "accuracy": 0.9222614840989399,
+        "ece_15": 0.019159089849629295,
+        "brier_score": 0.041187787388344804,
+        "brier_sum": 0.1174927937434962,
+        "nll": 0.24411500591814844,
+        "macro_f1": 0.9218289475284895,
+        "mean_u_answerable": 0.036775571034148385
+      },
+      "banking77": {
+        "num_examples": 283,
+        "num_single_fields": 566,
+        "accuracy": 0.9204946996466431,
+        "ece_15": 0.024430439124573485,
+        "brier_score": 0.040845070707033075,
+        "brier_sum": 0.12235925715144648,
+        "nll": 0.25854158702349367,
+        "macro_f1": 0.920365809571692,
+        "mean_u_answerable": 0.04395286666472893
+      },
+      "chartqa": {
+        "num_examples": 420,
+        "num_single_fields": 840,
+        "accuracy": 0.9595238095238096,
+        "ece_15": 0.023735632414486403,
+        "brier_score": 0.01784556148295691,
+        "brier_sum": 0.06442362015468932,
+        "nll": 0.13380979570904405,
+        "macro_f1": 0.8513365885244566,
+        "mean_u_answerable": 0.031223710851433377
+      },
+      "clinc_oos": {
+        "num_examples": 283,
+        "num_single_fields": 558,
+        "accuracy": 0.9874551971326165,
+        "ece_15": 0.019571882930943904,
+        "brier_score": 0.005433732408714211,
+        "brier_sum": 0.018542139142401215,
+        "nll": 0.04870315777800239,
+        "macro_f1": 0.975671892063781,
+        "mean_u_answerable": 0.02613899535850011,
+        "mean_u_abstention": 0.6234868839383125,
+        "abstention_auroc": 0.9984318996415771
+      },
+      "coco_box": {
+        "num_examples": 200,
+        "num_single_fields": 200,
+        "accuracy": 0.925,
+        "ece_15": 0.0639690546858845,
+        "brier_score": 0.06613886503574655,
+        "brier_sum": 0.1322777300714931,
+        "nll": 0.28699679181643417,
+        "macro_f1": 0.8898314421064228,
+        "box_count": 200,
+        "box_present_f1": 0.9587301587301588,
+        "box_iou": 0.33532491476181703,
+        "box_iou_at_05": 0.33125,
+        "mean_u_answerable": 0.025838767355307938
+      },
+      "docvqa": {
+        "num_examples": 240,
+        "num_single_fields": 240,
+        "accuracy": 0.9958333333333333,
+        "ece_15": 0.02087802091504386,
+        "brier_score": 0.003045598550737027,
+        "brier_sum": 0.012740000961412949,
+        "nll": 0.04619181539057918,
+        "macro_f1": 0.9952745849297573,
+        "mean_u_answerable": 0.024710652756039054
+      },
+      "esc50": {
+        "num_examples": 325,
+        "num_single_fields": 975,
+        "accuracy": 0.8656410256410256,
+        "ece_15": 0.02856003985668937,
+        "brier_score": 0.04278952695066062,
+        "brier_sum": 0.20848075375752476,
+        "nll": 0.45479323035347086,
+        "macro_f1": 0.8281961096673203,
+        "mean_u_answerable": 0.07252547653248677
+      },
+      "fleurs": {
+        "num_examples": 175,
+        "num_single_fields": 350,
+        "accuracy": 1.0,
+        "ece_15": 0.011554372975972282,
+        "brier_score": 7.360707348252917e-5,
+        "brier_sum": 0.00021402515334078065,
+        "nll": 0.011625192411452193,
+        "macro_f1": 1.0,
+        "mean_u_answerable": 0.018259078389299768
+      },
+      "go_emotions": {
+        "num_examples": 340,
+        "num_single_fields": 340,
+        "accuracy": 0.8205882352941176,
+        "ece_15": 0.06027578158172999,
+        "brier_score": 0.12347967358761743,
+        "brier_sum": 0.24695934717523485,
+        "nll": 0.37582305502866487,
+        "macro_f1": 0.8197634503914975,
+        "multi_num_labels": 4048,
+        "multi_macro_f1": 0.8245044860173689,
+        "multi_micro_f1": 0.9407114624505929,
+        "multi_brier": 0.04950820782140918,
+        "multi_ece_15": 0.022026138223952527,
+        "mean_u_answerable": 0.08486153507455664
+      },
+      "mnli": {
+        "num_examples": 283,
+        "num_single_fields": 849,
+        "accuracy": 0.8657243816254417,
+        "ece_15": 0.06245980789713916,
+        "brier_score": 0.08537886769673389,
+        "brier_sum": 0.20330926639366456,
+        "nll": 0.3735363155847909,
+        "macro_f1": 0.8657908581556182,
+        "mean_u_answerable": 0.03901498869294026
+      },
+      "refcoco_box": {
+        "num_examples": 200,
+        "num_single_fields": 0,
+        "box_count": 200,
+        "box_present_f1": 1.0,
+        "box_iou": 0.40418474684795397,
+        "box_iou_at_05": 0.36
+      },
+      "scienceqa": {
+        "num_examples": 540,
+        "num_single_fields": 1080,
+        "accuracy": 0.9287037037037037,
+        "ece_15": 0.017209218272763324,
+        "brier_score": 0.036431089808781375,
+        "brier_sum": 0.10616015229141425,
+        "nll": 0.20998081103787594,
+        "macro_f1": 0.8281645245805505,
+        "mean_u_answerable": 0.03216788883717662
+      },
+      "squad_v2_span": {
+        "num_examples": 400,
+        "num_single_fields": 400,
+        "accuracy": 0.8775,
+        "ece_15": 0.0603011688740335,
+        "brier_score": 0.10170112414723162,
+        "brier_sum": 0.20340224829446324,
+        "nll": 0.3582304404408588,
+        "macro_f1": 0.8501059200513923,
+        "text_span_count": 400,
+        "text_span_present_f1": 0.911660777385159,
+        "text_span_f1": 0.5604251281435002,
+        "text_span_em": 0.32142857142857145,
+        "mean_u_answerable": 0.03597470229724422
+      },
+      "synth_abstention": {
+        "num_examples": 500,
+        "num_single_fields": 500,
+        "accuracy": 1.0,
+        "ece_15": 0.01374334473341332,
+        "brier_score": 0.00020405675060376798,
+        "brier_sum": 0.00040811350120753597,
+        "nll": 0.013846499270368571,
+        "macro_f1": 1.0,
+        "mean_u_answerable": 0.02748668586835265,
+        "mean_u_abstention": 0.998168970361352,
+        "abstention_auroc": 1.0
+      },
+      "synth_audio_timespan": {
+        "num_examples": 400,
+        "num_single_fields": 687,
+        "accuracy": 0.975254730713246,
+        "ece_15": 0.009402980672269077,
+        "brier_score": 0.019833701272462697,
+        "brier_sum": 0.04102594346751137,
+        "nll": 0.08710879566599201,
+        "macro_f1": 0.9856689369628295,
+        "time_span_count": 400,
+        "time_present_f1": 0.9761092150170648,
+        "time_present_brier": 0.029272104023795764,
+        "temporal_iou": 0.9027453281780741,
+        "temporal_iou_at_05": 0.9721254355400697,
+        "mean_u_answerable": 0.021147291937889057,
+        "mean_u_abstention": 0.8841930072326049,
+        "abstention_auroc": 0.994448094189177
+      },
+      "synth_video_av_conflict": {
+        "num_examples": 65,
+        "num_single_fields": 130,
+        "accuracy": 1.0,
+        "ece_15": 0.011176061975489038,
+        "brier_score": 7.858587110812635e-5,
+        "brier_sum": 0.00022163718795232214,
+        "nll": 0.011248349882059158,
+        "macro_f1": 1.0,
+        "mean_u_answerable": 0.017815464319517978
+      },
+      "synth_video_qa": {
+        "num_examples": 136,
+        "num_single_fields": 408,
+        "accuracy": 0.9558823529411765,
+        "ece_15": 0.02781538427172751,
+        "brier_score": 0.01891936433646762,
+        "brier_sum": 0.04768168316873407,
+        "nll": 0.0903227750446392,
+        "macro_f1": 0.8200960384153662,
+        "mean_u_answerable": 0.03882866865252236
+      },
+      "synth_video_timespan": {
+        "num_examples": 199,
+        "num_single_fields": 398,
+        "accuracy": 0.9899497487437185,
+        "ece_15": 0.016627624999149514,
+        "brier_score": 0.005905284359313029,
+        "brier_sum": 0.019239651462009587,
+        "nll": 0.0477926434038156,
+        "macro_f1": 0.9866486792064961,
+        "time_span_count": 199,
+        "time_present_f1": 1.0,
+        "time_present_brier": 0.0009537145464221879,
+        "temporal_iou": 0.7611788617886178,
+        "temporal_iou_at_05": 0.9939024390243902,
+        "mean_u_answerable": 0.019904027849754046
+      },
+      "synth_xmodal_conflict": {
+        "num_examples": 700,
+        "num_single_fields": 1400,
+        "accuracy": 0.8814285714285715,
+        "ece_15": 0.029817181474828085,
+        "brier_score": 0.06857892883364655,
+        "brier_sum": 0.17582542152814204,
+        "nll": 0.3370217432427959,
+        "macro_f1": 0.8547086202477084,
+        "mean_u_answerable": 0.046450495594846354
+      },
+      "yelp_ordinal": {
+        "num_examples": 228,
+        "num_single_fields": 684,
+        "accuracy": 0.8406432748538012,
+        "ece_15": 0.03791762669601246,
+        "brier_score": 0.0735920748524847,
+        "brier_sum": 0.23340470619710987,
+        "nll": 0.4166107591129809,
+        "macro_f1": 0.8383758484158156,
+        "ordinal_count": 228,
+        "ordinal_mae": 0.42982662476427197,
+        "ordinal_rps": 0.06260995678461512,
+        "mean_u_answerable": 0.05163274405589491
+      }
+    },
+    "conflict_slice": {
+      "num_examples": 384,
+      "num_single_fields": 768,
+      "accuracy": 0.8893229166666666,
+      "ece_15": 0.05300693677691921,
+      "brier_score": 0.06740981485518362,
+      "brier_sum": 0.18723857016948145,
+      "nll": 0.3771077014628641,
+      "macro_f1": 0.7969409609376972,
+      "mean_u_answerable": 0.04840860994833444
+    }
+  },
+  "quartz_4b_v1_train": {
+    "variant": "4b",
+    "model": "quartz-4b-v1",
+    "args": {
+      "variant": "4b",
+      "out_dir": "checkpoints/quartz_4b_v1",
+      "warm_start_dir": "../sift/checkpoints/e4b_v2/merged",
+      "base_hf": "google/gemma-4-E4B-it",
+      "s1_steps": "220",
+      "s2_steps": "200",
+      "s3a_warmup_samples": "0",
+      "s3a_lora_samples": "24000",
+      "s3b_self_rollouts": "144",
+      "s3b_text_chunks": "640",
+      "s3b_epochs": "8",
+      "seed": "42"
+    },
+    "stage1": {
+      "before": {
+        "top_4": {
+          "kl": 1.0898,
+          "top1_agree": 0.5994,
+          "delta_nll": 1.1311
+        },
+        "top_8": {
+          "kl": 0.4501,
+          "top1_agree": 0.7405,
+          "delta_nll": 0.3408
+        }
+      },
+      "after": {
+        "top_4": {
+          "kl": 0.6564,
+          "top1_agree": 0.6944,
+          "delta_nll": 0.3537
+        },
+        "top_8": {
+          "kl": 0.3803,
+          "top1_agree": 0.7682,
+          "delta_nll": 0.0889
+        }
+      },
+      "elapsed_sec": 121.2
+    },
+    "stage2": {
+      "eval": {
+        "T=1": {
+          "nll": 0.5161,
+          "exact_acc": 0.5312,
+          "hop_block_recall": 0.5312
+        },
+        "T=2": {
+          "nll": 0.533,
+          "exact_acc": 0.5312,
+          "hop_block_recall": 0.7188
+        },
+        "T=3": {
+          "nll": 0.5347,
+          "exact_acc": 0.5312,
+          "hop_block_recall": 0.7188
+        }
+      },
+      "learned_beta": [0.0101, -0.0],
+      "elapsed_sec": 143.4
+    },
+    "stage3a": {
+      "calib": {
+        "scale_dir": 3.4288811683654785,
+        "shift_dir": 5.810251712799072,
+        "scale_beta": 1.3082813024520874,
+        "shift_beta": 5.659916877746582
+      },
+      "val_overall": {
+        "num_examples": 6200,
+        "num_single_fields": 11171,
+        "accuracy": 0.9271327544534956,
+        "ece_15": 0.006683680164270969,
+        "brier_score": 0.039022544430551614,
+        "brier_sum": 0.11021827990579516,
+        "nll": 0.21623147389223676,
+        "macro_f1": 0.9083274139824248,
+        "multi_num_labels": 4048,
+        "multi_macro_f1": 0.8074131741706674,
+        "multi_micro_f1": 0.9347826086956522,
+        "multi_brier": 0.04663408056989681,
+        "multi_ece_15": 0.013177173346531297,
+        "ordinal_count": 228,
+        "ordinal_mae": 0.41051733411947255,
+        "ordinal_rps": 0.05804031097917864,
+        "time_span_count": 599,
+        "time_present_f1": 0.9846827133479212,
+        "time_present_brier": 0.020442486953993408,
+        "temporal_iou": 0.8517923633908989,
+        "temporal_iou_at_05": 0.9800443458980045,
+        "box_count": 400,
+        "box_present_f1": 0.9902912621359223,
+        "box_iou": 0.28964624512605375,
+        "box_iou_at_05": 0.1638888888888889,
+        "text_span_count": 400,
+        "text_span_present_f1": 0.9179755671902269,
+        "text_span_f1": 0.45472516264315155,
+        "text_span_em": 0.26071428571428573,
+        "mean_u_answerable": 0.03611020943745671,
+        "mean_u_abstention": 0.9222789092752747,
+        "abstention_auroc": 0.9863400981291996
+      },
+      "elapsed_sec": 6038.7
+    },
+    "stage3b": {
+      "epoch_losses": [3.4591, 2.004, 1.5376, 1.2532, 1.0476, 0.899, 0.7903, 0.7254],
+      "val_head_top1_acc": {
+        "head_1": 0.4843,
+        "head_2": 0.4379,
+        "head_3": 0.4115
+      },
+      "num_self_rollouts": 144,
+      "num_text_chunks": 640,
+      "elapsed_sec": 484.6
+    },
+    "total_elapsed_sec": 6575.5
+  },
+  "quartz_2b_v1_train": {
+    "variant": "2b",
+    "model": "quartz-2b-v1",
+    "args": {
+      "variant": "2b",
+      "out_dir": "checkpoints/quartz_2b_v1",
+      "warm_start_dir": "../sift/checkpoints/e2b_v4/merged",
+      "base_hf": "google/gemma-4-E2B-it",
+      "s1_steps": "220",
+      "s2_steps": "200",
+      "s3a_warmup_samples": "0",
+      "s3a_lora_samples": "24000",
+      "s3b_self_rollouts": "144",
+      "s3b_text_chunks": "640",
+      "s3b_epochs": "8",
+      "seed": "42"
+    },
+    "stage1": {
+      "before": {
+        "top_4": {
+          "kl": 1.2344,
+          "top1_agree": 0.5434,
+          "delta_nll": 0.9517
+        },
+        "top_8": {
+          "kl": 0.6587,
+          "top1_agree": 0.6836,
+          "delta_nll": 0.4085
+        }
+      },
+      "after": {
+        "top_4": {
+          "kl": 0.9004,
+          "top1_agree": 0.6085,
+          "delta_nll": 0.7866
+        },
+        "top_8": {
+          "kl": 0.5059,
+          "top1_agree": 0.7122,
+          "delta_nll": 0.4117
+        }
+      },
+      "elapsed_sec": 79.3
+    },
+    "stage2": {
+      "eval": {
+        "T=1": {
+          "nll": 0.8926,
+          "exact_acc": 0.5625,
+          "hop_block_recall": 0.4375
+        },
+        "T=2": {
+          "nll": 0.8793,
+          "exact_acc": 0.5938,
+          "hop_block_recall": 0.5938
+        },
+        "T=3": {
+          "nll": 0.8848,
+          "exact_acc": 0.5625,
+          "hop_block_recall": 0.5938
+        }
+      },
+      "learned_beta": [0.0423, 0.0189],
+      "elapsed_sec": 96.5
+    },
+    "stage3a": {
+      "calib": {
+        "scale_dir": 2.9314541816711426,
+        "shift_dir": 6.650485038757324,
+        "scale_beta": 1.2929662466049194,
+        "shift_beta": -8.01082706451416
+      },
+      "val_overall": {
+        "num_examples": 6200,
+        "num_single_fields": 11171,
+        "accuracy": 0.9201503894011279,
+        "ece_15": 0.010697042002855608,
+        "brier_score": 0.043398783902388396,
+        "brier_sum": 0.12057995025339784,
+        "nll": 0.23596241138513616,
+        "macro_f1": 0.8897411414253308,
+        "multi_num_labels": 4048,
+        "multi_macro_f1": 0.8245044860173689,
+        "multi_micro_f1": 0.9407114624505929,
+        "multi_brier": 0.04950820782140918,
+        "multi_ece_15": 0.022026138223952527,
+        "ordinal_count": 228,
+        "ordinal_mae": 0.42982662476427197,
+        "ordinal_rps": 0.06260995678461512,
+        "time_span_count": 599,
+        "time_present_f1": 0.9846827133479212,
+        "time_present_brier": 0.019864158270878667,
+        "temporal_iou": 0.8512666131273626,
+        "temporal_iou_at_05": 0.9800443458980045,
+        "box_count": 400,
+        "box_present_f1": 0.9818181818181818,
+        "box_iou": 0.3735803770318931,
+        "box_iou_at_05": 0.3472222222222222,
+        "text_span_count": 400,
+        "text_span_present_f1": 0.911660777385159,
+        "text_span_f1": 0.5604251281435002,
+        "text_span_em": 0.32142857142857145,
+        "mean_u_answerable": 0.04077550196188837,
+        "mean_u_abstention": 0.9726025604983363,
+        "abstention_auroc": 0.9928619701577892
+      },
+      "elapsed_sec": 5254.0
+    },
+    "stage3b": {
+      "epoch_losses": [2.8706, 1.8181, 1.4533, 1.2131, 1.0345, 0.8888, 0.7785, 0.7131],
+      "val_head_top1_acc": {
+        "head_1": 0.5276,
+        "head_2": 0.4749,
+        "head_3": 0.4593
+      },
+      "num_self_rollouts": 144,
+      "num_text_chunks": 640,
+      "elapsed_sec": 395.3
+    },
+    "total_elapsed_sec": 5858.0
+  },
+  "standard_suites": {
+    "quartz-2b-v1": {
+      "name": "quartz-2b-v1",
+      "kind": "quartz",
+      "base_hf": "google/gemma-4-E2B-it",
+      "system1_standard": {
+        "boolq": {
+          "accuracy": 0.84,
+          "macro_f1": 0.8246,
+          "ece": 0.0473,
+          "brier": 0.1171,
+          "num_decisions": 500,
+          "mean_latency_ms": 19.07
+        },
+        "dbpedia_14": {
+          "accuracy": 0.95,
+          "macro_f1": 0.9488,
+          "ece": 0.0741,
+          "brier": 0.0074,
+          "num_decisions": 500,
+          "mean_latency_ms": 13.1
+        },
+        "arc_challenge": {
+          "accuracy": 0.7167,
+          "macro_f1": 0.713,
+          "ece": 0.1105,
+          "brier": 0.1053,
+          "num_decisions": 300,
+          "mean_latency_ms": 13.94
+        },
+        "contract_nli": {
+          "accuracy": 0.5279,
+          "macro_f1": 0.4707,
+          "ece": 0.0728,
+          "brier": 0.2086,
+          "num_decisions": 680,
+          "mean_latency_ms": 95.94
+        },
+        "quality": {
+          "accuracy": 0.3612,
+          "macro_f1": 0.3605,
+          "ece": 0.0994,
+          "brier": 0.1831,
+          "num_decisions": 443,
+          "mean_latency_ms": 111.68
+        }
+      },
+      "niah_sparse": {
+        "L=1024": {
+          "exact_first_tok_acc": 1.0,
+          "needle_block_recall": 1.0,
+          "mean_ms": 65.9
+        },
+        "L=4096": {
+          "exact_first_tok_acc": 1.0,
+          "needle_block_recall": 1.0,
+          "mean_ms": 225.1
+        },
+        "L=16384": {
+          "exact_first_tok_acc": 1.0,
+          "needle_block_recall": 1.0,
+          "mean_ms": 1601.4
+        }
+      },
+      "system2": {
+        "gsm8k": {
+          "gsm8k_exact": 0.38,
+          "n": 50
+        },
+        "json_valid_rate": 1.0,
+        "json_schema_exact_rate": 0.6,
+        "n_json": 20
+      },
+      "elapsed_sec": 113.2
+    },
+    "quartz-4b-v1": {
+      "name": "quartz-4b-v1",
+      "kind": "quartz",
+      "base_hf": "google/gemma-4-E4B-it",
+      "system1_standard": {
+        "boolq": {
+          "accuracy": 0.864,
+          "macro_f1": 0.8509,
+          "ece": 0.0942,
+          "brier": 0.1163,
+          "num_decisions": 500,
+          "mean_latency_ms": 22.95
+        },
+        "dbpedia_14": {
+          "accuracy": 0.96,
+          "macro_f1": 0.961,
+          "ece": 0.0967,
+          "brier": 0.0054,
+          "num_decisions": 500,
+          "mean_latency_ms": 19.56
+        },
+        "arc_challenge": {
+          "accuracy": 0.8367,
+          "macro_f1": 0.8351,
+          "ece": 0.0527,
+          "brier": 0.0625,
+          "num_decisions": 300,
+          "mean_latency_ms": 15.81
+        },
+        "contract_nli": {
+          "accuracy": 0.6118,
+          "macro_f1": 0.5409,
+          "ece": 0.1085,
+          "brier": 0.1832,
+          "num_decisions": 680,
+          "mean_latency_ms": 138.26
+        },
+        "quality": {
+          "accuracy": 0.4108,
+          "macro_f1": 0.4107,
+          "ece": 0.0674,
+          "brier": 0.1773,
+          "num_decisions": 443,
+          "mean_latency_ms": 166.74
+        }
+      },
+      "niah_sparse": {
+        "L=1024": {
+          "exact_first_tok_acc": 1.0,
+          "needle_block_recall": 1.0,
+          "mean_ms": 108.0
+        },
+        "L=4096": {
+          "exact_first_tok_acc": 0.8,
+          "needle_block_recall": 1.0,
+          "mean_ms": 362.5
+        },
+        "L=16384": {
+          "exact_first_tok_acc": 0.8,
+          "needle_block_recall": 1.0,
+          "mean_ms": 2434.5
+        }
+      },
+      "system2": {
+        "gsm8k": {
+          "gsm8k_exact": 0.44,
+          "n": 50
+        },
+        "json_valid_rate": 1.0,
+        "json_schema_exact_rate": 0.95,
+        "n_json": 20
+      },
+      "elapsed_sec": 144.5
+    },
+    "sift-e2b-v4": {
+      "name": "sift-e2b-v4",
+      "kind": "sift",
+      "base_hf": "google/gemma-4-E2B-it",
+      "system1_standard": {
+        "boolq": {
+          "accuracy": 0.856,
+          "macro_f1": 0.8422,
+          "ece": 0.0403,
+          "brier": 0.108,
+          "num_decisions": 500,
+          "mean_latency_ms": 15.48
+        },
+        "dbpedia_14": {
+          "accuracy": 0.938,
+          "macro_f1": 0.9379,
+          "ece": 0.0534,
+          "brier": 0.0078,
+          "num_decisions": 500,
+          "mean_latency_ms": 14.0
+        },
+        "arc_challenge": {
+          "accuracy": 0.71,
+          "macro_f1": 0.7071,
+          "ece": 0.144,
+          "brier": 0.1127,
+          "num_decisions": 300,
+          "mean_latency_ms": 11.42
+        },
+        "contract_nli": {
+          "accuracy": 0.5412,
+          "macro_f1": 0.4703,
+          "ece": 0.0893,
+          "brier": 0.2126,
+          "num_decisions": 680,
+          "mean_latency_ms": 77.25
+        },
+        "quality": {
+          "accuracy": 0.3973,
+          "macro_f1": 0.3966,
+          "ece": 0.2669,
+          "brier": 0.2051,
+          "num_decisions": 443,
+          "mean_latency_ms": 98.11
+        }
+      },
+      "system2": {
+        "gsm8k": {
+          "gsm8k_exact": 0.42,
+          "n": 50
+        },
+        "json_valid_rate": 1.0,
+        "json_schema_exact_rate": 0.7,
+        "n_json": 20
+      },
+      "elapsed_sec": 100.2
+    },
+    "sift-e4b-v2": {
+      "name": "sift-e4b-v2",
+      "kind": "sift",
+      "base_hf": "google/gemma-4-E4B-it",
+      "system1_standard": {
+        "boolq": {
+          "accuracy": 0.86,
+          "macro_f1": 0.8445,
+          "ece": 0.0891,
+          "brier": 0.1123,
+          "num_decisions": 500,
+          "mean_latency_ms": 22.85
+        },
+        "dbpedia_14": {
+          "accuracy": 0.97,
+          "macro_f1": 0.9707,
+          "ece": 0.0733,
+          "brier": 0.0043,
+          "num_decisions": 500,
+          "mean_latency_ms": 20.71
+        },
+        "arc_challenge": {
+          "accuracy": 0.8433,
+          "macro_f1": 0.8414,
+          "ece": 0.0719,
+          "brier": 0.0638,
+          "num_decisions": 300,
+          "mean_latency_ms": 17.52
+        },
+        "contract_nli": {
+          "accuracy": 0.5441,
+          "macro_f1": 0.4492,
+          "ece": 0.1482,
+          "brier": 0.1948,
+          "num_decisions": 680,
+          "mean_latency_ms": 115.85
+        },
+        "quality": {
+          "accuracy": 0.4695,
+          "macro_f1": 0.4686,
+          "ece": 0.2739,
+          "brier": 0.1946,
+          "num_decisions": 443,
+          "mean_latency_ms": 154.67
+        }
+      },
+      "system2": {
+        "gsm8k": {
+          "gsm8k_exact": 0.32,
+          "n": 50
+        },
+        "json_valid_rate": 1.0,
+        "json_schema_exact_rate": 0.95,
+        "n_json": 20
+      },
+      "elapsed_sec": 134.0
+    },
+    "gemma-4-E2B-it": {
+      "name": "gemma-4-E2B-it",
+      "kind": "stock",
+      "base_hf": "google/gemma-4-E2B-it",
+      "system2": {
+        "gsm8k": {
+          "gsm8k_exact": 0.24,
+          "n": 50
+        },
+        "json_valid_rate": 1.0,
+        "json_schema_exact_rate": 0.85,
+        "n_json": 20
+      },
+      "elapsed_sec": 68.0
+    },
+    "gemma-4-E4B-it": {
+      "name": "gemma-4-E4B-it",
+      "kind": "stock",
+      "base_hf": "google/gemma-4-E4B-it",
+      "system2": {
+        "gsm8k": {
+          "gsm8k_exact": 0.3,
+          "n": 50
+        },
+        "json_valid_rate": 1.0,
+        "json_schema_exact_rate": 0.9,
+        "n_json": 20
+      },
+      "elapsed_sec": 86.5
+    }
+  },
+  "rust": {
+    "4b": {
+      "variant": "4b",
+      "sys1": {
+        "int8": {
+          "cuda": {
+            "backend": "cuda-nvrtc-resident",
+            "context_ingest": {
+              "cold_tier_bytes": 165120,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 19528,
+              "ingest_ms": 24.843113,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 41943040,
+              "total_tokens": 20
+            },
+            "hidden_size": 2560,
+            "inline_decide_min_ms": 37.237846999999995,
+            "inline_decide_p50_ms": 37.395929,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 42,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 43.160781,
+            "warm_context_decide_p50_ms": 43.742717999999996
+          },
+          "avx512": {
+            "backend": "cpu-avx512-vnni",
+            "context_ingest": {
+              "cold_tier_bytes": 165120,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 19528,
+              "ingest_ms": 165.063359,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 41943040,
+              "total_tokens": 20
+            },
+            "hidden_size": 2560,
+            "inline_decide_min_ms": 329.31858200000005,
+            "inline_decide_p50_ms": 350.670895,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 42,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 512.421939,
+            "warm_context_decide_p50_ms": 516.787883
+          },
+          "avx2": {
+            "backend": "cpu-avx2",
+            "context_ingest": {
+              "cold_tier_bytes": 165120,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 19528,
+              "ingest_ms": 175.217908,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 41943040,
+              "total_tokens": 20
+            },
+            "hidden_size": 2560,
+            "inline_decide_min_ms": 563.292197,
+            "inline_decide_p50_ms": 567.610489,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 42,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 682.821833,
+            "warm_context_decide_p50_ms": 697.1703259999999
+          }
+        },
+        "q4_0": {
+          "cuda": {
+            "backend": "cuda-nvrtc-resident",
+            "context_ingest": {
+              "cold_tier_bytes": 165120,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 19528,
+              "ingest_ms": 29.852828000000002,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 41943040,
+              "total_tokens": 20
+            },
+            "hidden_size": 2560,
+            "inline_decide_min_ms": 36.929057,
+            "inline_decide_p50_ms": 39.777711000000004,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 42,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 42.646688000000005,
+            "warm_context_decide_p50_ms": 44.166784
+          },
+          "avx512": {
+            "backend": "cpu-avx512-vnni",
+            "context_ingest": {
+              "cold_tier_bytes": 165120,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 19528,
+              "ingest_ms": 160.743865,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 41943040,
+              "total_tokens": 20
+            },
+            "hidden_size": 2560,
+            "inline_decide_min_ms": 418.47927699999997,
+            "inline_decide_p50_ms": 433.617482,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 42,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 608.867146,
+            "warm_context_decide_p50_ms": 613.310397
+          },
+          "avx2": {
+            "backend": "cpu-avx2",
+            "context_ingest": {
+              "cold_tier_bytes": 165120,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 19528,
+              "ingest_ms": 271.238525,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 41943040,
+              "total_tokens": 20
+            },
+            "hidden_size": 2560,
+            "inline_decide_min_ms": 1177.241467,
+            "inline_decide_p50_ms": 1232.038065,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 42,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 1204.273013,
+            "warm_context_decide_p50_ms": 1222.36169
+          }
+        }
+      },
+      "sys2_mtp": {
+        "int8": {
+          "cuda": {
+            "technical_prose": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 63.85113162580178,
+                "latency_ms": 1004.7397870000001,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "\nHere's a thinking process to construct the summary:\n\n1.  **Deconstruct the Request:** The user is asking for the benefits of two specific, advanced technical concepts:\n    *   Sparse p-RoPE Block Attention\n    *   Looped Reasoning\n    *   *Context Constraint:* The",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 5675, 506, 12323, 236787, 108, 236770, 236761, 138,
+                  1018, 3321, 15670, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 6417, 529, 1156, 3530, 236764,
+                  9691, 8330, 14485, 236787, 107, 140, 236829, 139, 179014, 510, 236772, 24834, 4110, 16110, 64997, 107,
+                  140, 236829, 139, 9520, 21382, 121817, 107, 140, 236829, 139, 236829, 3637, 105702, 149681, 669
+                ],
+                "ttft_ms": 17.544295,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 73.5684147879338,
+                "latency_ms": 878.141755,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 21,
+                "prompt_tokens": 39,
+                "text": "\nHere's a thinking process to construct the summary:\n\n1.  **Deconstruct the Request:** The user is asking for the benefits of two specific, advanced technical concepts:\n    *   Sparse p-RoPE Block Attention\n    *   Looped Reasoning\n    *   *Context Constraint:* The",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 5675, 506, 12323, 236787, 108, 236770, 236761, 138,
+                  1018, 3321, 15670, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 6417, 529, 1156, 3530, 236764,
+                  9691, 8330, 14485, 236787, 107, 140, 236829, 139, 179014, 510, 236772, 24834, 4110, 16110, 64997, 107,
+                  140, 236829, 139, 9520, 21382, 121817, 107, 140, 236829, 139, 236829, 3637, 105702, 149681, 669
+                ],
+                "ttft_ms": 20.871751,
+                "verify_steps": 43
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 1.152
+            },
+            "json_triage": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 71.56338508110863,
+                "latency_ms": 900.5210139999999,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 42,
+                "text": "\nHere's a thinking process to arrive at the desired JSON output:\n\n1.  **Analyze the Request:** The goal is to create a *concise* JSON incident triage object for a \"damaged laptop delivery.\"\n2.  **Identify Required Fields:** The prompt explicitly mandates four fields:\n    *",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 10991, 10434, 3938, 236787, 108,
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 5671, 563, 531, 2619, 496, 808, 28438,
+                  1117, 236829, 10434, 10530, 194870, 2495, 573, 496, 623, 215415, 12836, 8341, 1781, 107, 236778,
+                  236761, 138, 1018, 137938, 31026, 42286, 53121, 669, 11172, 25010, 77408, 2390, 6192, 236787, 107,
+                  140, 236829
+                ],
+                "ttft_ms": 19.627322,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 86.74643384962943,
+                "latency_ms": 746.769749,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 23,
+                "prompt_tokens": 42,
+                "text": "\nHere's a thinking process to arrive at the desired JSON output:\n\n1.  **Analyze the Request:** The goal is to create a *concise* JSON incident triage object for a \"damaged laptop delivery.\"\n2.  **Identify Required Fields:** The prompt explicitly mandates four fields:\n    *",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 10991, 10434, 3938, 236787, 108,
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 5671, 563, 531, 2619, 496, 808, 28438,
+                  1117, 236829, 10434, 10530, 194870, 2495, 573, 496, 623, 215415, 12836, 8341, 1781, 107, 236778,
+                  236761, 138, 1018, 137938, 31026, 42286, 53121, 669, 11172, 25010, 77408, 2390, 6192, 236787, 107,
+                  140, 236829
+                ],
+                "ttft_ms": 19.675382000000003,
+                "verify_steps": 42
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 1.212
+            },
+            "escalation_rationale": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 73.65168318646643,
+                "latency_ms": 873.287028,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 38,
+                "text": "\nHere's a thinking process to arrive at the suggested resolution strategies:\n\n1.  **Analyze the Conflict:**\n    *   **Audio Input:** Alarm (High urgency, critical event).\n    *   **Visual Input:** Empty Hallway (Low urgency, normal/unthreatening state).\n    *",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 10340, 9314, 11298, 236787, 108,
+                  236770, 236761, 138, 1018, 115863, 506, 71928, 53121, 107, 140, 236829, 139, 1018, 23994, 13065,
+                  53121, 62082, 568, 13238, 60055, 236764, 6749, 2460, 769, 107, 140, 236829, 139, 1018, 20216, 13065,
+                  53121, 47687, 9519, 2677, 568, 26834, 60055, 236764, 3867, 236786, 602, 79008, 1883, 769, 107, 140,
+                  236829
+                ],
+                "ttft_ms": 17.430066,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 86.03739722812415,
+                "latency_ms": 751.721269,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 22,
+                "prompt_tokens": 38,
+                "text": "\nHere's a thinking process to arrive at the suggested resolution strategies:\n\n1.  **Analyze the Conflict:**\n    *   **Audio Input:** Alarm (High urgency, critical event).\n    *   **Visual Input:** Empty Hallway (Low urgency, normal/unthreatening state).\n    *",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 10340, 9314, 11298, 236787, 108,
+                  236770, 236761, 138, 1018, 115863, 506, 71928, 53121, 107, 140, 236829, 139, 1018, 23994, 13065,
+                  53121, 62082, 568, 13238, 60055, 236764, 6749, 2460, 769, 107, 140, 236829, 139, 1018, 20216, 13065,
+                  53121, 47687, 9519, 2677, 568, 26834, 60055, 236764, 3867, 236786, 602, 79008, 1883, 769, 107, 140,
+                  236829
+                ],
+                "ttft_ms": 18.519455,
+                "verify_steps": 42
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 1.168
+            }
+          },
+          "avx512": {
+            "technical_prose": {
+              "backend": "cpu-avx512-vnni",
+              "baseline": {
+                "completion_tokens": 24,
+                "decode_tok_s": 15.176785799596217,
+                "latency_ms": 1800.166955,
+                "lru_hit_rate": 0.9902912621359223,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "\nHere's a thinking process that leads to the suggested summary:\n\n1.  **Deconstruct the Request:**",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 600, 9025, 531, 506, 10340, 12323, 236787, 108, 236770,
+                  236761, 138, 1018, 3321, 15670, 506, 16499, 53121
+                ],
+                "ttft_ms": 284.63768,
+                "verify_steps": 24
+              },
+              "lossless_exact_match": false,
+              "mtp": {
+                "completion_tokens": 24,
+                "decode_tok_s": 13.679511947654213,
+                "latency_ms": 1967.41877,
+                "lru_hit_rate": 0.9938461538461538,
+                "mtp_draft_accepted": 10,
+                "prompt_tokens": 39,
+                "text": "\nHere's a plan to structure the summary:\n1.  **Analyze the components:** Identify the key technologies",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 2731, 531, 3904, 506, 12323, 236787, 107, 236770, 236761, 138, 1018,
+                  115863, 506, 6237, 53121, 49644, 506, 2307, 10952
+                ],
+                "ttft_ms": 286.02844100000004,
+                "verify_steps": 14
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 0.901
+            }
+          },
+          "avx2": {
+            "technical_prose": {
+              "backend": "cpu-avx2",
+              "baseline": {
+                "completion_tokens": 24,
+                "decode_tok_s": 15.202999930507087,
+                "latency_ms": 1842.589055,
+                "lru_hit_rate": 0.9907407407407407,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "\nHere's a plan to structure the summary:\n1.  **Analyze the components:** Identify the key technologies",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 2731, 531, 3904, 506, 12323, 236787, 107, 236770, 236761, 138, 1018,
+                  115863, 506, 6237, 53121, 49644, 506, 2307, 10952
+                ],
+                "ttft_ms": 329.68659,
+                "verify_steps": 24
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 24,
+                "decode_tok_s": 14.535068422115666,
+                "latency_ms": 1900.277634,
+                "lru_hit_rate": 0.9940652818991098,
+                "mtp_draft_accepted": 10,
+                "prompt_tokens": 39,
+                "text": "\nHere's a plan to structure the summary:\n1.  **Analyze the components:** Identify the key technologies",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 2731, 531, 3904, 506, 12323, 236787, 107, 236770, 236761, 138, 1018,
+                  115863, 506, 6237, 53121, 49644, 506, 2307, 10952
+                ],
+                "ttft_ms": 317.85233400000004,
+                "verify_steps": 14
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 0.956
+            }
+          }
+        },
+        "q4_0": {
+          "cuda": {
+            "technical_prose": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 69.10442674643268,
+                "latency_ms": 930.221722,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "\nHere's a plan to structure the answer:\n1.  **Analyze the Request:** The core topic is the benefits of \"sparse p-RoPE block attention\" and \"looped reasoning\" when implemented in a \"pure-Rust server.\"\n2.  **Deconstruct the Components & Benefits:**\n",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 2731, 531, 3904, 506, 3890, 236787, 107, 236770, 236761, 138, 1018,
+                  115863, 506, 16499, 53121, 669, 7157, 10562, 563, 506, 6417, 529, 623, 80497, 510, 236772, 24834,
+                  4110, 3355, 5700, 236775, 532, 623, 230660, 28507, 236775, 1056, 12845, 528, 496, 623, 44310, 236772,
+                  107732, 5941, 1781, 107, 236778, 236761, 138, 1018, 3321, 15670, 506, 54198, 833, 36767, 53121, 107
+                ],
+                "ttft_ms": 17.956649000000002,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 62.259835956380904,
+                "latency_ms": 1032.951972,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 23,
+                "prompt_tokens": 39,
+                "text": "\nHere's a plan to structure the answer:\n1.  **Analyze the Request:** The core topic is the benefits of \"sparse p-RoPE block attention\" and \"looped reasoning\" when implemented in a \"pure-Rust server.\"\n2.  **Deconstruct the Components & Benefits:**\n",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 2731, 531, 3904, 506, 3890, 236787, 107, 236770, 236761, 138, 1018,
+                  115863, 506, 16499, 53121, 669, 7157, 10562, 563, 506, 6417, 529, 623, 80497, 510, 236772, 24834,
+                  4110, 3355, 5700, 236775, 532, 623, 230660, 28507, 236775, 1056, 12845, 528, 496, 623, 44310, 236772,
+                  107732, 5941, 1781, 107, 236778, 236761, 138, 1018, 3321, 15670, 506, 54198, 833, 36767, 53121, 107
+                ],
+                "ttft_ms": 20.005352000000002,
+                "verify_steps": 43
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 0.901
+            },
+            "json_triage": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 66.07323469865621,
+                "latency_ms": 972.279149,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 42,
+                "text": "\nHere's a thinking process to arrive at the desired JSON output:\n\n1.  **Analyze the Request:** The goal is to create a *concise* JSON object for an incident triage, specifically for a \"damaged laptop delivery.\"\n2.  **Identify Required Fields:** The prompt explicitly lists the fields",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 10991, 10434, 3938, 236787, 108,
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 5671, 563, 531, 2619, 496, 808, 28438,
+                  1117, 236829, 10434, 2495, 573, 614, 10530, 194870, 236764, 10916, 573, 496, 623, 215415, 12836, 8341,
+                  1781, 107, 236778, 236761, 138, 1018, 137938, 31026, 42286, 53121, 669, 11172, 25010, 15852, 506, 6192
+                ],
+                "ttft_ms": 18.205859,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 60.44075516974339,
+                "latency_ms": 1064.68074,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 19,
+                "prompt_tokens": 42,
+                "text": "\nHere's a thinking process to arrive at the desired JSON output:\n\n1.  **Analyze the Request:** The goal is to create a *concise* JSON object for an incident triage, specifically for a \"damaged laptop delivery.\"\n2.  **Identify Required Fields:** The prompt explicitly lists the fields",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 10991, 10434, 3938, 236787, 108,
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 5671, 563, 531, 2619, 496, 808, 28438,
+                  1117, 236829, 10434, 2495, 573, 614, 10530, 194870, 236764, 10916, 573, 496, 623, 215415, 12836, 8341,
+                  1781, 107, 236778, 236761, 138, 1018, 137938, 31026, 42286, 53121, 669, 11172, 25010, 15852, 506, 6192
+                ],
+                "ttft_ms": 21.158065999999998,
+                "verify_steps": 46
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 0.915
+            },
+            "escalation_rationale": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 73.78687248897124,
+                "latency_ms": 872.451713,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 38,
+                "text": "\nThe user is asking for a protocol to handle a conflict between two sensory inputs:\n1. **Audio:** Alarm (High urgency, alarm state)\n2. **Image:** Empty hallway (Low/Neutral visual input, potentially lack of expected alarm source)\n\nThe alarm is the dominant, high-priority signal",
+                "token_ids": [
+                  107, 818, 2430, 563, 10980, 573, 496, 16433, 531, 6060, 496, 12160, 1534, 1156, 43206, 9103, 236787,
+                  107, 236770, 236761, 5213, 23994, 53121, 62082, 568, 13238, 60055, 236764, 16605, 1883, 236768, 107,
+                  236778, 236761, 5213, 1779, 53121, 47687, 65537, 568, 26834, 236786, 20809, 7426, 2744, 236764, 14846,
+                  6220, 529, 4275, 16605, 3738, 236768, 108, 818, 16605, 563, 506, 19659, 236764, 1494, 236772, 47384,
+                  6953
+                ],
+                "ttft_ms": 18.043802,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 54.37814063378826,
+                "latency_ms": 1177.593509,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 14,
+                "prompt_tokens": 38,
+                "text": "\nThe user is asking for a protocol to handle a conflict between two sensory inputs:\n1. **Audio:** Alarm (High urgency, alarm state)\n2. **Image:** Empty hallway (Low/Neutral visual input, potentially lack of expected alarm source)\n\nThe alarm is the dominant, high-priority signal",
+                "token_ids": [
+                  107, 818, 2430, 563, 10980, 573, 496, 16433, 531, 6060, 496, 12160, 1534, 1156, 43206, 9103, 236787,
+                  107, 236770, 236761, 5213, 23994, 53121, 62082, 568, 13238, 60055, 236764, 16605, 1883, 236768, 107,
+                  236778, 236761, 5213, 1779, 53121, 47687, 65537, 568, 26834, 236786, 20809, 7426, 2744, 236764, 14846,
+                  6220, 529, 4275, 16605, 3738, 236768, 108, 818, 16605, 563, 506, 19659, 236764, 1494, 236772, 47384,
+                  6953
+                ],
+                "ttft_ms": 18.03188,
+                "verify_steps": 50
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 0.737
+            }
+          },
+          "avx512": {
+            "technical_prose": {
+              "backend": "cpu-avx512-vnni",
+              "baseline": {
+                "completion_tokens": 24,
+                "decode_tok_s": 17.351313669843954,
+                "latency_ms": 1613.32692,
+                "lru_hit_rate": 0.9903846153846154,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "\nHere's a plan to structure the answer:\n1.  **Analyze the Request:** The core topic is",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 2731, 531, 3904, 506, 3890, 236787, 107, 236770, 236761, 138, 1018,
+                  115863, 506, 16499, 53121, 669, 7157, 10562, 563
+                ],
+                "ttft_ms": 287.72049300000003,
+                "verify_steps": 24
+              },
+              "lossless_exact_match": false,
+              "mtp": {
+                "completion_tokens": 24,
+                "decode_tok_s": 14.640926450479082,
+                "latency_ms": 1861.044033,
+                "lru_hit_rate": 0.9941002949852508,
+                "mtp_draft_accepted": 8,
+                "prompt_tokens": 39,
+                "text": "\nHere's a plan to structure the answer:\n1.  **Analyze the Request:** The core components are",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 2731, 531, 3904, 506, 3890, 236787, 107, 236770, 236761, 138, 1018,
+                  115863, 506, 16499, 53121, 669, 7157, 6237, 659
+                ],
+                "ttft_ms": 290.062411,
+                "verify_steps": 16
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 0.844
+            }
+          },
+          "avx2": {
+            "technical_prose": {
+              "backend": "cpu-avx2",
+              "baseline": {
+                "completion_tokens": 24,
+                "decode_tok_s": 21.125098401052785,
+                "latency_ms": 1570.183978,
+                "lru_hit_rate": 0.9903846153846154,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "\nHere's a plan to structure the answer:\n1.  **Analyze the Request:** The core topic is",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 2731, 531, 3904, 506, 3890, 236787, 107, 236770, 236761, 138, 1018,
+                  115863, 506, 16499, 53121, 669, 7157, 10562, 563
+                ],
+                "ttft_ms": 481.344875,
+                "verify_steps": 24
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 24,
+                "decode_tok_s": 13.687455491258694,
+                "latency_ms": 2170.449675,
+                "lru_hit_rate": 0.9939393939393939,
+                "mtp_draft_accepted": 9,
+                "prompt_tokens": 39,
+                "text": "\nHere's a plan to structure the answer:\n1.  **Analyze the Request:** The core topic is",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 2731, 531, 3904, 506, 3890, 236787, 107, 236770, 236761, 138, 1018,
+                  115863, 506, 16499, 53121, 669, 7157, 10562, 563
+                ],
+                "ttft_ms": 490.037724,
+                "verify_steps": 15
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 0.648
+            }
+          }
+        }
+      },
+      "rust_multimodal": {
+        "int8": {
+          "text_choice": {
+            "n_examples": 8,
+            "p50_ms": 49.11,
+            "min_ms": 36.5,
+            "choice_acc": 0.9474
+          },
+          "text_span": {
+            "n_examples": 8,
+            "p50_ms": 80.92,
+            "min_ms": 60.1,
+            "choice_acc": 0.875,
+            "text_span_f1": 0.4385
+          },
+          "image_choice": {
+            "n_examples": 8,
+            "p50_ms": 374.43,
+            "min_ms": 334.5,
+            "choice_acc": 0.8462
+          },
+          "image_box": {
+            "n_examples": 8,
+            "p50_ms": 360.2,
+            "min_ms": 353.63,
+            "choice_acc": 1.0,
+            "box_iou": 0.2262
+          },
+          "audio_timespan": {
+            "n_examples": 8,
+            "p50_ms": 336.86,
+            "min_ms": 296.17,
+            "choice_acc": 0.9167,
+            "temporal_iou": 0.8022
+          }
+        },
+        "q4_0": {
+          "text_choice": {
+            "n_examples": 8,
+            "p50_ms": 41.73,
+            "min_ms": 34.06,
+            "choice_acc": 0.9474
+          },
+          "text_span": {
+            "n_examples": 8,
+            "p50_ms": 68.0,
+            "min_ms": 56.53,
+            "choice_acc": 0.875,
+            "text_span_f1": 0.3864
+          },
+          "image_choice": {
+            "n_examples": 8,
+            "p50_ms": 377.76,
+            "min_ms": 332.18,
+            "choice_acc": 0.7692
+          },
+          "image_box": {
+            "n_examples": 8,
+            "p50_ms": 358.13,
+            "min_ms": 347.31,
+            "choice_acc": 1.0,
+            "box_iou": 0.1854
+          },
+          "audio_timespan": {
+            "n_examples": 8,
+            "p50_ms": 337.93,
+            "min_ms": 290.81,
+            "choice_acc": 0.8333,
+            "temporal_iou": 0.901
+          }
+        }
+      },
+      "live_server": {
+        "health": {
+          "backend": "cuda-nvrtc-resident",
+          "endpoints": [
+            "/health",
+            "/v1/models",
+            "/v1/contexts",
+            "/v1/contexts/{id}/append",
+            "/v1/decide",
+            "/v1/decisions",
+            "/v1/chat/completions",
+            "/v1/escalate"
+          ],
+          "engine": "quartz",
+          "hidden_size": 2560,
+          "model": "quartz-4b-v1-int8",
+          "mtp_steps": 3,
+          "num_layers": 42,
+          "quant_mode": "int8",
+          "status": "ok"
+        },
+        "context_tokens": 2043,
+        "context_blocks": 32,
+        "context_ingest_ms": 2247.26,
+        "lm_head_faulted_during_system1": false,
+        "sys1_warm_solo_p50_ms": 74.81,
+        "sys1_warm_solo_p99_ms": 79.03,
+        "sys1_under_sys2_p50_ms": 74.76,
+        "sys1_under_sys2_p99_ms": 76.77,
+        "sys2_chat_on_ctx": {
+          "resp": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "\nThe user wants a two-sentence summary of the provided incident report and its final verdict.\nIncident: A ThinkPad X1 arrived damaged with a cracked hinge and flickering OLED panel, confirmed by corner crush marks on the packaging.\n",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "id": "chatcmpl-quartz-8",
+            "model": "quartz-4b-v1-int8",
+            "object": "chat.completion",
+            "quartz": {
+              "latency_ms": 2845.1800350000003,
+              "lru_hit_rate": 0.9496173469387755,
+              "mtp_draft_accepted": 12,
+              "verify_steps": 36
+            },
+            "usage": {
+              "completion_tokens": 48,
+              "prompt_tokens": 2071,
+              "total_tokens": 2119
+            }
+          },
+          "wall_ms": 2846.6612179763615
+        },
+        "escalate_triggered": true,
+        "escalate_total_ms": 2645.69,
+        "escalate_rationale_preview": "\nThe user wants a concise explanation of the evidence supporting the \"CRITICAL VERDICT: Approved for immediate full replacement under tier-1 RMA policy\" and a r"
+      }
+    },
+    "2b": {
+      "variant": "2b",
+      "sys1": {
+        "int8": {
+          "cuda": {
+            "backend": "cuda-nvrtc-resident",
+            "context_ingest": {
+              "cold_tier_bytes": 61920,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 8520,
+              "ingest_ms": 19.193182999999998,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 12582912,
+              "total_tokens": 20
+            },
+            "hidden_size": 1536,
+            "inline_decide_min_ms": 29.298123999999998,
+            "inline_decide_p50_ms": 31.287305,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 35,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 30.475024,
+            "warm_context_decide_p50_ms": 31.848596
+          },
+          "avx512": {
+            "backend": "cpu-avx512-vnni",
+            "context_ingest": {
+              "cold_tier_bytes": 61920,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 8520,
+              "ingest_ms": 98.388802,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 12582912,
+              "total_tokens": 20
+            },
+            "hidden_size": 1536,
+            "inline_decide_min_ms": 217.46634600000002,
+            "inline_decide_p50_ms": 225.958993,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 35,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 374.622973,
+            "warm_context_decide_p50_ms": 380.89422
+          },
+          "avx2": {
+            "backend": "cpu-avx2",
+            "context_ingest": {
+              "cold_tier_bytes": 61920,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 8520,
+              "ingest_ms": 113.67221099999999,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 12582912,
+              "total_tokens": 20
+            },
+            "hidden_size": 1536,
+            "inline_decide_min_ms": 329.13765900000004,
+            "inline_decide_p50_ms": 332.561226,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 35,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 473.453692,
+            "warm_context_decide_p50_ms": 478.808399
+          }
+        },
+        "q4_0": {
+          "cuda": {
+            "backend": "cuda-nvrtc-resident",
+            "context_ingest": {
+              "cold_tier_bytes": 61920,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 8520,
+              "ingest_ms": 18.369222,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 12582912,
+              "total_tokens": 20
+            },
+            "hidden_size": 1536,
+            "inline_decide_min_ms": 28.726936000000002,
+            "inline_decide_p50_ms": 29.992827,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 35,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 35.138414,
+            "warm_context_decide_p50_ms": 40.096336
+          },
+          "avx512": {
+            "backend": "cpu-avx512-vnni",
+            "context_ingest": {
+              "cold_tier_bytes": 61920,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 8520,
+              "ingest_ms": 112.558012,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 12582912,
+              "total_tokens": 20
+            },
+            "hidden_size": 1536,
+            "inline_decide_min_ms": 265.89349699999997,
+            "inline_decide_p50_ms": 266.523594,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 35,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 420.56206000000003,
+            "warm_context_decide_p50_ms": 424.747194
+          },
+          "avx2": {
+            "backend": "cpu-avx2",
+            "context_ingest": {
+              "cold_tier_bytes": 61920,
+              "context_id": "ctx_1",
+              "hot_tier_bytes": 8520,
+              "ingest_ms": 151.51695700000002,
+              "num_blocks": 1,
+              "sliding_ring_bytes": 12582912,
+              "total_tokens": 20
+            },
+            "hidden_size": 1536,
+            "inline_decide_min_ms": 619.078248,
+            "inline_decide_p50_ms": 620.818787,
+            "last_inline_tokens": 124,
+            "lm_head_faulted_during_decide": false,
+            "model_layers": 35,
+            "selected_blocks": [0],
+            "warm_context_decide_min_ms": 677.510305,
+            "warm_context_decide_p50_ms": 681.213709
+          }
+        }
+      },
+      "sys2_mtp": {
+        "int8": {
+          "cuda": {
+            "technical_prose": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 87.09407941443317,
+                "latency_ms": 737.324105,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "1.  **Analyze the Request:** The user is asking for the benefits of a specific technical combination: \"sparse p-RoPE block attention and looped reasoning in a pure-Rust server.\"\n\n2.  **Deconstruct the Components:**\n    *   **Sparse p-RoPE block attention:** This is",
+                "token_ids": [
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 6417, 529, 496,
+                  3530, 8330, 8376, 236787, 623, 80497, 510, 236772, 24834, 4110, 3355, 5700, 532, 112174, 28507, 528,
+                  496, 8176, 236772, 107732, 5941, 1781, 108, 236778, 236761, 138, 1018, 3321, 15670, 506, 54198, 53121,
+                  107, 140, 236829, 139, 1018, 179014, 510, 236772, 24834, 4110, 3355, 5700, 53121, 1174, 563
+                ],
+                "ttft_ms": 13.041212999999999,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 112.54151535921406,
+                "latency_ms": 574.2756810000001,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 24,
+                "prompt_tokens": 39,
+                "text": "1.  **Analyze the Request:** The user is asking for the benefits of a specific technical combination: \"sparse p-RoPE block attention and looped reasoning in a pure-Rust server.\"\n\n2.  **Deconstruct the Components:**\n    *   **Sparse p-RoPE block attention:** This is",
+                "token_ids": [
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 6417, 529, 496,
+                  3530, 8330, 8376, 236787, 623, 80497, 510, 236772, 24834, 4110, 3355, 5700, 532, 112174, 28507, 528,
+                  496, 8176, 236772, 107732, 5941, 1781, 108, 236778, 236761, 138, 1018, 3321, 15670, 506, 54198, 53121,
+                  107, 140, 236829, 139, 1018, 179014, 510, 236772, 24834, 4110, 3355, 5700, 53121, 1174, 563
+                ],
+                "ttft_ms": 13.636130999999999,
+                "verify_steps": 41
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 1.292
+            },
+            "json_triage": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 83.52902526631301,
+                "latency_ms": 768.896283,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 42,
+                "text": "\n1.  **Analyze the Request:** The user wants a concise JSON incident triage object for a \"damaged laptop delivery.\"\n\n2.  **Identify Key Information:**\n    *   **Incident:** Damaged laptop delivery.\n    *   **Goal:** Triage (Severity, Category, Summary, Recommended Action",
+                "token_ids": [
+                  107, 236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 8150, 496, 63510, 10434, 10530,
+                  194870, 2495, 573, 496, 623, 215415, 12836, 8341, 1781, 108, 236778, 236761, 138, 1018, 137938, 9533,
+                  8230, 53121, 107, 140, 236829, 139, 1018, 110625, 53121, 15140, 4130, 12836, 8341, 236761, 107, 140,
+                  236829, 139, 1018, 35559, 53121, 558, 9502, 568, 122726, 236764, 23223, 236764, 25252, 236764, 58731,
+                  10659
+                ],
+                "ttft_ms": 13.778349,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 105.45329203032527,
+                "latency_ms": 612.0987180000001,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 18,
+                "prompt_tokens": 42,
+                "text": "\n1.  **Analyze the Request:** The user wants a concise JSON incident triage object for a \"damaged laptop delivery.\"\n\n2.  **Identify Key Information:**\n    *   **Incident:** Damaged laptop delivery.\n    *   **Goal:** Triage (Severity, Category, Summary, Recommended Action",
+                "token_ids": [
+                  107, 236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 8150, 496, 63510, 10434, 10530,
+                  194870, 2495, 573, 496, 623, 215415, 12836, 8341, 1781, 108, 236778, 236761, 138, 1018, 137938, 9533,
+                  8230, 53121, 107, 140, 236829, 139, 1018, 110625, 53121, 15140, 4130, 12836, 8341, 236761, 107, 140,
+                  236829, 139, 1018, 35559, 53121, 558, 9502, 568, 122726, 236764, 23223, 236764, 25252, 236764, 58731,
+                  10659
+                ],
+                "ttft_ms": 13.798857,
+                "verify_steps": 46
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 1.262
+            },
+            "escalation_rationale": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 97.86059922915484,
+                "latency_ms": 656.704753,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 38,
+                "text": "Analyze the request: The user is asking for a concise explanation of how to resolve a modality conflict: audio (alarm) vs. visual (empty hallway). This is a classic scenario in multimodal AI/perception where conflicting data needs reconciliation.\n\n1.  **Identify the conflict:** Audio alarm $\\neq$ Visual empty hallway",
+                "token_ids": [
+                  115863, 506, 2864, 236787, 669, 2430, 563, 10980, 573, 496, 63510, 15569, 529, 1217, 531, 14245, 496,
+                  116848, 12160, 236787, 9855, 568, 58904, 236768, 7728, 236761, 7426, 568, 11681, 65537, 769, 1174,
+                  563, 496, 9760, 16613, 528, 151359, 12498, 236786, 225387, 1298, 47341, 1262, 3548, 60544, 236761,
+                  108, 236770, 236761, 138, 1018, 137938, 506, 12160, 53121, 18272, 16605, 874, 11547, 236795, 24246,
+                  7738, 65537
+                ],
+                "ttft_ms": 12.040334999999999,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 107.31913429640502,
+                "latency_ms": 600.4678839999999,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 18,
+                "prompt_tokens": 38,
+                "text": "Analyze the request: The user is asking for a concise explanation of how to resolve a modality conflict: audio (alarm) vs. visual (empty hallway). This is a classic scenario in multimodal AI/perception where conflicting data needs reconciliation.\n\n1.  **Identify the conflict:** Audio alarm $\\neq$ Visual empty hallway",
+                "token_ids": [
+                  115863, 506, 2864, 236787, 669, 2430, 563, 10980, 573, 496, 63510, 15569, 529, 1217, 531, 14245, 496,
+                  116848, 12160, 236787, 9855, 568, 58904, 236768, 7728, 236761, 7426, 568, 11681, 65537, 769, 1174,
+                  563, 496, 9760, 16613, 528, 151359, 12498, 236786, 225387, 1298, 47341, 1262, 3548, 60544, 236761,
+                  108, 236770, 236761, 138, 1018, 137938, 506, 12160, 53121, 18272, 16605, 874, 11547, 236795, 24246,
+                  7738, 65537
+                ],
+                "ttft_ms": 12.624803,
+                "verify_steps": 47
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 1.097
+            }
+          },
+          "avx512": {
+            "technical_prose": {
+              "backend": "cpu-avx512-vnni",
+              "baseline": {
+                "completion_tokens": 24,
+                "decode_tok_s": 29.16622322383147,
+                "latency_ms": 973.142702,
+                "lru_hit_rate": 0.985781990521327,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "1.  **Analyze the Request:** The user is asking for the benefits of a specific technical combination: \"sparse p",
+                "token_ids": [
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 6417, 529, 496,
+                  3530, 8330, 8376, 236787, 623, 80497, 510
+                ],
+                "ttft_ms": 184.515008,
+                "verify_steps": 24
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 24,
+                "decode_tok_s": 21.423791321646327,
+                "latency_ms": 1242.799859,
+                "lru_hit_rate": 0.9910714285714286,
+                "mtp_draft_accepted": 9,
+                "prompt_tokens": 39,
+                "text": "1.  **Analyze the Request:** The user is asking for the benefits of a specific technical combination: \"sparse p",
+                "token_ids": [
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 6417, 529, 496,
+                  3530, 8330, 8376, 236787, 623, 80497, 510
+                ],
+                "ttft_ms": 169.18539099999998,
+                "verify_steps": 16
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 0.735
+            }
+          },
+          "avx2": {
+            "technical_prose": {
+              "backend": "cpu-avx2",
+              "baseline": {
+                "completion_tokens": 24,
+                "decode_tok_s": 29.353966895213848,
+                "latency_ms": 983.958,
+                "lru_hit_rate": 0.9854368932038835,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "1.  **Analyze the Request:** The user is asking for the benefits of a specific technical combination: \"sparse p",
+                "token_ids": [
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 6417, 529, 496,
+                  3530, 8330, 8376, 236787, 623, 80497, 510
+                ],
+                "ttft_ms": 200.344475,
+                "verify_steps": 24
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 24,
+                "decode_tok_s": 24.52818667876485,
+                "latency_ms": 1137.9576710000001,
+                "lru_hit_rate": 0.9905362776025236,
+                "mtp_draft_accepted": 11,
+                "prompt_tokens": 39,
+                "text": "1.  **Analyze the Request:** The user is asking for the benefits of a specific technical combination: \"sparse p",
+                "token_ids": [
+                  236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 6417, 529, 496,
+                  3530, 8330, 8376, 236787, 623, 80497, 510
+                ],
+                "ttft_ms": 200.216864,
+                "verify_steps": 14
+              },
+              "mtp_steps": 3,
+              "quant_mode": "int8",
+              "speedup_x": 0.836
+            }
+          }
+        },
+        "q4_0": {
+          "cuda": {
+            "technical_prose": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 89.49429230121174,
+                "latency_ms": 716.991007,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "\nHere's a thinking process to arrive at the summary:\n\n1.  **Analyze the Request:** The user is asking for the *benefits* of a specific combination: \"sparse p-RoPE block attention\" and \"looped reasoning\" within a \"pure-Rust server.\"\n\n2.  **De",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 12323, 236787, 108, 236770, 236761,
+                  138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 808, 124918, 236829, 529, 496,
+                  3530, 8376, 236787, 623, 80497, 510, 236772, 24834, 4110, 3355, 5700, 236775, 532, 623, 230660, 28507,
+                  236775, 2351, 496, 623, 44310, 236772, 107732, 5941, 1781, 108, 236778, 236761, 138, 1018, 3321
+                ],
+                "ttft_ms": 12.447435,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 96.69518674828136,
+                "latency_ms": 665.8611119999999,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 21,
+                "prompt_tokens": 39,
+                "text": "\nHere's a thinking process to arrive at the summary:\n\n1.  **Analyze the Request:** The user is asking for the *benefits* of a specific combination: \"sparse p-RoPE block attention\" and \"looped reasoning\" within a \"pure-Rust server.\"\n\n2.  **De",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 12323, 236787, 108, 236770, 236761,
+                  138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 573, 506, 808, 124918, 236829, 529, 496,
+                  3530, 8376, 236787, 623, 80497, 510, 236772, 24834, 4110, 3355, 5700, 236775, 532, 623, 230660, 28507,
+                  236775, 2351, 496, 623, 44310, 236772, 107732, 5941, 1781, 108, 236778, 236761, 138, 1018, 3321
+                ],
+                "ttft_ms": 13.326152,
+                "verify_steps": 43
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 1.08
+            },
+            "json_triage": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 93.86198894588547,
+                "latency_ms": 683.826301,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 42,
+                "text": "\nThe user wants a concise JSON object for an incident triage.\nThe incident is a \"damaged laptop delivery\".\nI need to define the fields: severity, category, summary, and recommended_action.\n\n1.  **Severity:** Likely medium to high, depending on the impact (e.g., if",
+                "token_ids": [
+                  107, 818, 2430, 8150, 496, 63510, 10434, 2495, 573, 614, 10530, 194870, 236761, 107, 818, 10530, 563,
+                  496, 623, 215415, 12836, 8341, 3056, 107, 236777, 1202, 531, 8540, 506, 6192, 236787, 33326, 236764,
+                  8038, 236764, 12323, 236764, 532, 10325, 236779, 2064, 236761, 108, 236770, 236761, 138, 1018, 122726,
+                  53121, 169931, 7860, 531, 1494, 236764, 10167, 580, 506, 4100, 568, 236744, 236761, 236759, 1126, 768
+                ],
+                "ttft_ms": 12.069448999999999,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 97.19046868624069,
+                "latency_ms": 662.818029,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 21,
+                "prompt_tokens": 42,
+                "text": "\nThe user wants a concise JSON object for an incident triage.\nThe incident is a \"damaged laptop delivery\".\nI need to define the fields: severity, category, summary, and recommended_action.\n\n1.  **Severity:** Likely medium to high, depending on the impact (e.g., if",
+                "token_ids": [
+                  107, 818, 2430, 8150, 496, 63510, 10434, 2495, 573, 614, 10530, 194870, 236761, 107, 818, 10530, 563,
+                  496, 623, 215415, 12836, 8341, 3056, 107, 236777, 1202, 531, 8540, 506, 6192, 236787, 33326, 236764,
+                  8038, 236764, 12323, 236764, 532, 10325, 236779, 2064, 236761, 108, 236770, 236761, 138, 1018, 122726,
+                  53121, 169931, 7860, 531, 1494, 236764, 10167, 580, 506, 4100, 568, 236744, 236761, 236759, 1126, 768
+                ],
+                "ttft_ms": 13.772089,
+                "verify_steps": 43
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 1.035
+            },
+            "escalation_rationale": {
+              "backend": "cuda-nvrtc-resident",
+              "baseline": {
+                "completion_tokens": 64,
+                "decode_tok_s": 95.92818505442226,
+                "latency_ms": 669.6768549999999,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 38,
+                "text": "\n1.  **Analyze the Request:** The user is asking how to resolve a modality conflict: Audio (alarm) $\\neq$ Image (empty hallway).\n2.  **Identify the Conflict Type:** Sensory/Modal conflict (discrepancy between auditory and visual input).\n3.  **Determine Resolution",
+                "token_ids": [
+                  107, 236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 1217, 531, 14245,
+                  496, 116848, 12160, 236787, 18272, 568, 58904, 236768, 874, 11547, 236795, 9466, 568, 11681, 65537,
+                  769, 107, 236778, 236761, 138, 1018, 137938, 506, 71928, 9250, 53121, 226978, 236786, 17566, 12160,
+                  568, 2763, 906, 236758, 5710, 1534, 83980, 532, 7426, 2744, 769, 107, 236800, 236761, 138, 1018,
+                  102752, 47278
+                ],
+                "ttft_ms": 12.363375,
+                "verify_steps": 64
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 64,
+                "decode_tok_s": 94.42255216772567,
+                "latency_ms": 685.0985969999999,
+                "lru_hit_rate": 0.0,
+                "mtp_draft_accepted": 19,
+                "prompt_tokens": 38,
+                "text": "\n1.  **Analyze the Request:** The user is asking how to resolve a modality conflict: Audio (alarm) $\\neq$ Image (empty hallway).\n2.  **Identify the Conflict Type:** Sensory/Modal conflict (discrepancy between auditory and visual input).\n3.  **Determine Resolution",
+                "token_ids": [
+                  107, 236770, 236761, 138, 1018, 115863, 506, 16499, 53121, 669, 2430, 563, 10980, 1217, 531, 14245,
+                  496, 116848, 12160, 236787, 18272, 568, 58904, 236768, 874, 11547, 236795, 9466, 568, 11681, 65537,
+                  769, 107, 236778, 236761, 138, 1018, 137938, 506, 71928, 9250, 53121, 226978, 236786, 17566, 12160,
+                  568, 2763, 906, 236758, 5710, 1534, 83980, 532, 7426, 2744, 769, 107, 236800, 236761, 138, 1018,
+                  102752, 47278
+                ],
+                "ttft_ms": 17.011034000000002,
+                "verify_steps": 45
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 0.984
+            }
+          },
+          "avx512": {
+            "technical_prose": {
+              "backend": "cpu-avx512-vnni",
+              "baseline": {
+                "completion_tokens": 24,
+                "decode_tok_s": 33.013063840631276,
+                "latency_ms": 891.801481,
+                "lru_hit_rate": 0.985,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "\nHere's a thinking process to arrive at the summary:\n\n1.  **Analyze the Request:** The user",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 12323, 236787, 108, 236770, 236761,
+                  138, 1018, 115863, 506, 16499, 53121, 669, 2430
+                ],
+                "ttft_ms": 195.066025,
+                "verify_steps": 24
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 24,
+                "decode_tok_s": 24.171911255009604,
+                "latency_ms": 1153.3142579999999,
+                "lru_hit_rate": 0.9907120743034056,
+                "mtp_draft_accepted": 8,
+                "prompt_tokens": 39,
+                "text": "\nHere's a thinking process to arrive at the summary:\n\n1.  **Analyze the Request:** The user",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 12323, 236787, 108, 236770, 236761,
+                  138, 1018, 115863, 506, 16499, 53121, 669, 2430
+                ],
+                "ttft_ms": 201.75392300000001,
+                "verify_steps": 16
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 0.732
+            }
+          },
+          "avx2": {
+            "technical_prose": {
+              "backend": "cpu-avx2",
+              "baseline": {
+                "completion_tokens": 24,
+                "decode_tok_s": 39.652866052696055,
+                "latency_ms": 854.162422,
+                "lru_hit_rate": 0.985,
+                "mtp_draft_accepted": 0,
+                "prompt_tokens": 39,
+                "text": "\nHere's a thinking process to arrive at the summary:\n\n1.  **Analyze the Request:** The user",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 12323, 236787, 108, 236770, 236761,
+                  138, 1018, 115863, 506, 16499, 53121, 669, 2430
+                ],
+                "ttft_ms": 274.086114,
+                "verify_steps": 24
+              },
+              "lossless_exact_match": true,
+              "mtp": {
+                "completion_tokens": 24,
+                "decode_tok_s": 21.832980989363715,
+                "latency_ms": 1323.283851,
+                "lru_hit_rate": 0.9907120743034056,
+                "mtp_draft_accepted": 8,
+                "prompt_tokens": 39,
+                "text": "\nHere's a thinking process to arrive at the summary:\n\n1.  **Analyze the Request:** The user",
+                "token_ids": [
+                  107, 8291, 236789, 236751, 496, 6972, 1657, 531, 15074, 657, 506, 12323, 236787, 108, 236770, 236761,
+                  138, 1018, 115863, 506, 16499, 53121, 669, 2430
+                ],
+                "ttft_ms": 269.723532,
+                "verify_steps": 16
+              },
+              "mtp_steps": 3,
+              "quant_mode": "q4_0",
+              "speedup_x": 0.551
+            }
+          }
+        }
+      },
+      "rust_multimodal": {
+        "int8": {
+          "text_choice": {
+            "n_examples": 8,
+            "p50_ms": 40.41,
+            "min_ms": 31.64,
+            "choice_acc": 0.9474
+          },
+          "text_span": {
+            "n_examples": 8,
+            "p50_ms": 63.5,
+            "min_ms": 48.31,
+            "choice_acc": 0.875,
+            "text_span_f1": 0.4013
+          },
+          "image_choice": {
+            "n_examples": 8,
+            "p50_ms": 369.5,
+            "min_ms": 321.1,
+            "choice_acc": 0.9231
+          },
+          "image_box": {
+            "n_examples": 8,
+            "p50_ms": 345.66,
+            "min_ms": 339.97,
+            "choice_acc": 1.0,
+            "box_iou": 0.2365
+          },
+          "audio_timespan": {
+            "n_examples": 8,
+            "p50_ms": 319.11,
+            "min_ms": 274.01,
+            "choice_acc": 1.0,
+            "temporal_iou": 0.921
+          }
+        },
+        "q4_0": {
+          "text_choice": {
+            "n_examples": 8,
+            "p50_ms": 36.4,
+            "min_ms": 30.06,
+            "choice_acc": 0.9474
+          },
+          "text_span": {
+            "n_examples": 8,
+            "p50_ms": 61.36,
+            "min_ms": 47.41,
+            "choice_acc": 0.875,
+            "text_span_f1": 0.389
+          },
+          "image_choice": {
+            "n_examples": 8,
+            "p50_ms": 371.89,
+            "min_ms": 341.59,
+            "choice_acc": 0.8462
+          },
+          "image_box": {
+            "n_examples": 8,
+            "p50_ms": 353.54,
+            "min_ms": 349.44,
+            "choice_acc": 1.0,
+            "box_iou": 0.166
+          },
+          "audio_timespan": {
+            "n_examples": 8,
+            "p50_ms": 317.82,
+            "min_ms": 269.34,
+            "choice_acc": 0.9167,
+            "temporal_iou": 0.918
+          }
+        }
+      },
+      "live_server": {
+        "health": {
+          "backend": "cuda-nvrtc-resident",
+          "endpoints": [
+            "/health",
+            "/v1/models",
+            "/v1/contexts",
+            "/v1/contexts/{id}/append",
+            "/v1/decide",
+            "/v1/decisions",
+            "/v1/chat/completions",
+            "/v1/escalate"
+          ],
+          "engine": "quartz",
+          "hidden_size": 1536,
+          "model": "quartz-2b-v1-int8",
+          "mtp_steps": 3,
+          "num_layers": 35,
+          "quant_mode": "int8",
+          "status": "ok"
+        },
+        "context_tokens": 2043,
+        "context_blocks": 32,
+        "context_ingest_ms": 1255.18,
+        "lm_head_faulted_during_system1": false,
+        "sys1_warm_solo_p50_ms": 53.52,
+        "sys1_warm_solo_p99_ms": 62.5,
+        "sys1_under_sys2_p50_ms": 52.68,
+        "sys1_under_sys2_p99_ms": 53.81,
+        "sys2_chat_on_ctx": {
+          "resp": {
+            "choices": [
+              {
+                "finish_reason": "stop",
+                "index": 0,
+                "message": {
+                  "content": "The user wants a two-sentence summary of the provided incident report and its critical verdict.\n\n**Incident:** A customer reported a cracked hinge and flickering OLED panel on a ThinkPad X1 delivered via Express Freight on 2026",
+                  "role": "assistant"
+                }
+              }
+            ],
+            "id": "chatcmpl-quartz-8",
+            "model": "quartz-2b-v1-int8",
+            "object": "chat.completion",
+            "quartz": {
+              "latency_ms": 2239.164954,
+              "lru_hit_rate": 0.9285714285714286,
+              "mtp_draft_accepted": 14,
+              "verify_steps": 36
+            },
+            "usage": {
+              "completion_tokens": 48,
+              "prompt_tokens": 2071,
+              "total_tokens": 2119
+            }
+          },
+          "wall_ms": 2240.718422923237
+        },
+        "escalate_triggered": true,
+        "escalate_total_ms": 2298.35,
+        "escalate_rationale_preview": " The user is asking for the evidence supporting the \"CRITICAL VERDICT: Approved for immediate full replacement under tier-1 RMA policy.\" based on the provided t"
+      }
+    }
+  }
+}

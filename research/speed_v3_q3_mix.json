@@ -1,0 +1,50 @@
+{
+  "2b-q3_0_mix:cuda": {
+    "backend": "cuda-nvrtc-resident",
+    "base_tok_s": 416.63,
+    "mtp_tok_s": 569.63,
+    "speedup_x": 1.367,
+    "ttft_ms": 15.9,
+    "lossless_exact": true,
+    "verify_steps": 37,
+    "accepted": 27,
+    "first_8_ids": [107, 236770, 236761, 5213, 115863, 506, 16499, 53121],
+    "sys1_p50_ms": 25.95
+  },
+  "2b-q3_0_mix:avx512": {
+    "backend": "cpu-avx512-vnni",
+    "base_tok_s": 65.78,
+    "mtp_tok_s": 99.03,
+    "speedup_x": 1.505,
+    "ttft_ms": 101.24,
+    "lossless_exact": true,
+    "verify_steps": 16,
+    "accepted": 16,
+    "first_8_ids": [107, 818, 2430, 563, 10980, 573, 496, 12323],
+    "sys1_p50_ms": 546.86
+  },
+  "4b-q3_0_mix:cuda": {
+    "backend": "cuda-nvrtc-resident",
+    "base_tok_s": 254.46,
+    "mtp_tok_s": 362.85,
+    "speedup_x": 1.426,
+    "ttft_ms": 21.7,
+    "lossless_exact": true,
+    "verify_steps": 34,
+    "accepted": 30,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 6972, 1657, 531],
+    "sys1_p50_ms": 51.45
+  },
+  "4b-q3_0_mix:avx512": {
+    "backend": "cpu-avx512-vnni",
+    "base_tok_s": 34.13,
+    "mtp_tok_s": 64.35,
+    "speedup_x": 1.886,
+    "ttft_ms": 197.01,
+    "lossless_exact": true,
+    "verify_steps": 13,
+    "accepted": 19,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 6972, 1657, 531],
+    "sys1_p50_ms": 921.94
+  }
+}

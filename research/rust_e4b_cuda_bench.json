@@ -1,0 +1,21 @@
+{
+  "backend": "cuda-nvrtc-resident",
+  "context_ingest": {
+    "cold_tier_bytes": 165120,
+    "context_id": "ctx_1",
+    "hot_tier_bytes": 19528,
+    "ingest_ms": 189.189884,
+    "num_blocks": 1,
+    "sliding_ring_bytes": 41943040,
+    "total_tokens": 20
+  },
+  "hidden_size": 2560,
+  "inline_decide_min_ms": 37.813818999999995,
+  "inline_decide_p50_ms": 41.477011000000005,
+  "last_inline_tokens": 124,
+  "lm_head_faulted_during_decide": false,
+  "model_layers": 42,
+  "selected_blocks": [0],
+  "warm_context_decide_min_ms": 452.21654700000005,
+  "warm_context_decide_p50_ms": 500.84382800000003
+}

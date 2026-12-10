@@ -1,0 +1,64 @@
+{
+  "mtp_params": 98334720,
+  "train_chunks": 128,
+  "train_epochs": 6,
+  "train_sec": 121.46,
+  "epoch_losses": [5.5895, 3.0912, 2.0123, 1.4079, 1.0413, 0.8194],
+  "val_head_top1_acc": {
+    "head_1": 0.3313,
+    "head_2": 0.2763,
+    "head_3": 0.2444
+  },
+  "all_prompts_lossless_exact": true,
+  "avg_tokens_per_verify_step": 1.13,
+  "avg_speedup_x": 1.216,
+  "avg_baseline_tok_s": 3.96,
+  "avg_mtp_tok_s": 4.74,
+  "per_prompt": [
+    {
+      "prompt_idx": 0,
+      "gen_tokens": 64,
+      "lossless_exact_match": true,
+      "exact_prefix_tokens": 64,
+      "verify_steps": 52,
+      "draft_accepted": 12,
+      "mean_tokens_per_step": 1.231,
+      "baseline_ms": 15289.71,
+      "mtp_ms": 12386.16,
+      "baseline_tok_s": 4.19,
+      "mtp_tok_s": 5.17,
+      "speedup_x": 1.234,
+      "sample_preview": "Combining **sparse block attention**, a **looped reasoning core**, and **multi-token speculative decoding** within a **native"
+    },
+    {
+      "prompt_idx": 1,
+      "gen_tokens": 64,
+      "lossless_exact_match": true,
+      "exact_prefix_tokens": 64,
+      "verify_steps": 63,
+      "draft_accepted": 1,
+      "mean_tokens_per_step": 1.016,
+      "baseline_ms": 14838.86,
+      "mtp_ms": 15634.69,
+      "baseline_tok_s": 4.31,
+      "mtp_tok_s": 4.09,
+      "speedup_x": 0.949,
+      "sample_preview": "```json {   \"incident_type\": \"Physical Damage - Laptop Shipping\",   \"priority_levels"
+    },
+    {
+      "prompt_idx": 2,
+      "gen_tokens": 64,
+      "lossless_exact_match": true,
+      "exact_prefix_tokens": 64,
+      "verify_steps": 56,
+      "draft_accepted": 8,
+      "mean_tokens_per_step": 1.143,
+      "baseline_ms": 18895.82,
+      "mtp_ms": 12904.78,
+      "baseline_tok_s": 3.39,
+      "mtp_tok_s": 4.96,
+      "speedup_x": 1.464,
+      "sample_preview": "This is a highly specific and technical question that delves into the intersection of **Rotary Position Embeddings (RoPE)**"
+    }
+  ]
+}

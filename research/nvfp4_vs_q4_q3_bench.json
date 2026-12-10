@@ -1,0 +1,42 @@
+{
+  "4B_MLP_gate_10240x2560": {
+    "M=1": {
+      "q4_0_dp4a_us": 10.34,
+      "q3_0_dp4a_us": 13.73,
+      "blackwell_nvfp4_tc_us": 12.28,
+      "nvfp4_vs_q4_speedup": 0.84
+    },
+    "M=4": {
+      "q4_0_dp4a_us": 11.91,
+      "q3_0_dp4a_us": 13.91,
+      "blackwell_nvfp4_tc_us": 12.98,
+      "nvfp4_vs_q4_speedup": 0.92
+    },
+    "M=8": {
+      "q4_0_dp4a_us": 18.73,
+      "q3_0_dp4a_us": 20.28,
+      "blackwell_nvfp4_tc_us": 12.77,
+      "nvfp4_vs_q4_speedup": 1.47
+    }
+  },
+  "4B_MLP_down_2560x10240": {
+    "M=1": {
+      "q4_0_dp4a_us": 9.16,
+      "q3_0_dp4a_us": 10.87,
+      "blackwell_nvfp4_tc_us": 57.56,
+      "nvfp4_vs_q4_speedup": 0.16
+    },
+    "M=4": {
+      "q4_0_dp4a_us": 12.52,
+      "q3_0_dp4a_us": 12.58,
+      "blackwell_nvfp4_tc_us": 61.63,
+      "nvfp4_vs_q4_speedup": 0.2
+    },
+    "M=8": {
+      "q4_0_dp4a_us": 19.2,
+      "q3_0_dp4a_us": 19.77,
+      "blackwell_nvfp4_tc_us": 73.97,
+      "nvfp4_vs_q4_speedup": 0.26
+    }
+  }
+}

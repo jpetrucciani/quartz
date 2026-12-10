@@ -1,0 +1,177 @@
+{
+  "variant": "4b",
+  "num_train_rollouts": 640,
+  "num_train_valid_tokens": 100649,
+  "epochs": 20,
+  "before_v1": {
+    "n_val_tokens": 5056,
+    "tf_top1_acc": {
+      "head_1": 0.2866,
+      "head_2": 0.23,
+      "head_3": 0.2023
+    },
+    "chain_survival": {
+      "d1": 0.286,
+      "d2": 0.0649,
+      "d3": 0.0123
+    },
+    "expected_toks_per_step": {
+      "K=1": 1.286,
+      "K=2": 1.3509,
+      "K=3": 1.3631
+    }
+  },
+  "after_v2": {
+    "n_val_tokens": 5056,
+    "tf_top1_acc": {
+      "head_1": 0.5633,
+      "head_2": 0.4662,
+      "head_3": 0.433
+    },
+    "chain_survival": {
+      "d1": 0.5619,
+      "d2": 0.3366,
+      "d3": 0.2314
+    },
+    "expected_toks_per_step": {
+      "K=1": 1.5619,
+      "K=2": 1.8985,
+      "K=3": 2.1299
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 3.6115,
+      "val": {
+        "n_val_tokens": 5056,
+        "tf_top1_acc": {
+          "head_1": 0.5018,
+          "head_2": 0.4286,
+          "head_3": 0.3968
+        },
+        "chain_survival": {
+          "d1": 0.5004,
+          "d2": 0.2856,
+          "d3": 0.1909
+        },
+        "expected_toks_per_step": {
+          "K=1": 1.5004,
+          "K=2": 1.786,
+          "K=3": 1.9769
+        }
+      }
+    },
+    {
+      "epoch": 4,
+      "loss": 1.1908,
+      "val": {
+        "n_val_tokens": 5056,
+        "tf_top1_acc": {
+          "head_1": 0.5427,
+          "head_2": 0.4533,
+          "head_3": 0.4132
+        },
+        "chain_survival": {
+          "d1": 0.5411,
+          "d2": 0.3176,
+          "d3": 0.215
+        },
+        "expected_toks_per_step": {
+          "K=1": 1.5411,
+          "K=2": 1.8588,
+          "K=3": 2.0738
+        }
+      }
+    },
+    {
+      "epoch": 8,
+      "loss": 0.7363,
+      "val": {
+        "n_val_tokens": 5056,
+        "tf_top1_acc": {
+          "head_1": 0.5583,
+          "head_2": 0.4652,
+          "head_3": 0.4195
+        },
+        "chain_survival": {
+          "d1": 0.5568,
+          "d2": 0.3309,
+          "d3": 0.2221
+        },
+        "expected_toks_per_step": {
+          "K=1": 1.5568,
+          "K=2": 1.8877,
+          "K=3": 2.1098
+        }
+      }
+    },
+    {
+      "epoch": 12,
+      "loss": 0.6164,
+      "val": {
+        "n_val_tokens": 5056,
+        "tf_top1_acc": {
+          "head_1": 0.5611,
+          "head_2": 0.4622,
+          "head_3": 0.4256
+        },
+        "chain_survival": {
+          "d1": 0.5597,
+          "d2": 0.3327,
+          "d3": 0.2257
+        },
+        "expected_toks_per_step": {
+          "K=1": 1.5597,
+          "K=2": 1.8924,
+          "K=3": 2.1181
+        }
+      }
+    },
+    {
+      "epoch": 16,
+      "loss": 0.5512,
+      "val": {
+        "n_val_tokens": 5056,
+        "tf_top1_acc": {
+          "head_1": 0.5633,
+          "head_2": 0.4662,
+          "head_3": 0.433
+        },
+        "chain_survival": {
+          "d1": 0.5619,
+          "d2": 0.3366,
+          "d3": 0.2314
+        },
+        "expected_toks_per_step": {
+          "K=1": 1.5619,
+          "K=2": 1.8985,
+          "K=3": 2.1299
+        }
+      }
+    },
+    {
+      "epoch": 20,
+      "loss": 0.5283,
+      "val": {
+        "n_val_tokens": 5056,
+        "tf_top1_acc": {
+          "head_1": 0.5639,
+          "head_2": 0.4636,
+          "head_3": 0.4304
+        },
+        "chain_survival": {
+          "d1": 0.5623,
+          "d2": 0.3339,
+          "d3": 0.2286
+        },
+        "expected_toks_per_step": {
+          "K=1": 1.5623,
+          "K=2": 1.8962,
+          "K=3": 2.1248
+        }
+      }
+    }
+  ],
+  "elapsed_sec": 592.8
+}

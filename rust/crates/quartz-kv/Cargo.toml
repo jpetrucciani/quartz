@@ -1,0 +1,10 @@
+[package]
+name = "quartz-kv"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+half.workspace = true
+quartz-media = { path = "../quartz-media" }
+serde.workspace = true

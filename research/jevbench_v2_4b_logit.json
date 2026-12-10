@@ -1,0 +1,389 @@
+{
+  "text_public": {
+    "quartz-4b-v2-int8": {
+      "easy": {
+        "tier": "easy",
+        "n": 48,
+        "correct": 48,
+        "accuracy": 1.0,
+        "chance_baseline": 0.2844,
+        "chance_corrected_intelligence": 100.0,
+        "valid_rate": 1.0,
+        "strict_valid_rate": 1.0,
+        "ece_10bin": 0.0444,
+        "brier": 0.0054,
+        "mean_tvd": null,
+        "probability_fidelity": null,
+        "calibration_score": 91.12,
+        "ordinal_mae": null,
+        "paraphrase_consistency": null,
+        "paraphrase_pairs": 0,
+        "http_p50_ms": 24.76,
+        "http_p95_ms": 53.74,
+        "server_p50_ms": 23.36,
+        "server_p95_ms": 52.4,
+        "mean_prefill_tokens": 122.4,
+        "lm_head_faulted": false,
+        "per_family": {
+          "extraction": {
+            "n": 12,
+            "correct": 12,
+            "accuracy": 1.0
+          },
+          "fact": {
+            "n": 12,
+            "correct": 12,
+            "accuracy": 1.0
+          },
+          "intent": {
+            "n": 12,
+            "correct": 12,
+            "accuracy": 1.0
+          },
+          "tool_selection": {
+            "n": 12,
+            "correct": 12,
+            "accuracy": 1.0
+          }
+        }
+      },
+      "original": {
+        "tier": "original",
+        "n": 72,
+        "correct": 64,
+        "accuracy": 0.8889,
+        "chance_baseline": 0.3111,
+        "chance_corrected_intelligence": 83.87,
+        "valid_rate": 1.0,
+        "strict_valid_rate": 1.0,
+        "ece_10bin": 0.0824,
+        "brier": 0.1641,
+        "mean_tvd": null,
+        "probability_fidelity": null,
+        "calibration_score": 83.53,
+        "ordinal_mae": 0.0722,
+        "paraphrase_consistency": 0.7778,
+        "paraphrase_pairs": 36,
+        "http_p50_ms": 24.8,
+        "http_p95_ms": 55.63,
+        "server_p50_ms": 23.38,
+        "server_p95_ms": 54.15,
+        "mean_prefill_tokens": 127.4,
+        "lm_head_faulted": false,
+        "per_family": {
+          "adequacy": {
+            "n": 12,
+            "correct": 10,
+            "accuracy": 0.8333
+          },
+          "extraction": {
+            "n": 12,
+            "correct": 11,
+            "accuracy": 0.9167
+          },
+          "intent": {
+            "n": 12,
+            "correct": 11,
+            "accuracy": 0.9167
+          },
+          "ordinal": {
+            "n": 12,
+            "correct": 12,
+            "accuracy": 1.0
+          },
+          "policy": {
+            "n": 12,
+            "correct": 9,
+            "accuracy": 0.75
+          },
+          "routing": {
+            "n": 12,
+            "correct": 11,
+            "accuracy": 0.9167
+          }
+        }
+      },
+      "hard_public": {
+        "tier": "hard_public",
+        "n": 111,
+        "correct": 48,
+        "accuracy": 0.4324,
+        "chance_baseline": 0.3362,
+        "chance_corrected_intelligence": 14.5,
+        "valid_rate": 1.0,
+        "strict_valid_rate": 1.0,
+        "ece_10bin": 0.2295,
+        "brier": 0.7438,
+        "mean_tvd": 0.4279,
+        "probability_fidelity": 57.21,
+        "calibration_score": 55.65,
+        "ordinal_mae": 0.6276,
+        "paraphrase_consistency": null,
+        "paraphrase_pairs": 0,
+        "http_p50_ms": 92.06,
+        "http_p95_ms": 897.69,
+        "server_p50_ms": 90.77,
+        "server_p95_ms": 892.93,
+        "mean_prefill_tokens": 1257.6,
+        "lm_head_faulted": false,
+        "per_family": {
+          "adversarial": {
+            "n": 6,
+            "correct": 4,
+            "accuracy": 0.6667
+          },
+          "ambiguous": {
+            "n": 7,
+            "correct": 3,
+            "accuracy": 0.4286
+          },
+          "judge_hard": {
+            "n": 17,
+            "correct": 10,
+            "accuracy": 0.5882
+          },
+          "long_policy": {
+            "n": 19,
+            "correct": 3,
+            "accuracy": 0.1579
+          },
+          "multi_hop": {
+            "n": 18,
+            "correct": 8,
+            "accuracy": 0.4444
+          },
+          "probability": {
+            "n": 10,
+            "correct": 3,
+            "accuracy": 0.3
+          },
+          "routing_hard": {
+            "n": 5,
+            "correct": 5,
+            "accuracy": 1.0
+          },
+          "temporal_numeric": {
+            "n": 15,
+            "correct": 4,
+            "accuracy": 0.2667
+          },
+          "tradeoff": {
+            "n": 6,
+            "correct": 0,
+            "accuracy": 0.0
+          },
+          "trap": {
+            "n": 8,
+            "correct": 8,
+            "accuracy": 1.0
+          }
+        }
+      },
+      "summary_public_only": {
+        "total_decisions": 231,
+        "overall_acc": 0.6926,
+        "intelligence_v13_public": 58.1,
+        "calibration_hard_public": 55.65,
+        "capability_score_public": 56.88,
+        "speed_score_own_gpu": 92.83,
+        "cost_score_est": 60.91,
+        "est_usd_per_1k_decisions": 0.02008,
+        "jevbench_v13_composite_public_est": 65.39,
+        "lm_head_faulted": false
+      }
+    },
+    "quartz-4b-v2-q4_0": {
+      "easy": {
+        "tier": "easy",
+        "n": 48,
+        "correct": 41,
+        "accuracy": 0.8542,
+        "chance_baseline": 0.2844,
+        "chance_corrected_intelligence": 79.62,
+        "valid_rate": 1.0,
+        "strict_valid_rate": 1.0,
+        "ece_10bin": 0.1158,
+        "brier": 0.1982,
+        "mean_tvd": null,
+        "probability_fidelity": null,
+        "calibration_score": 76.85,
+        "ordinal_mae": null,
+        "paraphrase_consistency": null,
+        "paraphrase_pairs": 0,
+        "http_p50_ms": 23.68,
+        "http_p95_ms": 35.91,
+        "server_p50_ms": 22.48,
+        "server_p95_ms": 34.69,
+        "mean_prefill_tokens": 122.4,
+        "lm_head_faulted": false,
+        "per_family": {
+          "extraction": {
+            "n": 12,
+            "correct": 12,
+            "accuracy": 1.0
+          },
+          "fact": {
+            "n": 12,
+            "correct": 10,
+            "accuracy": 0.8333
+          },
+          "intent": {
+            "n": 12,
+            "correct": 11,
+            "accuracy": 0.9167
+          },
+          "tool_selection": {
+            "n": 12,
+            "correct": 8,
+            "accuracy": 0.6667
+          }
+        }
+      },
+      "original": {
+        "tier": "original",
+        "n": 72,
+        "correct": 42,
+        "accuracy": 0.5833,
+        "chance_baseline": 0.3111,
+        "chance_corrected_intelligence": 39.52,
+        "valid_rate": 1.0,
+        "strict_valid_rate": 1.0,
+        "ece_10bin": 0.1946,
+        "brier": 0.6267,
+        "mean_tvd": null,
+        "probability_fidelity": null,
+        "calibration_score": 61.08,
+        "ordinal_mae": 0.621,
+        "paraphrase_consistency": 0.5278,
+        "paraphrase_pairs": 36,
+        "http_p50_ms": 24.33,
+        "http_p95_ms": 36.27,
+        "server_p50_ms": 23.17,
+        "server_p95_ms": 35.06,
+        "mean_prefill_tokens": 127.4,
+        "lm_head_faulted": false,
+        "per_family": {
+          "adequacy": {
+            "n": 12,
+            "correct": 7,
+            "accuracy": 0.5833
+          },
+          "extraction": {
+            "n": 12,
+            "correct": 5,
+            "accuracy": 0.4167
+          },
+          "intent": {
+            "n": 12,
+            "correct": 8,
+            "accuracy": 0.6667
+          },
+          "ordinal": {
+            "n": 12,
+            "correct": 9,
+            "accuracy": 0.75
+          },
+          "policy": {
+            "n": 12,
+            "correct": 6,
+            "accuracy": 0.5
+          },
+          "routing": {
+            "n": 12,
+            "correct": 7,
+            "accuracy": 0.5833
+          }
+        }
+      },
+      "hard_public": {
+        "tier": "hard_public",
+        "n": 111,
+        "correct": 34,
+        "accuracy": 0.3063,
+        "chance_baseline": 0.3362,
+        "chance_corrected_intelligence": 0.0,
+        "valid_rate": 1.0,
+        "strict_valid_rate": 1.0,
+        "ece_10bin": 0.4359,
+        "brier": 0.9451,
+        "mean_tvd": 0.5208,
+        "probability_fidelity": 47.92,
+        "calibration_score": 30.37,
+        "ordinal_mae": 0.5933,
+        "paraphrase_consistency": null,
+        "paraphrase_pairs": 0,
+        "http_p50_ms": 94.25,
+        "http_p95_ms": 874.03,
+        "server_p50_ms": 92.84,
+        "server_p95_ms": 870.64,
+        "mean_prefill_tokens": 1257.6,
+        "lm_head_faulted": false,
+        "per_family": {
+          "adversarial": {
+            "n": 6,
+            "correct": 3,
+            "accuracy": 0.5
+          },
+          "ambiguous": {
+            "n": 7,
+            "correct": 2,
+            "accuracy": 0.2857
+          },
+          "judge_hard": {
+            "n": 17,
+            "correct": 10,
+            "accuracy": 0.5882
+          },
+          "long_policy": {
+            "n": 19,
+            "correct": 2,
+            "accuracy": 0.1053
+          },
+          "multi_hop": {
+            "n": 18,
+            "correct": 5,
+            "accuracy": 0.2778
+          },
+          "probability": {
+            "n": 10,
+            "correct": 2,
+            "accuracy": 0.2
+          },
+          "routing_hard": {
+            "n": 5,
+            "correct": 1,
+            "accuracy": 0.2
+          },
+          "temporal_numeric": {
+            "n": 15,
+            "correct": 3,
+            "accuracy": 0.2
+          },
+          "tradeoff": {
+            "n": 6,
+            "correct": 0,
+            "accuracy": 0.0
+          },
+          "trap": {
+            "n": 8,
+            "correct": 6,
+            "accuracy": 0.75
+          }
+        }
+      },
+      "summary_public_only": {
+        "total_decisions": 231,
+        "overall_acc": 0.5065,
+        "intelligence_v13_public": 30.85,
+        "calibration_hard_public": 30.37,
+        "capability_score_public": 30.61,
+        "speed_score_own_gpu": 93.54,
+        "cost_score_est": 60.91,
+        "est_usd_per_1k_decisions": 0.02008,
+        "jevbench_v13_composite_public_est": 18.3,
+        "lm_head_faulted": false
+      }
+    }
+  },
+  "image_box_public": {}
+}

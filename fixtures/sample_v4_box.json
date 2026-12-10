@@ -1,0 +1,24 @@
+{
+  "request_id": "v4_box_sample",
+  "media": {
+    "text": null,
+    "image_path": "data/media/grounding/coco_val_285.jpg",
+    "vision_token_budget": 140
+  },
+  "schema": [
+    {
+      "id": "object_present",
+      "type": "noul",
+      "question": "Is there a bear visible in the image?",
+      "options": ["no", "yes"],
+      "modality": "image"
+    },
+    {
+      "id": "object_box",
+      "type": "box",
+      "question": "Locate the bear in the image.",
+      "options": [],
+      "modality": "image"
+    }
+  ]
+}

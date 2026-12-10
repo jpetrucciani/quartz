@@ -1,0 +1,93 @@
+{
+  "vision_box_audit": {
+    "total_rows": 78196,
+    "by_source_top12": [
+      ["v8_ui_waveui", 16977],
+      ["v8_doc_doclaynet", 11768],
+      ["v8_refcocog", 6575],
+      ["v8_refcocoplus", 6119],
+      ["v8_refcoco", 6100],
+      ["v8_doc_cord", 4708],
+      ["v8_doc_publaynet", 4234],
+      ["v8_ui_mind2web", 4230],
+      ["v8_coco_small", 4213],
+      ["v8_doc_funsd", 4104],
+      ["v8_coco_spatial", 3724],
+      ["v8_coco_single", 1876]
+    ],
+    "area_distribution": {
+      "<1% (tiny)": 34371,
+      "4-16% (med)": 17291,
+      "16-50% (large)": 11651,
+      "1-4% (small)": 12604,
+      ">=50% (huge)": 2279
+    },
+    "tiny_slivers_or_extreme_aspect": 3367,
+    "near_full_image_area_gt_080": 275,
+    "short_target_le_3chars": 327,
+    "vague_generic_target": 1900,
+    "vague_top10": [
+      ["the table", 909],
+      ["the figure", 728],
+      ["the caption", 134],
+      ["the list", 110],
+      ["table", 7],
+      ["field", 4],
+      ["paragraph", 3],
+      ["the header", 2],
+      ["label", 2],
+      ["menu", 1]
+    ],
+    "ambiguous_same_img_same_prompt_diff_boxes_groups": 18,
+    "ambiguous_same_img_same_prompt_diff_boxes_rows": 37
+  },
+  "text_and_cot_audit": {
+    "text_total": 13395,
+    "text_by_source_top15": [
+      ["v6_py_prob_bayes_exact", 1012],
+      ["v5_py_temporal_numeric", 817],
+      ["v5_py_multi_hop", 782],
+      ["v5_py_long_policy", 776],
+      ["v6_py_temp_tz_overlap", 598],
+      ["v6_py_temp_fx_tax_tier", 598],
+      ["v6_py_temp_uptime_sla", 552],
+      ["v6_py_temp_calendar_notice", 552],
+      ["v5_pub_folio", 506],
+      ["v6_py_policy_precedence_v2", 460],
+      ["v6_py_temp_shift_duration", 460],
+      ["v5_pub_mmlupro", 456],
+      ["v5_py_tradeoff", 414],
+      ["v6_py_multihop_ledger", 368],
+      ["v5_py_probability", 368]
+    ],
+    "text_ctx_len_buckets": {
+      "500-2Kc": 7258,
+      "<500c": 5055,
+      "2K-6Kc": 1082
+    },
+    "hard_ctx_len_buckets": {
+      "500-2Kc": 6098,
+      "<500c": 2376,
+      "2K-6Kc": 1045
+    },
+    "cot_total": 6498,
+    "cot_has_final_pct": 0.0,
+    "cot_has_gemma4_thought_tags_pct": 0.0,
+    "cot_very_short_lt_60c": 6498,
+    "cot_len_buckets": {
+      "<150c": 6498
+    },
+    "cot_by_source_top10": [
+      ["v6_py_prob_bayes_exact", 1012],
+      ["v6_py_temp_fx_tax_tier", 598],
+      ["v6_py_temp_tz_overlap", 598],
+      ["v6_py_temp_calendar_notice", 552],
+      ["v6_py_temp_uptime_sla", 552],
+      ["v6_py_policy_precedence_v2", 460],
+      ["v6_py_temp_shift_duration", 460],
+      ["v6_py_multihop_ledger", 368],
+      ["v5_py_temporal_numeric", 300],
+      ["v5_py_multi_hop", 280]
+    ]
+  }
+}

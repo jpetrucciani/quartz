@@ -1,0 +1,98 @@
+{
+  "2b-q4_0:avx512": {
+    "backend": "cpu-avx512-vnni",
+    "base_tok_s": 62.0,
+    "mtp_tok_s": 62.72,
+    "speedup_x": 1.012,
+    "ttft_ms": 71.43,
+    "lossless_exact": true,
+    "verify_steps": 25,
+    "accepted": 8,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 6972, 1657, 600],
+    "sys1_p50_ms": 198.92
+  },
+  "2b-q4_0:avx2": {
+    "backend": "cpu-avx2",
+    "base_tok_s": 56.74,
+    "mtp_tok_s": 62.48,
+    "speedup_x": 1.101,
+    "ttft_ms": 142.53,
+    "lossless_exact": true,
+    "verify_steps": 23,
+    "accepted": 10,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 6972, 1657, 600],
+    "sys1_p50_ms": 469.41
+  },
+  "2b-int8:avx512": {
+    "backend": "cpu-avx512-vnni",
+    "base_tok_s": 38.22,
+    "mtp_tok_s": 45.55,
+    "speedup_x": 1.192,
+    "ttft_ms": 64.93,
+    "lossless_exact": true,
+    "verify_steps": 23,
+    "accepted": 9,
+    "first_8_ids": [236770, 236761, 138, 1018, 115863, 506, 16499, 53121],
+    "sys1_p50_ms": 181.78
+  },
+  "2b-int8:avx2": {
+    "backend": "cpu-avx2",
+    "base_tok_s": 39.62,
+    "mtp_tok_s": 51.63,
+    "speedup_x": 1.303,
+    "ttft_ms": 87.27,
+    "lossless_exact": true,
+    "verify_steps": 21,
+    "accepted": 11,
+    "first_8_ids": [236770, 236761, 138, 1018, 115863, 506, 16499, 53121],
+    "sys1_p50_ms": 260.08
+  },
+  "4b-q4_0:avx512": {
+    "backend": "cpu-avx512-vnni",
+    "base_tok_s": 31.24,
+    "mtp_tok_s": 38.85,
+    "speedup_x": 1.244,
+    "ttft_ms": 126.64,
+    "lossless_exact": true,
+    "verify_steps": 22,
+    "accepted": 10,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 2731, 531, 3904],
+    "sys1_p50_ms": 330.91
+  },
+  "4b-q4_0:avx2": {
+    "backend": "cpu-avx2",
+    "base_tok_s": 29.3,
+    "mtp_tok_s": 36.95,
+    "speedup_x": 1.261,
+    "ttft_ms": 263.1,
+    "lossless_exact": true,
+    "verify_steps": 21,
+    "accepted": 11,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 2731, 531, 3904],
+    "sys1_p50_ms": 781.91
+  },
+  "4b-int8:avx512": {
+    "backend": "cpu-avx512-vnni",
+    "base_tok_s": 19.77,
+    "mtp_tok_s": 20.82,
+    "speedup_x": 1.053,
+    "ttft_ms": 111.91,
+    "lossless_exact": true,
+    "verify_steps": 26,
+    "accepted": 6,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 6972, 1657, 600],
+    "sys1_p50_ms": 263.66
+  },
+  "4b-int8:avx2": {
+    "backend": "cpu-avx2",
+    "base_tok_s": 20.81,
+    "mtp_tok_s": 23.9,
+    "speedup_x": 1.149,
+    "ttft_ms": 170.83,
+    "lossless_exact": true,
+    "verify_steps": 23,
+    "accepted": 9,
+    "first_8_ids": [107, 8291, 236789, 236751, 496, 6972, 1657, 600],
+    "sys1_p50_ms": 427.84
+  }
+}

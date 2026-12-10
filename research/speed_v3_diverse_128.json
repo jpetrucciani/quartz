@@ -1,0 +1,244 @@
+{
+  "diverse_128": {
+    "2b-q4_0": {
+      "prose": {
+        "cuda_base_tok_s": 409.57,
+        "cuda_default_tok_s": 568.95,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.75,
+        "cuda_eagle3_k3_tok_s": 568.16,
+        "cuda_eagle3_k3_tok_step": 1.8
+      },
+      "code": {
+        "cuda_base_tok_s": 397.6,
+        "cuda_default_tok_s": 466.49,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.45,
+        "cuda_eagle3_k3_tok_s": 472.68,
+        "cuda_eagle3_k3_tok_step": 1.52
+      },
+      "json": {
+        "cuda_base_tok_s": 399.48,
+        "cuda_default_tok_s": 623.9,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.91,
+        "cuda_eagle3_k3_tok_s": 611.94,
+        "cuda_eagle3_k3_tok_step": 1.94
+      }
+    },
+    "2b-int8": {
+      "prose": {
+        "cuda_base_tok_s": 320.23,
+        "cuda_default_tok_s": 510.45,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.88,
+        "cuda_eagle3_k3_tok_s": 528.52,
+        "cuda_eagle3_k3_tok_step": 2.0
+      },
+      "code": {
+        "cuda_base_tok_s": 316.73,
+        "cuda_default_tok_s": 406.38,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.51,
+        "cuda_eagle3_k3_tok_s": 435.15,
+        "cuda_eagle3_k3_tok_step": 1.64
+      },
+      "json": {
+        "cuda_base_tok_s": 318.64,
+        "cuda_default_tok_s": 448.34,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.66,
+        "cuda_eagle3_k3_tok_s": 461.97,
+        "cuda_eagle3_k3_tok_step": 1.75
+      }
+    },
+    "2b-q3_0_mix": {
+      "prose": {
+        "cuda_base_tok_s": 398.4,
+        "cuda_default_tok_s": 546.83,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.75,
+        "cuda_eagle3_k3_tok_s": 594.46,
+        "cuda_eagle3_k3_tok_step": 1.97
+      },
+      "code": {
+        "cuda_base_tok_s": 396.67,
+        "cuda_default_tok_s": 439.6,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.41,
+        "cuda_eagle3_k3_tok_s": 442.89,
+        "cuda_eagle3_k3_tok_step": 1.45
+      },
+      "json": {
+        "cuda_base_tok_s": 399.62,
+        "cuda_default_tok_s": 525.11,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.66,
+        "cuda_eagle3_k3_tok_s": 573.08,
+        "cuda_eagle3_k3_tok_step": 1.88
+      }
+    },
+    "4b-q4_0": {
+      "prose": {
+        "cuda_base_tok_s": 237.45,
+        "cuda_default_tok_s": 379.28,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.97,
+        "cuda_eagle3_k3_tok_s": 377.19,
+        "cuda_eagle3_k3_tok_step": 1.97
+      },
+      "code": {
+        "cuda_base_tok_s": 236.31,
+        "cuda_default_tok_s": 335.43,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.73,
+        "cuda_eagle3_k3_tok_s": 343.13,
+        "cuda_eagle3_k3_tok_step": 1.8
+      },
+      "json": {
+        "cuda_base_tok_s": 237.54,
+        "cuda_default_tok_s": 312.03,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.6,
+        "cuda_eagle3_k3_tok_s": 331.61,
+        "cuda_eagle3_k3_tok_step": 1.73
+      }
+    },
+    "4b-int8": {
+      "prose": {
+        "cuda_base_tok_s": 181.96,
+        "cuda_default_tok_s": 320.92,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 2.1,
+        "cuda_eagle3_k3_tok_s": 320.76,
+        "cuda_eagle3_k3_tok_step": 2.1
+      },
+      "code": {
+        "cuda_base_tok_s": 181.39,
+        "cuda_default_tok_s": 258.51,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.73,
+        "cuda_eagle3_k3_tok_s": 258.26,
+        "cuda_eagle3_k3_tok_step": 1.73
+      },
+      "json": {
+        "cuda_base_tok_s": 182.07,
+        "cuda_default_tok_s": 294.36,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.94,
+        "cuda_eagle3_k3_tok_s": 295.38,
+        "cuda_eagle3_k3_tok_step": 1.94
+      }
+    },
+    "4b-q3_0_mix": {
+      "prose": {
+        "cuda_base_tok_s": 243.55,
+        "cuda_default_tok_s": 385.87,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 2.1,
+        "cuda_eagle3_k3_tok_s": 388.22,
+        "cuda_eagle3_k3_tok_step": 2.1
+      },
+      "code": {
+        "cuda_base_tok_s": 243.1,
+        "cuda_default_tok_s": 311.73,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.68,
+        "cuda_eagle3_k3_tok_s": 316.62,
+        "cuda_eagle3_k3_tok_step": 1.68
+      },
+      "json": {
+        "cuda_base_tok_s": 243.24,
+        "cuda_default_tok_s": 337.99,
+        "cuda_default_exact": true,
+        "cuda_default_tok_step": 1.83,
+        "cuda_eagle3_k3_tok_s": 342.21,
+        "cuda_eagle3_k3_tok_step": 1.83
+      }
+    }
+  },
+  "sys1_zero_fault": {
+    "2b-q4_0": {
+      "lm_head_faulted": null,
+      "inline_decide_p50_ms": 22.72,
+      "selected_action": null
+    },
+    "2b-int8": {
+      "lm_head_faulted": null,
+      "inline_decide_p50_ms": 44.67,
+      "selected_action": null
+    },
+    "2b-q3_0_mix": {
+      "lm_head_faulted": null,
+      "inline_decide_p50_ms": 47.5,
+      "selected_action": null
+    },
+    "4b-q4_0": {
+      "lm_head_faulted": null,
+      "inline_decide_p50_ms": 33.01,
+      "selected_action": null
+    },
+    "4b-int8": {
+      "lm_head_faulted": null,
+      "inline_decide_p50_ms": 51.71,
+      "selected_action": null
+    },
+    "4b-q3_0_mix": {
+      "lm_head_faulted": null,
+      "inline_decide_p50_ms": 54.71,
+      "selected_action": null
+    }
+  },
+  "q3_quality_samples": {
+    "2b-q3_0_mix:prose": "\nHere's a thinking process to construct the explanation:\n\n1.  **Deconstruct the Request:** The core request asks for an explanation of how HTTPS and TLS 1.3 handshake encryption protect data in transit. This requires explaining what each component does and how",
+    "2b-q3_0_mix:code": "\n1.  **Analyze the Request:** The user wants a clean Rust function to merge two sorted slices into a new `Vec<i32>`.\n\n2.  **Identify the Core Problem:** Merging two sorted lists (or arrays/slices) is fundamentally about merging two sorted lists, which immediat",
+    "2b-q3_0_mix:json": " The user is asking for a JSON object describing a Kubernetes Deployment with specific characteristics: replicas, image, ports, and a liveness probe. I need to construct a valid Kubernetes Deployment YAML structure and then translate its key features into a JS",
+    "4b-q3_0_mix:prose": "\nHere's a thinking process that leads to the detailed explanation of HTTPS/TLS 1.3:\n\n1.  **Deconstruct the Request:**\n    *   **Core Topic:** Explain how HTTPS and TLS 1.3 handshake encryption protects data in transit over the internet.\n    *   **Audience Impl",
+    "4b-q3_0_mix:code": "\nHere's a thinking process that leads to the suggested Rust function:\n\n1.  **Understand the Goal:** The request is to write a clean, safe (no `unsafe`) Rust function that merges two already sorted input slices (`&[i32]`) into a single, new, resulting `Vec<i32>",
+    "4b-q3_0_mix:json": "\nHere's a thinking process to construct the desired Kubernetes Deployment object:\n\n1.  **Understand the Goal:** The request asks for a JSON object representing a Kubernetes Deployment that *must* include:\n    *   `replicas` (number of instances)\n    *   `image"
+  },
+  "cpu_avx512_128": {
+    "2b-q4_0": {
+      "prose": {
+        "tok_s": 87.46,
+        "tok_step": 1.8
+      },
+      "code": {
+        "tok_s": 82.11,
+        "tok_step": 1.66
+      },
+      "json": {
+        "tok_s": 93.69,
+        "tok_step": 1.86
+      }
+    },
+    "4b-q4_0": {
+      "prose": {
+        "tok_s": 53.39,
+        "tok_step": 1.91
+      },
+      "code": {
+        "tok_s": 49.55,
+        "tok_step": 1.8
+      },
+      "json": {
+        "tok_s": 46.05,
+        "tok_step": 1.64
+      }
+    },
+    "4b-q3_0_mix": {
+      "prose": {
+        "tok_s": 53.39,
+        "tok_step": 2.1
+      },
+      "code": {
+        "tok_s": 45.23,
+        "tok_step": 1.78
+      },
+      "json": {
+        "tok_s": 48.87,
+        "tok_step": 1.86
+      }
+    }
+  }
+}

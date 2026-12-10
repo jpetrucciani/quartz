@@ -1,0 +1,80 @@
+{
+  "4b-v8-int8": {
+    "before_no_cache": {
+      "orig_shared_sys_p50_ms": 43.86,
+      "orig_shared_sys_hits": "0/16",
+      "orig_repeat_p50_ms": 43.89,
+      "orig_repeat_hits": "0/8",
+      "doc_repeat_p50_ms": 409.92,
+      "doc_repeat_hits": "0/5",
+      "s1_logit_ms": 351.73,
+      "s1_logit_prefill_toks": 3917,
+      "s2_from_s1_ttft_ms": 358.2,
+      "s2_fup_ttft_ms": 304.1,
+      "s2_fup_24_ms": 506.79,
+      "s2_from_s1_text": "\n",
+      "s2_fup_24_text": "\nHere's a thinking process to arrive at the critical risk factor:\n\n1.  **Analyze the Claim/"
+    },
+    "after_gpu_prefix_cache": {
+      "orig_shared_sys_p50_ms": 41.15,
+      "orig_shared_sys_hits": "15/16",
+      "orig_repeat_p50_ms": 38.03,
+      "orig_repeat_hits": "8/8",
+      "doc_repeat_p50_ms": 145.67,
+      "doc_repeat_hits": "5/5",
+      "s1_logit_ms": 343.59,
+      "s1_logit_prefill_toks": 3917,
+      "s2_from_s1_ttft_ms": 113.71,
+      "s2_fup_ttft_ms": 65.96,
+      "s2_fup_24_ms": 241.74,
+      "s2_from_s1_text": "\n",
+      "s2_fup_24_text": "\nHere's a thinking process to arrive at the critical risk factor:\n\n1.  **Analyze the Claim/"
+    },
+    "parity": {
+      "orig_sys_max_prob_diff": 0.0006,
+      "orig_rep_max_prob_diff": 0.003542,
+      "doc_rep_max_prob_diff": 0.0,
+      "s2_from_s1_exact_match": true,
+      "s2_fup_24_exact_match": true
+    }
+  },
+  "4b-v8-nvfp4": {
+    "before_no_cache": {
+      "orig_shared_sys_p50_ms": 42.89,
+      "orig_shared_sys_hits": "0/16",
+      "orig_repeat_p50_ms": 41.54,
+      "orig_repeat_hits": "0/8",
+      "doc_repeat_p50_ms": 421.5,
+      "doc_repeat_hits": "0/5",
+      "s1_logit_ms": 356.54,
+      "s1_logit_prefill_toks": 3917,
+      "s2_from_s1_ttft_ms": 355.38,
+      "s2_fup_ttft_ms": 304.37,
+      "s2_fup_24_ms": 554.84,
+      "s2_from_s1_text": "\n",
+      "s2_fup_24_text": "\nThe user is asking for the single most critical risk factor based on the provided insurance claim file.\nI need to"
+    },
+    "after_gpu_prefix_cache": {
+      "orig_shared_sys_p50_ms": 39.09,
+      "orig_shared_sys_hits": "15/16",
+      "orig_repeat_p50_ms": 37.48,
+      "orig_repeat_hits": "8/8",
+      "doc_repeat_p50_ms": 147.21,
+      "doc_repeat_hits": "5/5",
+      "s1_logit_ms": 333.92,
+      "s1_logit_prefill_toks": 3917,
+      "s2_from_s1_ttft_ms": 100.63,
+      "s2_fup_ttft_ms": 62.39,
+      "s2_fup_24_ms": 238.15,
+      "s2_from_s1_text": "\n",
+      "s2_fup_24_text": "\nHere's a thinking process to arrive at the critical risk factor:\n\n1.  **Analyze the core issue"
+    },
+    "parity": {
+      "orig_sys_max_prob_diff": 0.001308,
+      "orig_rep_max_prob_diff": 0.000132,
+      "doc_rep_max_prob_diff": 0.0,
+      "s2_from_s1_exact_match": true,
+      "s2_fup_24_exact_match": false
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "packing_stats": {
+    "4096": {
+      "num_samples": 40,
+      "pack_sec": 0.15,
+      "samples_per_sec": 262.87,
+      "avg_actual_tokens": 4342.2,
+      "avg_num_blocks": 67.5,
+      "avg_gold_blocks": 1.25,
+      "gold_block_validity_rate": 1.0,
+      "text_span_shift_checked": 0,
+      "text_span_shift_exact_match": 0,
+      "hot_index_kb_4layers_fp16": 404.7,
+      "dense_final_hidden_mb_fp16": 20.0,
+      "modality_mix": {
+        "text": 18,
+        "image": 18,
+        "audio": 4
+      }
+    },
+    "16384": {
+      "num_samples": 40,
+      "pack_sec": 0.64,
+      "samples_per_sec": 62.62,
+      "avg_actual_tokens": 16626.6,
+      "avg_num_blocks": 259.4,
+      "avg_gold_blocks": 1.25,
+      "gold_block_validity_rate": 1.0,
+      "text_span_shift_checked": 0,
+      "text_span_shift_exact_match": 0,
+      "hot_index_kb_4layers_fp16": 1556.4,
+      "dense_final_hidden_mb_fp16": 80.0,
+      "modality_mix": {
+        "text": 18,
+        "image": 18,
+        "audio": 4
+      }
+    },
+    "32768": {
+      "num_samples": 16,
+      "pack_sec": 0.61,
+      "samples_per_sec": 26.1,
+      "avg_actual_tokens": 32932.2,
+      "avg_num_blocks": 514.4,
+      "avg_gold_blocks": 1.38,
+      "gold_block_validity_rate": 1.0,
+      "text_span_shift_checked": 0,
+      "text_span_shift_exact_match": 0,
+      "hot_index_kb_4layers_fp16": 3086.62,
+      "dense_final_hidden_mb_fp16": 160.0,
+      "modality_mix": {
+        "text": 12,
+        "image": 4
+      }
+    },
+    "65536": {
+      "num_samples": 16,
+      "pack_sec": 1.75,
+      "samples_per_sec": 9.17,
+      "avg_actual_tokens": 65718.1,
+      "avg_num_blocks": 1026.8,
+      "avg_gold_blocks": 1.25,
+      "gold_block_validity_rate": 1.0,
+      "text_span_shift_checked": 0,
+      "text_span_shift_exact_match": 0,
+      "hot_index_kb_4layers_fp16": 6160.88,
+      "dense_final_hidden_mb_fp16": 320.0,
+      "modality_mix": {
+        "text": 12,
+        "image": 4
+      }
+    }
+  },
+  "e4b_v1_warmstart_head_eval": {
+    "0": {
+      "haystack_len": 0,
+      "top_k_blocks": 8,
+      "num_fields": 46,
+      "dense_acc": 0.9783,
+      "twostage_acc": 0.9783,
+      "dense_brier": 0.0347,
+      "twostage_brier": 0.0349,
+      "dense_head_ms": 140.157,
+      "twostage_head_ms": 3.9,
+      "head_speedup_x": 35.94
+    },
+    "2048": {
+      "haystack_len": 2048,
+      "top_k_blocks": 8,
+      "num_fields": 46,
+      "dense_acc": 0.5435,
+      "twostage_acc": 0.5652,
+      "dense_brier": 0.2681,
+      "twostage_brier": 0.2727,
+      "dense_head_ms": 6.212,
+      "twostage_head_ms": 4.802,
+      "head_speedup_x": 1.29
+    },
+    "4096": {
+      "haystack_len": 4096,
+      "top_k_blocks": 8,
+      "num_fields": 46,
+      "dense_acc": 0.5217,
+      "twostage_acc": 0.5,
+      "dense_brier": 0.2267,
+      "twostage_brier": 0.229,
+      "dense_head_ms": 10.128,
+      "twostage_head_ms": 4.675,
+      "head_speedup_x": 2.17
+    },
+    "8192": {
+      "haystack_len": 8192,
+      "top_k_blocks": 8,
+      "num_fields": 22,
+      "dense_acc": 0.7273,
+      "twostage_acc": 0.7273,
+      "dense_brier": 0.1387,
+      "twostage_brier": 0.1369,
+      "dense_head_ms": 12.168,
+      "twostage_head_ms": 3.813,
+      "head_speedup_x": 3.19
+    }
+  },
+  "head_scaling_1k_to_64k": {
+    "1024": {
+      "dense_head_ms": 3.436,
+      "twostage_head_ms": 3.034,
+      "speedup_x": 1.13,
+      "dense_state_mb_fp16": 5.0,
+      "twostage_ev_mb_fp16": 2.52
+    },
+    "4096": {
+      "dense_head_ms": 9.525,
+      "twostage_head_ms": 3.124,
+      "speedup_x": 3.05,
+      "dense_state_mb_fp16": 20.0,
+      "twostage_ev_mb_fp16": 2.52
+    },
+    "16384": {
+      "dense_head_ms": 27.875,
+      "twostage_head_ms": 5.22,
+      "speedup_x": 5.34,
+      "dense_state_mb_fp16": 80.0,
+      "twostage_ev_mb_fp16": 2.52
+    },
+    "65536": {
+      "dense_head_ms": 96.896,
+      "twostage_head_ms": 4.453,
+      "speedup_x": 21.76,
+      "dense_state_mb_fp16": 320.0,
+      "twostage_ev_mb_fp16": 2.52
+    }
+  },
+  "elapsed_sec": 273.7
+}

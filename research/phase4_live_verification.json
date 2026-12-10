@@ -1,0 +1,70 @@
+{
+  "model": "quartz-4b-v8-nvfp4.safetensors",
+  "schema_tests": [
+    {
+      "name": "json_object_basic",
+      "valid": true,
+      "ms": 4858.6,
+      "output": {
+        "language": "Rust",
+        "year": 2023
+      }
+    },
+    {
+      "name": "schema_incident_triage",
+      "valid": true,
+      "ms": 1477.1,
+      "output": {
+        "affected_components": ["Primary database", "read replicas"],
+        "region": "us-east-1",
+        "requires_page": true,
+        "severity": "sev1"
+      }
+    },
+    {
+      "name": "schema_math_nested",
+      "valid": true,
+      "ms": 1188.9,
+      "output": {
+        "answer": 408,
+        "meta": {
+          "is_even": true,
+          "operation": "multiply"
+        }
+      }
+    },
+    {
+      "name": "schema_entity_extract",
+      "valid": true,
+      "ms": 693.9,
+      "output": {
+        "date": "2026-12-07",
+        "location": "Seattle",
+        "person": "Alice Chen"
+      }
+    }
+  ],
+  "schema_pass_rate": 1.0,
+  "streaming_video": {
+    "frames_appended": 4,
+    "final_total_tokens": 298,
+    "final_num_blocks": 13,
+    "per_frame_append_ms": [468.9, 197.4, 191.0, 187.4],
+    "stream_fps": 3.8,
+    "decide_ms": 344.9,
+    "decision": null,
+    "confidence": 0.0
+  },
+  "http_batch": {
+    "batch_size": 4,
+    "total_generated_tokens": 115,
+    "aggregate_decode_tok_s": 153.4,
+    "http_ms": 1095.8,
+    "outputs_preview": [
+      "The user is asking for the capital of France. The capital is",
+      "The user is asking for the result of the multiplication $12 ",
+      "The planet closest to the Sun is Mercury.Mercury is the plan",
+      "The user wants a concise definition of latency.\nLatency is t"
+    ]
+  }
+}

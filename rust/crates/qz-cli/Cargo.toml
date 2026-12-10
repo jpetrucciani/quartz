@@ -1,0 +1,21 @@
+[package]
+name = "qz-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Static pure-Rust multimodal CLI client for Quartz System-1 & System-2 servers"
+
+[[bin]]
+name = "qz"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+base64.workspace = true
+clap.workspace = true
+image.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rustls.workspace = true
+ureq.workspace = true

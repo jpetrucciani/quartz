@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/quartz-format",
+    "crates/quartz-media",
+    "crates/quartz-kv",
+    "crates/quartz-kernels",
+    "crates/quartz-rt",
+    "crates/quartz-server",
+    "crates/qz-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Subquadratic, looped-depth, dual-head multimodal inference engine and CLI for Gemma 4"
+repository = "https://github.com/jpetrucciani/quartz"
+
+[workspace.dependencies]
+anyhow = "1.0"
+base64 = "0.22"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+memmap2 = "0.9"
+rayon = "1.10"
+tokio = { version = "1.42", features = ["full"] }
+futures-util = "0.3"
+axum = { version = "0.8", features = ["ws"] }
+half = "2.4"
+rustfft = "6.2"
+hound = "3.5"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+tokenizers = { version = "0.21", default-features = false, features = ["fancy-regex"] }
+clap = { version = "4.5", features = ["derive"] }
+libloading = "0.8"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "json"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }

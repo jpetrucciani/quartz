@@ -1,0 +1,15 @@
+{
+  "name": "gemma-4-E2B-it",
+  "kind": "stock",
+  "base_hf": "google/gemma-4-E2B-it",
+  "system2": {
+    "gsm8k": {
+      "gsm8k_exact": 0.24,
+      "n": 50
+    },
+    "json_valid_rate": 1.0,
+    "json_schema_exact_rate": 0.85,
+    "n_json": 20
+  },
+  "elapsed_sec": 68.0
+}

@@ -1,0 +1,43 @@
+name: ci
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: jpetrucciani/actions/nix/setup@7235e5692c8aa8906e6c1827313a0a72d3b190e3
+
+      - name: Check formatting (Nix)
+        run: nix-shell --run "jfmt --ci default.nix"
+
+      - name: Check Rust workspace (CPU)
+        run: nix-shell --run "cargo check --manifest-path rust/Cargo.toml --all-targets"
+
+      - name: Run Rust unit tests (CPU)
+        run: |
+          nix-shell --run "cargo test --manifest-path rust/Cargo.toml --lib"
+          nix-shell --run "cargo test --manifest-path rust/Cargo.toml -p quartz-server -p qz-cli"
+
+      - name: Build static musl qz package (Nix + wrapper) & smoke check
+        run: |
+          UNWRAPPED=$(nix-build default.nix -A qz-unwrapped --no-out-link)
+          WRAPPED=$(nix-build default.nix -A qz --no-out-link)
+          file "$UNWRAPPED/bin/qz"
+          "$WRAPPED/bin/qz" --version
+          "$WRAPPED/bin/qz" config show
+
+      - name: Run Python CLI unit tests
+        run: nix-shell --run "PYTHONPATH=python/src uv run --with pytest pytest python/tests/test_qz_cli.py -q"
