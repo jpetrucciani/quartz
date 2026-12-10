@@ -225,7 +225,13 @@ pub fn gemm_q3_0_cpu(
     ensure!(a.len() >= m * k && b_q3.len() >= n * row_bytes && c.len() >= m * n);
 
     #[cfg(target_arch = "x86_64")]
-    if use_avx512 && k >= A8_GROUP_SIZE && (k % A8_GROUP_SIZE == 0) {
+    if use_avx512
+        && std::is_x86_feature_detected!("avx512f")
+        && std::is_x86_feature_detected!("avx512bw")
+        && std::is_x86_feature_detected!("avx512vnni")
+        && k >= A8_GROUP_SIZE
+        && (k % A8_GROUP_SIZE == 0)
+    {
         let n_groups128 = k / A8_GROUP_SIZE;
         let n_blocks = k / Q3_0_GROUP_SIZE;
         std::thread_local! {
@@ -345,7 +351,13 @@ pub fn gemm_q3_0_dual_geglu_cpu(
     ensure!(a.len() >= m * k && b_gate.len() >= n * row_bytes && b_up.len() >= n * row_bytes && c.len() >= m * n);
 
     #[cfg(target_arch = "x86_64")]
-    if use_avx512 && k >= A8_GROUP_SIZE && (k % A8_GROUP_SIZE == 0) {
+    if use_avx512
+        && std::is_x86_feature_detected!("avx512f")
+        && std::is_x86_feature_detected!("avx512bw")
+        && std::is_x86_feature_detected!("avx512vnni")
+        && k >= A8_GROUP_SIZE
+        && (k % A8_GROUP_SIZE == 0)
+    {
         let n_groups128 = k / A8_GROUP_SIZE;
         let n_blocks = k / Q3_0_GROUP_SIZE;
         std::thread_local! {
