@@ -1,4 +1,18 @@
-# `quartz` — Subquadratic, Looped-Depth, Dual-Head Multimodal Engine (`quartz-2b` & `quartz-4b`)
+<p align="center">
+  <img src="docs/public/quartz.svg" alt="quartz" width="140" />
+</p>
+
+<h1 align="center">quartz</h1>
+
+<p align="center">
+  <a href="https://quartz.gemologic.dev">Docs</a> ·
+  <a href="https://quartz.gemologic.dev/getting-started">Getting Started</a> ·
+  <a href="https://quartz.gemologic.dev/examples">qz Examples</a> ·
+  <a href="https://quartz.gemologic.dev/benchmarks">Benchmarks</a> ·
+  <a href="https://quartz.gemologic.dev/architecture">Architecture</a> ·
+  <a href="https://huggingface.co/jacobi/quartz-4b">Models (HF)</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 `quartz` upgrades Gemma 4 (`E2B` & `E4B`) into a **unified dual-head multimodal architecture** and **7-crate pure-Rust inference engine + static CLI** (NVIDIA CUDA Blackwell NVRTC, x86\_64 AVX-512 VNNI & AVX2, Apple Silicon Metal MSL):
 

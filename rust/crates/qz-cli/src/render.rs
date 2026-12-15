@@ -121,6 +121,12 @@ pub fn render_categorical_field(field: &Value, st: Style, header: &str) -> Vec<S
             .get("credible_intervals_95")
             .or_else(|| field.get("ci_95"))
             .and_then(|v| v.as_object());
+        let label_w = items
+            .iter()
+            .map(|(k, _)| k.chars().count())
+            .max()
+            .unwrap_or(4)
+            .max(4);
         for (opt, p) in items {
             let ci = ci_map
                 .and_then(|m| m.get(opt))
@@ -135,8 +141,13 @@ pub fn render_categorical_field(field: &Value, st: Style, header: &str) -> Vec<S
                 })
                 .unwrap_or_default();
             let bar = prob_bar(p, 18);
-            let label = if opt == choice { st.bold_cyan(opt) } else { opt.to_string() };
-            lines.push(format!("  {label:<18} {bar} {:5.1}%{}", p * 100.0, st.dim(&ci)));
+            let padded = format!("{opt:<label_w$}");
+            let (label, bar_str) = if opt == choice {
+                (st.bold_cyan(&padded), st.green(&bar))
+            } else {
+                (padded, st.dim(&bar))
+            };
+            lines.push(format!("  {label}  {bar_str}  {:5.1}%{}", p * 100.0, st.dim(&ci)));
         }
     }
     lines
@@ -158,9 +169,22 @@ pub fn render_score_field(field: &Value, st: Style, header: &str) -> Vec<String>
         st.dim(&format!("(mode={choice})"))
     ));
     if let Some(probs) = field.get("probs").and_then(|v| v.as_object()) {
+        let label_w = probs
+            .keys()
+            .map(|k| k.chars().count())
+            .max()
+            .unwrap_or(4)
+            .max(4);
         for (k, v) in probs {
             let p = v.as_f64().unwrap_or(0.0);
-            lines.push(format!("  {k:<8} {} {:5.1}%", prob_bar(p, 18), p * 100.0));
+            let padded = format!("{k:<label_w$}");
+            let bar = prob_bar(p, 18);
+            let (label, bar_str) = if k == choice {
+                (st.bold_cyan(&padded), st.green(&bar))
+            } else {
+                (padded, st.dim(&bar))
+            };
+            lines.push(format!("  {label}  {bar_str}  {:5.1}%", p * 100.0));
         }
     }
     lines
@@ -175,10 +199,22 @@ pub fn render_multi_choice_field(field: &Value, st: Style, threshold: f64, heade
             .map(|(k, v)| (k, v.as_f64().unwrap_or(0.0)))
             .collect();
         items.sort_by(|a, b| b.1.total_cmp(&a.1));
+        let label_w = items
+            .iter()
+            .map(|(k, _)| k.chars().count())
+            .max()
+            .unwrap_or(4)
+            .max(4);
         for (lbl, p) in items {
             let mark = if p >= threshold { st.bold_green("✓") } else { st.dim("·") };
-            let name = if p >= threshold { st.bold_green(lbl) } else { lbl.to_string() };
-            lines.push(format!("  {mark} {name:<18} {} {:5.1}%", prob_bar(p, 18), p * 100.0));
+            let padded = format!("{lbl:<label_w$}");
+            let bar = prob_bar(p, 18);
+            let (name, bar_str) = if p >= threshold {
+                (st.bold_green(&padded), st.green(&bar))
+            } else {
+                (padded, st.dim(&bar))
+            };
+            lines.push(format!("  {mark} {name}  {bar_str}  {:5.1}%", p * 100.0));
         }
     }
     lines
@@ -278,4 +314,72 @@ pub fn render_context_response(resp: &Value, st: Style, label: &str) -> String {
         st.bold_cyan(cid),
         st.dim(&format!("tokens={toks} blocks={blocks}"))
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn strip_ansi(s: &str) -> String {
+        let mut out = String::with_capacity(s.len());
+        let mut chars = s.chars().peekable();
+        while let Some(c) = chars.next() {
+            if c == '\x1b' && chars.peek() == Some(&'[') {
+                chars.next();
+                for ch in chars.by_ref() {
+                    if ch == 'm' {
+                        break;
+                    }
+                }
+            } else {
+                out.push(c);
+            }
+        }
+        out
+    }
+
+    fn bar_col(line: &str) -> usize {
+        let plain = strip_ansi(line);
+        plain
+            .chars()
+            .position(|c| c == '█' || c == '░')
+            .expect("expected probability bar in rendered row")
+    }
+
+    #[test]
+    fn test_categorical_bar_alignment_with_and_without_ansi() {
+        let field = json!({
+            "decision": "no",
+            "best_option": "no",
+            "epistemic_uncertainty": 0.046,
+            "probs": { "no": 0.977, "yes": 0.023 },
+            "credible_intervals_95": { "no": [0.92, 1.0], "yes": [0.0, 0.08] }
+        });
+        for enabled in [false, true] {
+            let lines = render_categorical_field(&field, Style { enabled }, "Has secrets?");
+            assert_eq!(lines.len(), 3);
+            assert_eq!(bar_col(&lines[1]), bar_col(&lines[2]));
+            assert_eq!(strip_ansi(&lines[1]), "  no    ██████████████████   97.7% [0.92, 1.00]");
+            assert_eq!(strip_ansi(&lines[2]), "  yes   ░░░░░░░░░░░░░░░░░░    2.3% [0.00, 0.08]");
+        }
+    }
+
+    #[test]
+    fn test_multi_choice_and_score_bar_alignment_with_ansi() {
+        let mc = json!({
+            "probs": { "urgent": 0.91, "low": 0.12 }
+        });
+        let mc_lines = render_multi_choice_field(&mc, Style { enabled: true }, 0.5, "Tags");
+        assert_eq!(bar_col(&mc_lines[1]), bar_col(&mc_lines[2]));
+
+        let sc = json!({
+            "expected_score": 4.2,
+            "best_option": "4",
+            "probs": { "1": 0.05, "4": 0.75, "5": 0.20 }
+        });
+        let sc_lines = render_score_field(&sc, Style { enabled: true }, "Quality");
+        assert_eq!(bar_col(&sc_lines[1]), bar_col(&sc_lines[2]));
+        assert_eq!(bar_col(&sc_lines[2]), bar_col(&sc_lines[3]));
+    }
 }

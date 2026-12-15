@@ -5,6 +5,19 @@ All notable changes to `quartz` and `qz` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-14
+
+### Added
+
+- **VitePress Documentation Site (`quartz.gemologic.dev`)** (`.github/workflows/docs.yml`, `docs/`):
+  - Added a VitePress + GitHub Pages documentation site covering Getting Started, Architecture & Internals, a live `qz` Examples & Cookbook, Server/API deployment, and RTX 3090, RTX 5090, and CPU benchmarks.
+
+### Fixed
+
+- **Aligned Probability Bars with ANSI Color Output in `qz`** (`rust/crates/qz-cli/src/render.rs`):
+  - Padded option labels before applying ANSI color escape sequences in `render_categorical_field`, `render_multi_choice_field`, and `render_score_field` so highlighted winning options align cleanly with other rows.
+  - Switched option label column widths from a fixed 18 characters to dynamic sizing based on the longest option label (minimum 4 characters).
+
 ## [0.1.1] - 2026-12-14
 
 ### Added

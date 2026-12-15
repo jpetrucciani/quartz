@@ -1,22 +1,33 @@
 # `qz` — Static Rust Multimodal CLI & Remote Server Guide
 
-`qz` is a **6.4 MB, statically linked pure-Rust CLI** (`x86_64-unknown-linux-musl`, zero runtime library or Python dependencies) for talking to a local or remote hosted **Quartz** server:
+`qz` is a **~4.5 MB, statically linked pure-Rust CLI** (`x86_64-unknown-linux-musl` / `aarch64-unknown-linux-musl` / `aarch64-apple-darwin`, zero runtime library or Python dependencies) for talking to a local or remote hosted **Quartz** server:
 
 - **System 1 (`/v1/decide`):** Fast, calibrated categorical decisions, boolean shell gates, multi-label tagging, numeric rubrics, bounding-box grounding (with pure-Rust `--out` box annotation & `--crop`, no Pillow required), and exact text/audio/video span extraction.
 - **System 2 (`/v1/chat/completions`, `/v1/escalate`):** Live SSE streaming chat, strict OpenAI `json_schema` structured outputs, reasoning cascades, and persistent `1M`-token multimodal contexts.
 
 ---
 
-## 1. Building the Static Rust `qz` Binary
+## 1. Installing or Building the Static Rust `qz` Binary
+
+### Prebuilt Static Binary (`static.g7c.us`)
+
+```bash
+VER=$(curl -fsSL https://static.g7c.us/qz/latest)
+curl -fsSL "https://static.g7c.us/qz/${VER}/bin/x86_64-linux/qz" -o ~/.local/bin/qz
+chmod +x ~/.local/bin/qz
+qz --version
+```
+
+### Building from Source (Nix or Cargo)
 
 Inside the repo's Nix environment (`direnv allow` or `nix-shell`):
 
 ```bash
-# Option A: Build wrapped Nix package (static pure-Rust `qz` + `ffmpeg-headless` in PATH)
+# Option A: Build wrapped Nix package (static pure-Rust `qz` + `ffmpeg-headless` in PATH + shell completions)
 nix-build default.nix -A qz
 # Output: ./result/bin/qz
 
-# Option B: Build unwrapped 100% static musl binary (~6.4 MB, zero runtime deps)
+# Option B: Build unwrapped 100% static musl binary (~4.5 MB, zero runtime deps)
 nix-build default.nix -A qz-unwrapped
 # Or via cargo-zigbuild directly:
 build-qz-static
@@ -25,10 +36,6 @@ build-qz-static
 # Option C: Build via Cargo directly on any host (Linux / macOS / Windows)
 cargo build --manifest-path rust/Cargo.toml --release -p qz-cli
 # Output: rust/target/release/qz
-
-# Copy onto your PATH (e.g. ~/.local/bin)
-install -m 755 rust/target/x86_64-unknown-linux-musl/release/qz ~/.local/bin/qz
-qz --version
 ```
 
 ### Shell Tab Completions (`bash`, `zsh`, `fish`, `elvish`, `powershell`)
