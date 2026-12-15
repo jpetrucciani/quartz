@@ -36,7 +36,7 @@ let
   muslCc = "${pkgs.pkgsStatic.stdenv.cc}/bin/${pkgs.pkgsStatic.stdenv.cc.targetPrefix}cc";
   qz-unwrapped = rustPlatform.buildRustPackage {
     pname = "qz-unwrapped";
-    version = "0.1.0";
+    version = "0.1.1";
     src = rustSrc;
     sourceRoot = "source/rust";
     cargoLock.lockFile = ./rust/Cargo.lock;
@@ -45,9 +45,14 @@ let
     CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER = muslCc;
     CC_x86_64_unknown_linux_musl = muslCc;
     AR_x86_64_unknown_linux_musl = "${pkgs.pkgsStatic.stdenv.cc.bintools.bintools_bin}/bin/${pkgs.pkgsStatic.stdenv.cc.targetPrefix}ar";
+    nativeBuildInputs = [ pkgs.installShellFiles ];
     installPhase = ''
       runHook preInstall
       install -Dm755 target/${target}/release/qz "$out/bin/qz"
+      installShellCompletion --cmd qz \
+        --bash <("$out/bin/qz" completions bash) \
+        --fish <("$out/bin/qz" completions fish) \
+        --zsh <("$out/bin/qz" completions zsh)
       runHook postInstall
     '';
     meta = {

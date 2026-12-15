@@ -5,6 +5,25 @@ All notable changes to `quartz` and `qz` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-14
+
+### Added
+
+- **Shell Tab Completions (`qz completions` & `quartz completions`)** (`rust/crates/qz-cli/src/main.rs`, `rust/crates/quartz-server/src/main.rs`, `default.nix`, `docs/qz-cli.md`):
+  - Added `clap_complete` support generating native completion scripts for `bash`, `zsh`, `fish`, `elvish`, and `powershell` on both `qz` and `quartz`.
+  - Added `--version` flag to `quartz` (`quartz-server`).
+  - Automatically bundles `bash`, `zsh`, and `fish` completions inside Nix `qz` packages (`installShellFiles`) and release tarballs.
+- **Cargo.toml Version-Bump Auto-Release Pipeline** (`.github/workflows/release.yml`, `.github/workflows/ci.yml`):
+  - Switched `Release` to trigger on `push` to `main` (and `workflow_dispatch`), automatically detecting an untagged `rust/Cargo.toml` version, validating `CHANGELOG.md`, building cross-platform `qz` + `quartz` artifacts with static `musl` verification, atomically creating the `v<version>` Git tag & GitHub Release, and publishing to `static.g7c.us`.
+  - Added `CHANGELOG.md` version-section verification to `ci.yml`.
+
+### Fixed
+
+- **Runtime AVX-512 Feature Guards for `Q3_0` CPU Kernels** (`rust/crates/quartz-kernels/src/q3_cpu.rs`):
+  - Added `std::is_x86_feature_detected!("avx512f" & "avx512bw" & "avx512vnni")` guards inside `gemm_q3_0_cpu` and `gemm_q3_0_dual_geglu_cpu` to prevent `SIGILL` on AVX2-only x86\_64 CPUs.
+- **Lazy Python Package Re-exports** (`python/src/quartz/__init__.py`):
+  - Replaced eager PyTorch imports with PEP 562 `__getattr__` lazy loading so `from quartz import qz` works in stdlib-only Python environments.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

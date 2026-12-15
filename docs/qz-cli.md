@@ -31,6 +31,24 @@ install -m 755 rust/target/x86_64-unknown-linux-musl/release/qz ~/.local/bin/qz
 qz --version
 ```
 
+### Shell Tab Completions (`bash`, `zsh`, `fish`, `elvish`, `powershell`)
+
+Both `qz` and `quartz` generate native shell completions via `clap_complete` (and `nix-build -A qz` installs them automatically):
+
+```bash
+# Bash
+qz completions bash > ~/.local/share/bash-completion/completions/qz
+quartz completions bash > ~/.local/share/bash-completion/completions/quartz
+
+# Zsh
+qz completions zsh > ~/.zfunc/_qz
+quartz completions zsh > ~/.zfunc/_quartz
+
+# Fish
+qz completions fish > ~/.config/fish/completions/qz.fish
+quartz completions fish > ~/.config/fish/completions/quartz.fish
+```
+
 _Media dependencies:_ Image decoding, bounding-box annotation (`--out`), cropping (`--crop`), and frame-directory OCR (`qz ocr ./frames/`) are **100% pure Rust** inside the static binary. Only compressed video containers (`MP4`/`MOV`/`MKV`/`WebM`) use `ffmpeg` (automatically provided by the Nix `qz` wrapper via `ffmpeg-headless`).
 
 ---

@@ -10,7 +10,8 @@ use axum::{
     },
     routing::{delete, get, post},
 };
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
+use clap_complete::{Shell, generate};
 use futures_util::stream;
 use half::f16;
 use quartz_format::MappedModel;
@@ -40,6 +41,7 @@ static REQ_SEQ: AtomicU64 = AtomicU64::new(1);
 #[derive(Parser, Debug)]
 #[command(
     name = "quartz",
+    version,
     about = "Unified Dual-Head Multimodal Long-Context Engine (System 1 Decisions + System 2 Chat/MTP)"
 )]
 struct Cli {
@@ -52,6 +54,11 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
+    /// Generate shell tab-completion scripts (bash, zsh, fish, elvish, powershell)
+    Completions {
+        /// Target shell
+        shell: Shell,
+    },
     /// Run a single System-1 calibrated decision request (never faults lm_head!).
     Decide {
         #[arg(long)]
@@ -1056,6 +1063,10 @@ fn main() -> Result<()> {
     }
 
     match cli.command {
+        Commands::Completions { shell } => {
+            let mut cmd = Cli::command();
+            generate(shell, &mut cmd, "quartz", &mut std::io::stdout());
+        }
         Commands::BenchKernels { top_k } => {
             let report = run_kernel_benchmarks(top_k);
             println!("{}", serde_json::to_string_pretty(&report)?);

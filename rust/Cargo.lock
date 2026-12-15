@@ -286,6 +286,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "clap_complete"
+version = "4.6.12"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a35200383f20018d41c14d1ab19c1727c697f544492143f7d93aa39f0187848"
+dependencies = [
+ "clap",
+]
+
+[[package]]
 name = "clap_derive"
 version = "4.6.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1405,7 +1414,7 @@ checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 
 [[package]]
 name = "quartz-format"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "half",
@@ -1416,7 +1425,7 @@ dependencies = [
 
 [[package]]
 name = "quartz-kernels"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "half",
@@ -1428,7 +1437,7 @@ dependencies = [
 
 [[package]]
 name = "quartz-kv"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "half",
@@ -1438,7 +1447,7 @@ dependencies = [
 
 [[package]]
 name = "quartz-media"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "hound",
@@ -1449,7 +1458,7 @@ dependencies = [
 
 [[package]]
 name = "quartz-rt"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "half",
@@ -1466,11 +1475,12 @@ dependencies = [
 
 [[package]]
 name = "quartz-server"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "axum",
  "clap",
+ "clap_complete",
  "futures-util",
  "half",
  "quartz-format",
@@ -1503,11 +1513,12 @@ dependencies = [
 
 [[package]]
 name = "qz-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
  "clap",
+ "clap_complete",
  "image",
  "rustls",
  "serde",

@@ -19,6 +19,7 @@ metal = ["quartz-kernels/metal", "quartz-rt/metal"]
 anyhow.workspace = true
 axum.workspace = true
 clap.workspace = true
+clap_complete.workspace = true
 futures-util.workspace = true
 half.workspace = true
 quartz-format = { path = "../quartz-format" }

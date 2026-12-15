@@ -2,52 +2,84 @@ name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Release tag to build and publish (defaults to v<rust/Cargo.toml version>)'
+      force:
+        description: 'Rebuild and update release even if tag already exists'
         required: false
-        type: string
+        default: false
+        type: boolean
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  prepare:
-    name: Prepare release metadata
+  check:
+    name: Check Cargo.toml version & CHANGELOG.md
     runs-on: ubuntu-24.04
     outputs:
+      should_release: ${{ steps.meta.outputs.should_release }}
       tag: ${{ steps.meta.outputs.tag }}
       version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - id: meta
-        name: Resolve release tag & version
+        name: Resolve version, tag existence, and changelog entry
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" && -n "${{ inputs.tag }}" ]]; then
-            TAG="${{ inputs.tag }}"
-          elif [[ "${{ github.ref_type }}" == "tag" ]]; then
-            TAG="${{ github.ref_name }}"
-          else
-            VER="$(sed -n 's/^version = "\([^"]*\)"/\1/p' rust/Cargo.toml | head -n1)"
-            TAG="v${VER}"
-          fi
-          VERSION="${TAG#v}"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          VERSION="$(python3 -c '
+          import tomllib, pathlib
+          data = tomllib.loads(pathlib.Path("rust/Cargo.toml").read_text(encoding="utf-8"))
+          ver = data.get("workspace", {}).get("package", {}).get("version") or data.get("package", {}).get("version")
+          if not ver:
+              raise SystemExit("error: could not find version in rust/Cargo.toml")
+          print(ver)
+          ')"
+          TAG="v${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "Resolved release tag=${TAG}, version=${VERSION}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+          TAG_EXISTS=false
+          if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            TAG_EXISTS=true
+          fi
+
+          if [[ "${TAG_EXISTS}" == "true" && "${{ inputs.force }}" != "true" ]]; then
+            echo "Tag ${TAG} already exists on origin; skipping release."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          python3 - "${VERSION}" <<'PY'
+          import pathlib, re, sys
+          version = sys.argv[1]
+          p = pathlib.Path("CHANGELOG.md")
+          if not p.is_file():
+              sys.exit("error: CHANGELOG.md not found")
+          text = p.read_text(encoding="utf-8")
+          m = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+          if not m or not m.group(1).strip():
+              sys.exit(f"error: CHANGELOG.md is missing a non-empty '## [{version}]' section for release {version}")
+          print(f"Verified CHANGELOG.md section for {version}.")
+          PY
+
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
+          echo "Ready to build and release ${TAG}."
 
   build-qz:
     name: Build static qz (${{ matrix.target }})
-    needs: prepare
+    needs: check
+    if: needs.check.outputs.should_release == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -101,21 +133,53 @@ jobs:
           RUSTFLAGS="${EXTRA_FLAGS}" \
             cargo build --manifest-path rust/Cargo.toml --release --locked --target "${TARGET}" -p qz-cli
           strip "rust/target/${TARGET}/release/qz" || true
-          "rust/target/${TARGET}/release/qz" --version
 
-      - name: Package qz release artifact
+      - name: Verify and package qz release archive
         shell: bash
         env:
           TARGET: ${{ matrix.target }}
           NIX_SYSTEM: ${{ matrix.nix_system }}
-          TAG: ${{ needs.prepare.outputs.tag }}
+          IS_MUSL: ${{ matrix.is_musl }}
+          TAG: ${{ needs.check.outputs.tag }}
         run: |
           set -euo pipefail
-          mkdir -p dist "static-qz-${NIX_SYSTEM}"
-          cp "rust/target/${TARGET}/release/qz" "dist/qz-${NIX_SYSTEM}"
-          cp "rust/target/${TARGET}/release/qz" "static-qz-${NIX_SYSTEM}/qz"
-          cp LICENSE README.md docs/qz-cli.md dist/
-          tar -czf "dist/qz-${TAG}-${NIX_SYSTEM}.tar.gz" -C "rust/target/${TARGET}/release" qz
+          BIN="rust/target/${TARGET}/release/qz"
+          ARCHIVE="qz-${TAG}-${NIX_SYSTEM}"
+          STAGE="dist/${ARCHIVE}"
+
+          mkdir -p \
+            "${STAGE}/bin" \
+            "${STAGE}/share/bash-completion/completions" \
+            "${STAGE}/share/fish/vendor_completions.d" \
+            "${STAGE}/share/zsh/site-functions" \
+            "static-qz-${NIX_SYSTEM}"
+
+          cp "${BIN}" "${STAGE}/bin/qz"
+          chmod +x "${STAGE}/bin/qz"
+
+          file "${STAGE}/bin/qz"
+          if [[ "${IS_MUSL}" == "true" ]]; then
+            if ldd "${STAGE}/bin/qz" 2>&1 | grep -q '=>'; then
+              echo "error: expected statically linked musl binary, got dynamic dependencies:" >&2
+              ldd "${STAGE}/bin/qz" >&2
+              exit 1
+            fi
+          fi
+
+          "${STAGE}/bin/qz" --version
+          "${STAGE}/bin/qz" completions bash > "${STAGE}/share/bash-completion/completions/qz"
+          "${STAGE}/bin/qz" completions fish > "${STAGE}/share/fish/vendor_completions.d/qz.fish"
+          "${STAGE}/bin/qz" completions zsh > "${STAGE}/share/zsh/site-functions/_qz"
+
+          for doc in LICENSE README.md docs/qz-cli.md; do
+            if [[ -f "${doc}" ]]; then
+              cp "${doc}" "${STAGE}/"
+            fi
+          done
+
+          tar -C dist -czf "dist/${ARCHIVE}.tar.gz" "${ARCHIVE}"
+          cp "${BIN}" "dist/qz-${NIX_SYSTEM}"
+          cp "${BIN}" "static-qz-${NIX_SYSTEM}/qz"
           if command -v sha256sum >/dev/null 2>&1; then
             sha256sum "static-qz-${NIX_SYSTEM}/qz" | awk '{print $1}' > "static-qz-${NIX_SYSTEM}/qz.sha256"
           else
@@ -127,7 +191,7 @@ jobs:
           name: release-qz-${{ matrix.nix_system }}
           path: |
             dist/qz-${{ matrix.nix_system }}
-            dist/qz-${{ needs.prepare.outputs.tag }}-${{ matrix.nix_system }}.tar.gz
+            dist/qz-${{ needs.check.outputs.tag }}-${{ matrix.nix_system }}.tar.gz
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
@@ -140,7 +204,8 @@ jobs:
 
   build-quartz:
     name: Build quartz server/engine (${{ matrix.target }})
-    needs: prepare
+    needs: check
+    if: needs.check.outputs.should_release == 'true'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -153,7 +218,7 @@ jobs:
           - target: aarch64-unknown-linux-gnu
             nix_system: aarch64-linux
             os: ubuntu-24.04-arm
-            features: ''
+            features: ""
           - target: aarch64-apple-darwin
             nix_system: aarch64-darwin
             os: macos-15
@@ -183,20 +248,43 @@ jobs:
           fi
           cargo build --manifest-path rust/Cargo.toml --release --locked --target "${TARGET}" -p quartz-server "${FEAT_ARGS[@]}"
           strip "rust/target/${TARGET}/release/quartz" || true
-          "rust/target/${TARGET}/release/quartz" --help >/dev/null
 
-      - name: Package quartz release artifact
+      - name: Verify and package quartz release archive
         shell: bash
         env:
           TARGET: ${{ matrix.target }}
           NIX_SYSTEM: ${{ matrix.nix_system }}
-          TAG: ${{ needs.prepare.outputs.tag }}
+          TAG: ${{ needs.check.outputs.tag }}
         run: |
           set -euo pipefail
-          mkdir -p dist "static-quartz-${NIX_SYSTEM}"
-          cp "rust/target/${TARGET}/release/quartz" "dist/quartz-${NIX_SYSTEM}"
-          cp "rust/target/${TARGET}/release/quartz" "static-quartz-${NIX_SYSTEM}/quartz"
-          tar -czf "dist/quartz-${TAG}-${NIX_SYSTEM}.tar.gz" -C "rust/target/${TARGET}/release" quartz
+          BIN="rust/target/${TARGET}/release/quartz"
+          ARCHIVE="quartz-${TAG}-${NIX_SYSTEM}"
+          STAGE="dist/${ARCHIVE}"
+
+          mkdir -p \
+            "${STAGE}/bin" \
+            "${STAGE}/share/bash-completion/completions" \
+            "${STAGE}/share/fish/vendor_completions.d" \
+            "${STAGE}/share/zsh/site-functions" \
+            "static-quartz-${NIX_SYSTEM}"
+
+          cp "${BIN}" "${STAGE}/bin/quartz"
+          chmod +x "${STAGE}/bin/quartz"
+
+          "${STAGE}/bin/quartz" --version
+          "${STAGE}/bin/quartz" completions bash > "${STAGE}/share/bash-completion/completions/quartz"
+          "${STAGE}/bin/quartz" completions fish > "${STAGE}/share/fish/vendor_completions.d/quartz.fish"
+          "${STAGE}/bin/quartz" completions zsh > "${STAGE}/share/zsh/site-functions/_quartz"
+
+          for doc in LICENSE README.md; do
+            if [[ -f "${doc}" ]]; then
+              cp "${doc}" "${STAGE}/"
+            fi
+          done
+
+          tar -C dist -czf "dist/${ARCHIVE}.tar.gz" "${ARCHIVE}"
+          cp "${BIN}" "dist/quartz-${NIX_SYSTEM}"
+          cp "${BIN}" "static-quartz-${NIX_SYSTEM}/quartz"
           if command -v sha256sum >/dev/null 2>&1; then
             sha256sum "static-quartz-${NIX_SYSTEM}/quartz" | awk '{print $1}' > "static-quartz-${NIX_SYSTEM}/quartz.sha256"
           else
@@ -208,7 +296,7 @@ jobs:
           name: release-quartz-${{ matrix.nix_system }}
           path: |
             dist/quartz-${{ matrix.nix_system }}
-            dist/quartz-${{ needs.prepare.outputs.tag }}-${{ matrix.nix_system }}.tar.gz
+            dist/quartz-${{ needs.check.outputs.tag }}-${{ matrix.nix_system }}.tar.gz
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
@@ -220,8 +308,9 @@ jobs:
           if-no-files-found: error
 
   publish-release:
-    name: Publish GitHub Release
-    needs: [prepare, build-qz, build-quartz]
+    name: Create Tag & Publish GitHub Release
+    needs: [check, build-qz, build-quartz]
+    if: needs.check.outputs.should_release == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -238,45 +327,34 @@ jobs:
         run: |
           set -euo pipefail
           cd artifacts
-          sha256sum qz-* quartz-* | sort -k2 > SHA256SUMS.txt
+          sha256sum qz-* quartz-* | LC_ALL=C sort -k2 > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Extract release notes from CHANGELOG.md
         shell: bash
         env:
-          TAG: ${{ needs.prepare.outputs.tag }}
-          VERSION: ${{ needs.prepare.outputs.version }}
+          TAG: ${{ needs.check.outputs.tag }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
           import os, pathlib, re
 
-          tag = os.environ["TAG"]
           version = os.environ["VERSION"]
-          changelog_path = pathlib.Path("CHANGELOG.md")
-          notes = ""
-          if changelog_path.is_file():
-              text = changelog_path.read_text(encoding="utf-8")
-              pattern = re.compile(
-                  rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)",
-                  re.MULTILINE | re.DOTALL,
-              )
-              match = pattern.search(text)
-              if match:
-                  notes = match.group(1).strip()
-
-          if not notes:
-              notes = f"Release `{tag}` of `quartz` and `qz`."
-
-          pathlib.Path("release-notes.md").write_text(notes + "\n", encoding="utf-8")
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          m = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+          if not m or not m.group(1).strip():
+              raise SystemExit(f"error: missing CHANGELOG.md section for {version}")
+          pathlib.Path("release-notes.md").write_text(m.group(1).strip() + "\n", encoding="utf-8")
           PY
           cat release-notes.md
 
-      - name: Create or update GitHub Release
+      - name: Create Tag & Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ needs.prepare.outputs.tag }}
-          name: quartz ${{ needs.prepare.outputs.tag }}
+          tag_name: ${{ needs.check.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: quartz ${{ needs.check.outputs.tag }}
           body_path: release-notes.md
           generate_release_notes: false
           files: |
@@ -292,7 +370,8 @@ jobs:
 
   publish-static:
     name: Publish static.g7c.us (R2)
-    needs: [prepare, build-qz, build-quartz]
+    needs: [check, build-qz, build-quartz]
+    if: needs.check.outputs.should_release == 'true'
     runs-on: ubuntu-24.04
     environment: release
     steps:
@@ -305,7 +384,7 @@ jobs:
       - name: Upload qz & quartz binaries and /latest to Cloudflare R2
         shell: bash
         env:
-          VERSION: ${{ needs.prepare.outputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}
           R2_ENDPOINT_URL: ${{ secrets.R2_ENDPOINT_URL || secrets.JFMT_ENDPOINT_URL }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID || secrets.JFMT_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY || secrets.JFMT_SECRET_ACCESS_KEY }}

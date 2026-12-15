@@ -3,7 +3,8 @@ mod media;
 mod render;
 
 use anyhow::{Context, Result, bail};
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, Parser, Subcommand};
+use clap_complete::{Shell, generate};
 use client::{
     QuartzClient, cache_dir, load_config, pull_hf_files, read_daemon_state,
     resolve_context_alias, resolve_endpoint, resolve_pull_spec, save_alias, save_config,
@@ -361,6 +362,12 @@ enum Commands {
         max_tokens: usize,
         #[arg(long)]
         temperature: Option<f64>,
+    },
+
+    /// Generate shell tab-completion scripts (bash, zsh, fish, elvish, powershell)
+    Completions {
+        /// Target shell
+        shell: Shell,
     },
 }
 
@@ -1552,6 +1559,12 @@ fn run(cli: Cli) -> Result<i32> {
             }
             Ok(0)
         }
+
+        Commands::Completions { shell } => {
+            let mut cmd = Cli::command();
+            generate(shell, &mut cmd, "qz", &mut std::io::stdout());
+            Ok(0)
+        }
     }
 }
 
@@ -1621,5 +1634,17 @@ mod tests {
         let s2 = resolve_pull_spec("2b-q4_0", None, None, true).unwrap();
         assert_eq!(s2.repo_id, "jacobi/quartz-2b");
         assert_eq!(s2.files, vec!["quartz-2b-v8-q4_0.safetensors", "quartz-2b-v8-q4_0.lm_head.qshard"]);
+    }
+
+    #[test]
+    fn test_generate_shell_completions() {
+        for sh in [Shell::Bash, Shell::Zsh, Shell::Fish] {
+            let mut buf = Vec::new();
+            let mut cmd = Cli::command();
+            generate(sh, &mut cmd, "qz", &mut buf);
+            let out = String::from_utf8(buf).unwrap();
+            assert!(out.contains("qz"), "completion output for {sh:?} missing binary name");
+            assert!(out.contains("ocr"), "completion output for {sh:?} missing subcommand");
+        }
     }
 }
