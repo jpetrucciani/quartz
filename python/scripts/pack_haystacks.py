@@ -49,11 +49,11 @@ def load_jsonl(path: Path) -> list[dict]:
 def main() -> None:
     t0_all = time.time()
     sift_val_path = Path(__file__).resolve().parents[3] / "sift/data/val_omni_v4.jsonl"
-    e4b_ckpt_dir = Path(__file__).resolve().parents[3] / "sift/checkpoints/e4b_v1/merged"
-    out_dir = Path(__file__).resolve().parents[2] / "data/haystacks"
-    out_json = Path(
-        "research/haystack_and_head_results.json"
+    e4b_ckpt_dir = (
+        Path(__file__).resolve().parents[3] / "sift/checkpoints/e4b_v1/merged"
     )
+    out_dir = Path(__file__).resolve().parents[2] / "data/haystacks"
+    out_json = Path("research/haystack_and_head_results.json")
     out_dir.mkdir(parents=True, exist_ok=True)
     out_json.parent.mkdir(parents=True, exist_ok=True)
 

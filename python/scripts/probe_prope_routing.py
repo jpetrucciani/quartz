@@ -130,9 +130,7 @@ def run_probe() -> None:
     t_start = time.time()
     checkpoint = "google/gemma-4-E4B-it"
     sift_val = Path(__file__).resolve().parents[3] / "sift/data/val_omni_v4.jsonl"
-    out_json = Path(
-        "research/probe_prope_routing_results.json"
-    )
+    out_json = Path("research/probe_prope_routing_results.json")
     out_json.parent.mkdir(parents=True, exist_ok=True)
 
     print(

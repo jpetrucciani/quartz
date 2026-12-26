@@ -207,8 +207,9 @@ impl QuartzClient {
         self.delete_json(&format!("/v1/contexts/{cid}"))
     }
 
-    /// Streaming SSE chat completion — invokes `on_delta` for each streamed text chunk.
-    pub fn chat_stream<F>(&self, req: &Value, mut on_delta: F) -> Result<(String, Value)>
+    /// Streaming SSE chat completion — returns `(content, reasoning_content, quartz_meta)` and
+    /// invokes `on_delta` for each streamed answer text chunk.
+    pub fn chat_stream<F>(&self, req: &Value, mut on_delta: F) -> Result<(String, Option<String>, Value)>
     where
         F: FnMut(&str),
     {
@@ -225,6 +226,7 @@ impl QuartzClient {
         }
         let reader = BufReader::new(resp.body_mut().as_reader());
         let mut full = String::new();
+        let mut reasoning = String::new();
         let mut last_meta = json!({});
         for line in reader.lines() {
             let line = line?;
@@ -234,6 +236,12 @@ impl QuartzClient {
                 continue;
             }
             if let Ok(val) = serde_json::from_str::<Value>(trimmed) {
+                if let Some(rc) = val
+                    .pointer("/choices/0/delta/reasoning_content")
+                    .and_then(|v| v.as_str())
+                {
+                    reasoning.push_str(rc);
+                }
                 if let Some(delta) = val
                     .pointer("/choices/0/delta/content")
                     .and_then(|v| v.as_str())
@@ -246,7 +254,12 @@ impl QuartzClient {
                 }
             }
         }
-        Ok((full, last_meta))
+        let rc_opt = if reasoning.trim().is_empty() {
+            None
+        } else {
+            Some(reasoning)
+        };
+        Ok((full, rc_opt, last_meta))
     }
 }
 

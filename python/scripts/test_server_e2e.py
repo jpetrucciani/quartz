@@ -27,9 +27,7 @@ def req_json(url: str, payload: dict | None = None) -> dict:
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
     bin_path = root / "rust/target/release/quartz"
-    model_path = Path(
-        "../sift/artifacts/sift-e2b-v4-int8.safetensors"
-    )
+    model_path = Path("../sift/artifacts/sift-e2b-v4-int8.safetensors")
     port = 18089
     base = f"http://127.0.0.1:{port}"
 

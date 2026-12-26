@@ -2,7 +2,7 @@ use anyhow::{Context, Result};
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, Path as AxumPath, Request, State},
-    http::{HeaderMap, StatusCode, header},
+    http::{HeaderMap, HeaderName, HeaderValue, StatusCode, header},
     middleware::{self, Next},
     response::{
         IntoResponse, Response,
@@ -450,9 +450,19 @@ async fn health(State(st): State<ServerState>) -> Json<Value> {
             "/v1/contexts/{id}/append",
             "/v1/decide",
             "/v1/decisions",
+            "/v1/systemone",
             "/v1/chat/completions",
             "/v1/escalate"
-        ]
+        ],
+        "escalation_headers": [
+            "X-Quartz-Escalate",
+            "X-Quartz-Threshold",
+            "X-Quartz-Loops",
+            "X-Quartz-Tools",
+            "X-Quartz-Reasoning-Effort",
+            "X-Quartz-Max-Tokens"
+        ],
+        "escalation_levels": ["off", "fast", "balanced", "high", "always"]
     }))
 }
 
@@ -527,10 +537,270 @@ async fn append_context_handler(
     }
 }
 
+/// Opt-in HTTP header auto-escalation presets for `/v1/decide`, `/v1/decisions`, and `/v1/systemone`.
+///
+/// Allows any standard client or gateway to unlock Quartz's System-1 -> System-2 Adaptive Cascade
+/// without modifying JSON request or response schemas.
+///
+/// Supported request headers (case-insensitive):
+/// - `X-Quartz-Escalate` (alias `X-Quartz-Cascade`): `off` | `fast` | `balanced` | `high` | `always`
+/// - `X-Quartz-Threshold`: float in `0.0..=1.01` (`cascade_conf_threshold`)
+/// - `X-Quartz-Loops`: integer in `1..=3` (`max_loops`)
+/// - `X-Quartz-Tools`: `true|false|1|0|on|off` (`cascade_tools`)
+/// - `X-Quartz-Reasoning-Effort`: `none|off|low|medium|high` (`cascade_reasoning_effort`)
+/// - `X-Quartz-Max-Tokens`: integer in `1..=4096` (`cascade_max_tokens`)
+///
+/// Precedence: explicit JSON body fields always win over preset defaults; fine-grained headers
+/// fill unspecified body fields (and override preset defaults).
+fn apply_escalation_headers(
+    headers: &HeaderMap,
+    req: &mut DecisionRequest,
+) -> Result<&'static str, (StatusCode, Json<Value>)> {
+    let header_str = |name: &str| -> Result<Option<String>, (StatusCode, Json<Value>)> {
+        let Some(val) = headers.get(name) else {
+            return Ok(None);
+        };
+        let s = val.to_str().map_err(|_| {
+            (
+                StatusCode::BAD_REQUEST,
+                Json(json!({"error": format!("Header `{name}` must be valid ASCII/UTF-8")})),
+            )
+        })?;
+        let t = s.trim();
+        if t.is_empty() {
+            Ok(None)
+        } else {
+            Ok(Some(t.to_ascii_lowercase()))
+        }
+    };
+
+    let raw_level = header_str("x-quartz-escalate")?
+        .or(header_str("x-quartz-cascade")?);
+
+    let mut effective_level: &'static str = if req.cascade_conf_threshold.is_some() {
+        "custom"
+    } else {
+        "off"
+    };
+
+    // Track preset-derived defaults separately so explicit JSON body values always win,
+    // while fine-grained override headers can still override preset defaults.
+    let body_has_thresh = req.cascade_conf_threshold.is_some();
+    let body_has_effort = req.cascade_reasoning_effort.is_some();
+    let body_has_max_toks = req.cascade_max_tokens.is_some();
+    let body_has_tools = req.cascade_tools.is_some();
+
+    if let Some(ref lvl) = raw_level {
+        match lvl.as_str() {
+            "off" | "none" | "s1" | "0" | "false" => {
+                if !body_has_thresh {
+                    effective_level = "off";
+                }
+            }
+            "fast" | "low" => {
+                effective_level = "fast";
+                if !body_has_thresh {
+                    req.cascade_conf_threshold = Some(0.65);
+                }
+                if !body_has_max_toks {
+                    req.cascade_max_tokens = Some(192);
+                }
+                if !body_has_tools {
+                    req.cascade_tools = Some(true);
+                }
+            }
+            "balanced" | "medium" | "med" | "on" | "true" | "1" | "auto" => {
+                effective_level = "balanced";
+                if req.max_loops < 2 {
+                    req.max_loops = 2;
+                }
+                if !body_has_thresh {
+                    req.cascade_conf_threshold = Some(0.75);
+                }
+                if !body_has_effort {
+                    req.cascade_reasoning_effort = Some("low".to_string());
+                }
+                if !body_has_max_toks {
+                    req.cascade_max_tokens = Some(384);
+                }
+                if !body_has_tools {
+                    req.cascade_tools = Some(true);
+                }
+            }
+            "high" | "max" => {
+                effective_level = "high";
+                if req.max_loops < 3 {
+                    req.max_loops = 3;
+                }
+                if !body_has_thresh {
+                    req.cascade_conf_threshold = Some(0.88);
+                }
+                if !body_has_effort {
+                    req.cascade_reasoning_effort = Some("high".to_string());
+                }
+                if !body_has_max_toks {
+                    req.cascade_max_tokens = Some(768);
+                }
+                if !body_has_tools {
+                    req.cascade_tools = Some(true);
+                }
+            }
+            "always" | "s2" | "force" => {
+                effective_level = "always";
+                if req.max_loops < 2 {
+                    req.max_loops = 2;
+                }
+                if !body_has_thresh {
+                    req.cascade_conf_threshold = Some(1.01);
+                }
+                if !body_has_effort {
+                    req.cascade_reasoning_effort = Some("medium".to_string());
+                }
+                if !body_has_max_toks {
+                    req.cascade_max_tokens = Some(512);
+                }
+                if !body_has_tools {
+                    req.cascade_tools = Some(true);
+                }
+            }
+            other => {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({
+                        "error": format!(
+                            "Invalid `X-Quartz-Escalate` header value `{other}`; expected one of: off, fast, balanced, high, always"
+                        )
+                    })),
+                ));
+            }
+        }
+    }
+
+    if let Some(ref raw_thresh) = header_str("x-quartz-threshold")? {
+        let t = raw_thresh.parse::<f32>().ok().filter(|v| v.is_finite() && *v >= 0.0 && *v <= 1.01).ok_or_else(|| {
+            (
+                StatusCode::BAD_REQUEST,
+                Json(json!({"error": "Header `X-Quartz-Threshold` must be a float in [0.0, 1.01]"})),
+            )
+        })?;
+        if !body_has_thresh {
+            req.cascade_conf_threshold = Some(t);
+            if effective_level == "off" {
+                effective_level = "custom";
+            }
+        }
+    }
+
+    if let Some(ref raw_loops) = header_str("x-quartz-loops")? {
+        let loops = raw_loops.parse::<usize>().ok().filter(|&v| (1..=3).contains(&v)).ok_or_else(|| {
+            (
+                StatusCode::BAD_REQUEST,
+                Json(json!({"error": "Header `X-Quartz-Loops` must be an integer in 1..=3"})),
+            )
+        })?;
+        req.max_loops = loops;
+    }
+
+    if let Some(ref raw_tools) = header_str("x-quartz-tools")? {
+        let b = match raw_tools.as_str() {
+            "true" | "1" | "on" | "yes" => true,
+            "false" | "0" | "off" | "no" => false,
+            _ => {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({"error": "Header `X-Quartz-Tools` must be a boolean (true/false)"})),
+                ));
+            }
+        };
+        if !body_has_tools {
+            req.cascade_tools = Some(b);
+        }
+    }
+
+    if let Some(ref raw_eff) = header_str("x-quartz-reasoning-effort")? {
+        let eff = match raw_eff.as_str() {
+            "none" | "off" | "0" | "false" => None,
+            "low" | "medium" | "high" => Some(raw_eff.clone()),
+            _ => {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({"error": "Header `X-Quartz-Reasoning-Effort` must be one of: none, low, medium, high"})),
+                ));
+            }
+        };
+        if !body_has_effort {
+            req.cascade_reasoning_effort = eff;
+        }
+    }
+
+    if let Some(ref raw_max_toks) = header_str("x-quartz-max-tokens")? {
+        let mt = raw_max_toks
+            .parse::<usize>()
+            .ok()
+            .filter(|&v| (1..=4096).contains(&v))
+            .ok_or_else(|| {
+                (
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({"error": "Header `X-Quartz-Max-Tokens` must be an integer in 1..=4096"})),
+                )
+            })?;
+        if !body_has_max_toks {
+            req.cascade_max_tokens = Some(mt);
+        }
+    }
+
+    Ok(effective_level)
+}
+
+fn attach_decision_headers(
+    mut resp: Response,
+    level: &'static str,
+    dec: &DecisionResponse,
+) -> Response {
+    let hdrs = resp.headers_mut();
+    hdrs.insert(
+        HeaderName::from_static("x-quartz-escalate-level"),
+        HeaderValue::from_static(level),
+    );
+    hdrs.insert(
+        HeaderName::from_static("x-quartz-escalated"),
+        HeaderValue::from_static(if dec.cascade_escalated { "true" } else { "false" }),
+    );
+    if let Ok(v) = HeaderValue::from_str(&dec.loops_executed.to_string()) {
+        hdrs.insert(HeaderName::from_static("x-quartz-loops"), v);
+    }
+    if let Ok(v) = HeaderValue::from_str(&format!("{:.1}", dec.latency_ms)) {
+        hdrs.insert(HeaderName::from_static("x-quartz-latency-ms"), v);
+    }
+    resp
+}
+
+async fn dispatch_decision(
+    st: &ServerState,
+    req: DecisionRequest,
+) -> Result<DecisionResponse, (StatusCode, Json<Value>)> {
+    // Route forced-System-2 calls (`threshold >= 1.0`) through `lp_tx` so they cannot starve
+    // low-latency pure System-1 calls on the preemptive `hp_tx` queue.
+    let force_s2 = req.cascade_conf_threshold.map(|t| t >= 1.0).unwrap_or(false);
+    let tx_chan = if force_s2 { &st.lp_tx } else { &st.hp_tx };
+    let (tx, rx) = oneshot::channel();
+    tx_chan
+        .send(EngineJob::Decide(req, tx))
+        .await
+        .map_err(|_| (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error": "Queue closed"}))))?;
+    match rx.await {
+        Ok(Ok(r)) => Ok(r),
+        Ok(Err(e)) => Err((StatusCode::BAD_REQUEST, Json(json!({"error": e})))),
+        Err(_) => Err((StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": "Worker dropped"})))),
+    }
+}
+
 async fn decide_handler(
     State(st): State<ServerState>,
+    headers: HeaderMap,
     Json(mut req): Json<DecisionRequest>,
-) -> Result<Json<DecisionResponse>, (StatusCode, Json<Value>)> {
+) -> Result<Response, (StatusCode, Json<Value>)> {
+    let esc_level = apply_escalation_headers(&headers, &mut req)?;
     validate_media_paths(st.allow_local_paths, &req.media)?;
     enforce_tier3_policy(
         st.tier3_url.as_deref(),
@@ -541,24 +811,18 @@ async fn decide_handler(
     if req.request_id.is_empty() {
         req.request_id = format!("qdec_{}", REQ_SEQ.fetch_add(1, Ordering::Relaxed));
     }
-    let (tx, rx) = oneshot::channel();
-    st.hp_tx
-        .send(EngineJob::Decide(req, tx))
-        .await
-        .map_err(|_| (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"error": "Queue closed"}))))?;
-    match rx.await {
-        Ok(Ok(r)) => Ok(Json(r)),
-        Ok(Err(e)) => Err((StatusCode::BAD_REQUEST, Json(json!({"error": e})))),
-        Err(_) => Err((StatusCode::INTERNAL_SERVER_ERROR, Json(json!({"error": "Worker dropped"})))),
-    }
+    let dec = dispatch_decision(&st, req).await?;
+    let resp = Json(&dec).into_response();
+    Ok(attach_decision_headers(resp, esc_level, &dec))
 }
 
 /// OpenAI / LiteLLM Decisions API (`POST /v1/decisions`) drop-in compatibility wrapper
 /// feeding directly into the high-priority preemptive System-1 queue.
 async fn openai_decisions_handler(
     State(st): State<ServerState>,
+    headers: HeaderMap,
     Json(payload): Json<Value>,
-) -> Result<Json<DecisionResponse>, (StatusCode, Json<Value>)> {
+) -> Result<Response, (StatusCode, Json<Value>)> {
     let text = payload
         .get("input")
         .and_then(|v| v.as_str())
@@ -667,7 +931,474 @@ async fn openai_decisions_handler(
             .and_then(|v| v.as_f64())
             .map(|v| v as f32),
     };
-    decide_handler(State(st), Json(req)).await
+    decide_handler(State(st), headers, Json(req)).await
+}
+
+/// TypeSafe Jev / System-One (`/v1/systemone`) parsed question metadata so we can map
+/// Quartz's `"label: description"` option strings back to canonical caller keys and legends.
+#[derive(Debug, Clone)]
+enum SystemOneQuestionMeta {
+    Noul,
+    Choice {
+        /// Ordered `(quartz_option_string, canonical_label)` pairs.
+        opt_labels: Vec<(String, String)>,
+    },
+    Score {
+        /// Ordered `(quartz_option_string, level_description)` pairs indexed `0..N`.
+        levels: Vec<(String, String)>,
+    },
+    MultiChoice {
+        opt_labels: Vec<(String, String)>,
+    },
+}
+
+#[derive(Debug, Clone)]
+struct ParsedSystemOne {
+    request: DecisionRequest,
+    question_order: Vec<String>,
+    question_meta: std::collections::BTreeMap<String, SystemOneQuestionMeta>,
+}
+
+fn parse_systemone_request(
+    payload: &Value,
+    request_id: String,
+) -> Result<ParsedSystemOne, (StatusCode, Json<Value>)> {
+    let context_id = payload
+        .get("context_id")
+        .and_then(|v| v.as_str())
+        .map(|s| s.to_string());
+
+    let state_text = match payload.get("state") {
+        Some(Value::String(s)) => Some(s.clone()),
+        Some(Value::Null) | None => {
+            if context_id.is_some() {
+                None
+            } else {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({"error": "Missing `state` (or `context_id`)"})),
+                ));
+            }
+        }
+        Some(other) => Some(serde_json::to_string_pretty(other).unwrap_or_else(|_| other.to_string())),
+    };
+
+    let questions_obj = payload
+        .get("questions")
+        .and_then(|v| v.as_object())
+        .ok_or_else(|| {
+            (
+                StatusCode::BAD_REQUEST,
+                Json(json!({"error": "Missing `questions` object"})),
+            )
+        })?;
+    if questions_obj.is_empty() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "`questions` must contain at least one question"})),
+        ));
+    }
+
+    let mut schema = Vec::with_capacity(questions_obj.len());
+    let mut question_order = Vec::with_capacity(questions_obj.len());
+    let mut question_meta = std::collections::BTreeMap::new();
+
+    for (q_id, q) in questions_obj {
+        let raw_type = q
+            .get("type")
+            .and_then(|v| v.as_str())
+            .unwrap_or("choice")
+            .to_ascii_lowercase();
+        let instr = q
+            .get("instructions")
+            .or_else(|| q.get("question"))
+            .and_then(|v| v.as_str())
+            .unwrap_or(q_id.as_str())
+            .trim()
+            .to_string();
+
+        match raw_type.as_str() {
+            "noul" | "predicate" | "boolean" => {
+                let mut q_text = instr;
+                if let Some(crit) = q.get("criteria").and_then(|v| v.as_object()) {
+                    let c_no = crit
+                        .get("false")
+                        .or_else(|| crit.get("no"))
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+                    let c_yes = crit
+                        .get("true")
+                        .or_else(|| crit.get("yes"))
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+                    if !c_no.is_empty() || !c_yes.is_empty() {
+                        q_text = format!("{q_text}\n- no: {c_no}\n- yes: {c_yes}");
+                    }
+                }
+                schema.push(quartz_rt::SchemaFieldRequest {
+                    id: q_id.clone(),
+                    field_type: "noul".to_string(),
+                    question: q_text,
+                    options: vec!["no".to_string(), "yes".to_string()],
+                    modality: Some("text".to_string()),
+                });
+                question_meta.insert(q_id.clone(), SystemOneQuestionMeta::Noul);
+            }
+            "choice" | "multi_choice" => {
+                let mut options = Vec::new();
+                let mut opt_labels = Vec::new();
+                if let Some(crit_map) = q.get("criteria").and_then(|v| v.as_object()) {
+                    for (label, desc_val) in crit_map {
+                        let desc = desc_val.as_str().map(str::trim).unwrap_or("");
+                        let opt_str = if desc.is_empty() {
+                            label.clone()
+                        } else {
+                            format!("{label}: {desc}")
+                        };
+                        options.push(opt_str.clone());
+                        opt_labels.push((opt_str, label.clone()));
+                    }
+                } else if let Some(arr) = q
+                    .get("criteria")
+                    .or_else(|| q.get("choices"))
+                    .or_else(|| q.get("options"))
+                    .and_then(|v| v.as_array())
+                {
+                    for item in arr {
+                        let label = item
+                            .as_str()
+                            .map(|s| s.to_string())
+                            .unwrap_or_else(|| item.to_string());
+                        options.push(label.clone());
+                        opt_labels.push((label.clone(), label));
+                    }
+                }
+                if options.len() < 2 {
+                    return Err((
+                        StatusCode::BAD_REQUEST,
+                        Json(json!({
+                            "error": format!("Question `{q_id}` of type `{raw_type}` requires at least 2 options in `criteria`")
+                        })),
+                    ));
+                }
+                let is_multi = raw_type == "multi_choice";
+                schema.push(quartz_rt::SchemaFieldRequest {
+                    id: q_id.clone(),
+                    field_type: if is_multi { "multi_choice" } else { "choice" }.to_string(),
+                    question: instr,
+                    options,
+                    modality: Some("text".to_string()),
+                });
+                question_meta.insert(
+                    q_id.clone(),
+                    if is_multi {
+                        SystemOneQuestionMeta::MultiChoice { opt_labels }
+                    } else {
+                        SystemOneQuestionMeta::Choice { opt_labels }
+                    },
+                );
+            }
+            "score" => {
+                let mut options = Vec::new();
+                let mut levels = Vec::new();
+                if let Some(arr) = q
+                    .get("criteria")
+                    .or_else(|| q.get("levels"))
+                    .or_else(|| q.get("options"))
+                    .and_then(|v| v.as_array())
+                {
+                    for (idx, item) in arr.iter().enumerate() {
+                        let desc = item
+                            .as_str()
+                            .map(|s| s.trim().to_string())
+                            .unwrap_or_else(|| item.to_string());
+                        let opt_str = if desc.is_empty() {
+                            idx.to_string()
+                        } else {
+                            format!("{idx}: {desc}")
+                        };
+                        options.push(opt_str.clone());
+                        levels.push((opt_str, desc));
+                    }
+                } else if let Some(crit_map) = q.get("criteria").and_then(|v| v.as_object()) {
+                    for (idx, (k, v)) in crit_map.iter().enumerate() {
+                        let desc = v
+                            .as_str()
+                            .map(|s| s.trim().to_string())
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or_else(|| k.clone());
+                        let opt_str = format!("{idx}: {desc}");
+                        options.push(opt_str.clone());
+                        levels.push((opt_str, desc));
+                    }
+                }
+                if options.len() < 2 {
+                    return Err((
+                        StatusCode::BAD_REQUEST,
+                        Json(json!({
+                            "error": format!("Question `{q_id}` of type `score` requires at least 2 levels in `criteria`")
+                        })),
+                    ));
+                }
+                schema.push(quartz_rt::SchemaFieldRequest {
+                    id: q_id.clone(),
+                    field_type: "score".to_string(),
+                    question: instr,
+                    options,
+                    modality: Some("text".to_string()),
+                });
+                question_meta.insert(q_id.clone(), SystemOneQuestionMeta::Score { levels });
+            }
+            other => {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({
+                        "error": format!("Unsupported /v1/systemone question type `{other}` for `{q_id}`; expected `noul`, `choice`, `score`, or `multi_choice`")
+                    })),
+                ));
+            }
+        }
+        question_order.push(q_id.clone());
+    }
+
+    let request = DecisionRequest {
+        request_id,
+        context_id,
+        media: MediaPayload {
+            text: state_text,
+            ..Default::default()
+        },
+        schema,
+        abstain_threshold: payload
+            .get("abstain_threshold")
+            .and_then(|v| v.as_f64())
+            .unwrap_or(0.40) as f32,
+        max_loops: payload
+            .get("max_loops")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(1) as usize,
+        top_k_blocks: payload
+            .get("top_k_blocks")
+            .and_then(|v| v.as_u64())
+            .map(|v| v as usize),
+        readout: payload
+            .get("readout")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string()),
+        logit_temperature: payload
+            .get("logit_temperature")
+            .and_then(|v| v.as_f64())
+            .map(|v| v as f32),
+        decision_temperature: payload
+            .get("decision_temperature")
+            .and_then(|v| v.as_f64())
+            .map(|v| v as f32),
+        box_zoom: None,
+        box_tiled: None,
+        box_cascade: None,
+        cascade_conf_threshold: payload
+            .get("cascade_conf_threshold")
+            .and_then(|v| v.as_f64())
+            .map(|v| v as f32),
+        cascade_max_tokens: payload
+            .get("cascade_max_tokens")
+            .and_then(|v| v.as_u64())
+            .map(|v| v as usize),
+        cascade_reasoning_effort: payload
+            .get("cascade_reasoning_effort")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string()),
+        cascade_tools: payload.get("cascade_tools").and_then(|v| v.as_bool()),
+        cascade_tier3_url: payload
+            .get("cascade_tier3_url")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string()),
+        cascade_tier3_model: payload
+            .get("cascade_tier3_model")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string()),
+        cascade_tier3_api_key: payload
+            .get("cascade_tier3_api_key")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string()),
+        cascade_tier3_threshold: payload
+            .get("cascade_tier3_threshold")
+            .and_then(|v| v.as_f64())
+            .map(|v| v as f32),
+    };
+
+    Ok(ParsedSystemOne {
+        request,
+        question_order,
+        question_meta,
+    })
+}
+
+#[cfg(test)]
+fn format_systemone_response(
+    model_id: &str,
+    parsed: &ParsedSystemOne,
+    dec: &DecisionResponse,
+) -> Value {
+    format_systemone_response_parts(model_id, &parsed.question_order, &parsed.question_meta, dec)
+}
+
+fn format_systemone_response_parts(
+    model_id: &str,
+    question_order: &[String],
+    question_meta: &std::collections::BTreeMap<String, SystemOneQuestionMeta>,
+    dec: &DecisionResponse,
+) -> Value {
+    let mut answers = serde_json::Map::new();
+    for q_id in question_order {
+        let Some(meta) = question_meta.get(q_id) else {
+            continue;
+        };
+        let Some(out) = dec.decisions.get(q_id) else {
+            continue;
+        };
+        match (meta, out) {
+            (
+                SystemOneQuestionMeta::Noul,
+                quartz_rt::FieldDecisionOutput::Categorical { probs, .. },
+            ) => {
+                let p_yes = probs
+                    .get("yes")
+                    .copied()
+                    .or_else(|| probs.get("no").map(|p| 1.0 - *p))
+                    .unwrap_or(0.5);
+                answers.insert(
+                    q_id.clone(),
+                    json!({
+                        "type": "noul",
+                        "noul": p_yes,
+                    }),
+                );
+            }
+            (
+                SystemOneQuestionMeta::Choice { opt_labels },
+                quartz_rt::FieldDecisionOutput::Categorical {
+                    best_option,
+                    probs,
+                    confidence,
+                    ..
+                },
+            ) => {
+                let mut out_probs = serde_json::Map::new();
+                let mut best_label = best_option.clone();
+                for (opt_str, label) in opt_labels {
+                    let p = probs.get(opt_str).copied().unwrap_or(0.0);
+                    out_probs.insert(label.clone(), json!(p));
+                    if opt_str == best_option {
+                        best_label = label.clone();
+                    }
+                }
+                answers.insert(
+                    q_id.clone(),
+                    json!({
+                        "type": "choice",
+                        "choice": best_label,
+                        "confidence": confidence,
+                        "probabilities": Value::Object(out_probs),
+                    }),
+                );
+            }
+            (
+                SystemOneQuestionMeta::Score { levels },
+                quartz_rt::FieldDecisionOutput::Score {
+                    probs, confidence, ..
+                },
+            ) => {
+                let mut out_probs = serde_json::Map::new();
+                let mut legend = serde_json::Map::new();
+                let mut expected_zero_based = 0.0f64;
+                for (idx, (opt_str, desc)) in levels.iter().enumerate() {
+                    let p = probs.get(opt_str).copied().unwrap_or(0.0) as f64;
+                    let idx_key = idx.to_string();
+                    out_probs.insert(idx_key.clone(), json!(p));
+                    legend.insert(idx_key, json!(desc));
+                    expected_zero_based += (idx as f64) * p;
+                }
+                answers.insert(
+                    q_id.clone(),
+                    json!({
+                        "type": "score",
+                        "score": expected_zero_based,
+                        "confidence": confidence,
+                        "probabilities": Value::Object(out_probs),
+                        "legend": Value::Object(legend),
+                    }),
+                );
+            }
+            (
+                SystemOneQuestionMeta::MultiChoice { opt_labels },
+                quartz_rt::FieldDecisionOutput::MultiChoice { probs, .. },
+            ) => {
+                let mut out_probs = serde_json::Map::new();
+                let mut selected = Vec::new();
+                for (opt_str, label) in opt_labels {
+                    let p = probs.get(opt_str).copied().unwrap_or(0.0);
+                    out_probs.insert(label.clone(), json!(p));
+                    if p >= 0.5 {
+                        selected.push(label.clone());
+                    }
+                }
+                answers.insert(
+                    q_id.clone(),
+                    json!({
+                        "type": "multi_choice",
+                        "choices": selected,
+                        "probabilities": Value::Object(out_probs),
+                    }),
+                );
+            }
+            _ => {}
+        }
+    }
+
+    json!({
+        "model": model_id,
+        "answers": Value::Object(answers),
+        "usage": {
+            "input_tokens": dec.num_prefill_tokens,
+            "output_tokens": question_order.len(),
+            "latency_ms": dec.latency_ms,
+        }
+    })
+}
+
+/// TypeSafe Jev / System-One (`POST /v1/systemone`) wire-compatible endpoint
+/// feeding directly into Quartz's high-priority preemptive System-1 queue.
+/// Supports opt-in `X-Quartz-Escalate` headers without changing the JSON wire format.
+async fn systemone_handler(
+    State(st): State<ServerState>,
+    headers: HeaderMap,
+    Json(payload): Json<Value>,
+) -> Result<Response, (StatusCode, Json<Value>)> {
+    let req_id = format!("s1_{}", REQ_SEQ.fetch_add(1, Ordering::Relaxed));
+    let ParsedSystemOne {
+        mut request,
+        question_order,
+        question_meta,
+    } = parse_systemone_request(&payload, req_id)?;
+    let esc_level = apply_escalation_headers(&headers, &mut request)?;
+    validate_media_paths(st.allow_local_paths, &request.media)?;
+    enforce_tier3_policy(
+        st.tier3_url.as_deref(),
+        st.tier3_model.as_deref(),
+        st.allow_client_tier3_url,
+        &mut request,
+    )?;
+
+    let dec = dispatch_decision(&st, request).await?;
+    let model_id = payload
+        .get("model")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+        .unwrap_or(st.model_id.as_str());
+    let body = format_systemone_response_parts(model_id, &question_order, &question_meta, &dec);
+    let resp = Json(body).into_response();
+    Ok(attach_decision_headers(resp, esc_level, &dec))
 }
 
 #[derive(Debug, serde::Deserialize)]
@@ -716,20 +1447,27 @@ async fn chat_completions_handler(
 
     let cid = format!("chatcmpl-quartz-{}", REQ_SEQ.fetch_add(1, Ordering::Relaxed));
     if is_stream {
+        let mut delta = serde_json::Map::new();
+        delta.insert("role".to_string(), json!("assistant"));
+        if let Some(ref rc) = res.reasoning_content {
+            delta.insert("reasoning_content".to_string(), json!(rc));
+        }
+        delta.insert("content".to_string(), json!(res.text));
         let chunk = json!({
             "id": cid,
             "object": "chat.completion.chunk",
             "model": model_id,
             "choices": [{
                 "index": 0,
-                "delta": {"role": "assistant", "content": res.text},
+                "delta": Value::Object(delta),
                 "finish_reason": "stop"
             }],
             "quartz": {
                 "verify_steps": res.verify_steps,
                 "mtp_draft_accepted": res.mtp_draft_accepted,
                 "lru_hit_rate": res.lru_hit_rate,
-                "latency_ms": res.latency_ms
+                "latency_ms": res.latency_ms,
+                "completion_tokens": res.completion_tokens
             }
         });
         let events = vec![
@@ -740,13 +1478,19 @@ async fn chat_completions_handler(
             .keep_alive(KeepAlive::default())
             .into_response())
     } else {
+        let mut message = serde_json::Map::new();
+        message.insert("role".to_string(), json!("assistant"));
+        if let Some(ref rc) = res.reasoning_content {
+            message.insert("reasoning_content".to_string(), json!(rc));
+        }
+        message.insert("content".to_string(), json!(res.text));
         Ok(Json(json!({
             "id": cid,
             "object": "chat.completion",
             "model": model_id,
             "choices": [{
                 "index": 0,
-                "message": {"role": "assistant", "content": res.text},
+                "message": Value::Object(message),
                 "finish_reason": "stop"
             }],
             "usage": {
@@ -767,8 +1511,18 @@ async fn chat_completions_handler(
 
 async fn escalate_handler(
     State(st): State<ServerState>,
-    Json(req): Json<EscalateRequest>,
+    Json(mut req): Json<EscalateRequest>,
 ) -> Result<Json<EscalateResponse>, (StatusCode, Json<Value>)> {
+    validate_media_paths(st.allow_local_paths, &req.decision.media)?;
+    enforce_tier3_policy(
+        st.tier3_url.as_deref(),
+        st.tier3_model.as_deref(),
+        st.allow_client_tier3_url,
+        &mut req.decision,
+    )?;
+    if req.decision.request_id.is_empty() {
+        req.decision.request_id = format!("qesc_{}", REQ_SEQ.fetch_add(1, Ordering::Relaxed));
+    }
     let (tx, rx) = oneshot::channel();
     st.lp_tx
         .send(EngineJob::Escalate(req, tx))
@@ -1416,6 +2170,7 @@ fn main() -> Result<()> {
                 .route("/v1/contexts/{id}/append", post(append_context_handler))
                 .route("/v1/decide", post(decide_handler))
                 .route("/v1/decisions", post(openai_decisions_handler))
+                .route("/v1/systemone", post(systemone_handler))
                 .route("/v1/chat/completions", post(chat_completions_handler))
                 .route("/v1/chat/completions/batch", post(chat_completions_batch_handler))
                 .route("/v1/escalate", post(escalate_handler))
@@ -1500,5 +2255,307 @@ mod tests {
         assert!(enforce_tier3_policy(Some("http://127.0.0.1:8081"), Some("m1"), false, &mut req).is_ok());
         assert_eq!(req.cascade_tier3_url.as_deref(), Some("http://127.0.0.1:8081"));
         assert_eq!(req.cascade_tier3_model.as_deref(), Some("m1"));
+    }
+
+    #[test]
+    fn test_systemone_parse_and_format_noul_choice_score() {
+        let payload = json!({
+            "model": "jev-latest",
+            "state": {
+                "message": "I was charged twice for my subscription this month. Refund immediately."
+            },
+            "questions": {
+                "is_billing": {
+                    "type": "noul",
+                    "instructions": "Is this message related to billing?",
+                    "criteria": {
+                        "true": "Mentions charges, invoices, or refunds",
+                        "false": "Unrelated to billing"
+                    }
+                },
+                "department": {
+                    "type": "choice",
+                    "instructions": "Which department should handle this request?",
+                    "criteria": {
+                        "refunds": "Duplicate charges and refunds",
+                        "tech_support": "Bugs and errors"
+                    }
+                },
+                "frustration": {
+                    "type": "score",
+                    "instructions": "Rate frustration level.",
+                    "criteria": ["Calm", "Mildly annoyed", "Very angry"]
+                }
+            }
+        });
+
+        let parsed = parse_systemone_request(&payload, "s1_test".to_string()).unwrap();
+        assert_eq!(parsed.request.schema.len(), 3);
+        assert!(parsed.request.media.text.as_deref().unwrap().contains("charged twice"));
+
+        // Verify schema construction
+        let noul_f = parsed.request.schema.iter().find(|f| f.id == "is_billing").unwrap();
+        assert_eq!(noul_f.field_type, "noul");
+        assert_eq!(noul_f.options, vec!["no", "yes"]);
+        assert!(noul_f.question.contains("- yes: Mentions charges"));
+
+        let choice_f = parsed.request.schema.iter().find(|f| f.id == "department").unwrap();
+        assert_eq!(choice_f.field_type, "choice");
+        assert!(choice_f.options.contains(&"refunds: Duplicate charges and refunds".to_string()));
+
+        let score_f = parsed.request.schema.iter().find(|f| f.id == "frustration").unwrap();
+        assert_eq!(score_f.field_type, "score");
+        assert_eq!(
+            score_f.options,
+            vec!["0: Calm", "1: Mildly annoyed", "2: Very angry"]
+        );
+
+        // Simulate DecisionResponse and verify /v1/systemone wire formatting
+        let mut decisions = std::collections::BTreeMap::new();
+        decisions.insert(
+            "is_billing".to_string(),
+            quartz_rt::FieldDecisionOutput::Categorical {
+                field_type: "noul".to_string(),
+                decision: "yes".to_string(),
+                best_option: "yes".to_string(),
+                probs: [("no".to_string(), 0.02), ("yes".to_string(), 0.98)].into(),
+                credible_intervals_95: std::collections::BTreeMap::new(),
+                confidence: 0.98,
+                epistemic_uncertainty: 0.01,
+                evidence_strength: 20.0,
+                needs_escalation: false,
+            },
+        );
+        decisions.insert(
+            "department".to_string(),
+            quartz_rt::FieldDecisionOutput::Categorical {
+                field_type: "choice".to_string(),
+                decision: "refunds: Duplicate charges and refunds".to_string(),
+                best_option: "refunds: Duplicate charges and refunds".to_string(),
+                probs: [
+                    ("refunds: Duplicate charges and refunds".to_string(), 0.94),
+                    ("tech_support: Bugs and errors".to_string(), 0.06),
+                ]
+                .into(),
+                credible_intervals_95: std::collections::BTreeMap::new(),
+                confidence: 0.94,
+                epistemic_uncertainty: 0.03,
+                evidence_strength: 18.0,
+                needs_escalation: false,
+            },
+        );
+        decisions.insert(
+            "frustration".to_string(),
+            quartz_rt::FieldDecisionOutput::Score {
+                field_type: "score".to_string(),
+                decision: "2: Very angry".to_string(),
+                best_option: "2: Very angry".to_string(),
+                expected_score: 2.85, // Quartz 1-based expected score
+                expected_score_ci_95: [2.35, 3.0],
+                probs: [
+                    ("0: Calm".to_string(), 0.05),
+                    ("1: Mildly annoyed".to_string(), 0.05),
+                    ("2: Very angry".to_string(), 0.90),
+                ]
+                .into(),
+                credible_intervals_95: std::collections::BTreeMap::new(),
+                confidence: 0.90,
+                epistemic_uncertainty: 0.04,
+                evidence_strength: 15.0,
+                needs_escalation: false,
+            },
+        );
+
+        let dec = DecisionResponse {
+            request_id: "s1_test".to_string(),
+            backend: "cpu".to_string(),
+            latency_ms: 21.5,
+            num_prefill_tokens: 142,
+            prefix_cache_hit: false,
+            abstain_threshold: 0.4,
+            needs_escalation: false,
+            loops_executed: 1,
+            selected_block_ids: vec![],
+            lm_head_faulted: false,
+            cascade_escalated: false,
+            cascade_reasoning: None,
+            decisions,
+        };
+
+        let out = format_systemone_response("jev-latest", &parsed, &dec);
+        assert_eq!(out["model"], "jev-latest");
+        assert_eq!(out["usage"]["input_tokens"], 142);
+        assert_eq!(out["usage"]["output_tokens"], 3);
+
+        // noul
+        assert!((out["answers"]["is_billing"]["noul"].as_f64().unwrap() - 0.98).abs() < 1e-5);
+        assert_eq!(out["answers"]["is_billing"]["type"], "noul");
+
+        // choice maps back to canonical keys (without description suffix)
+        assert_eq!(out["answers"]["department"]["type"], "choice");
+        assert_eq!(out["answers"]["department"]["choice"], "refunds");
+        assert!((out["answers"]["department"]["probabilities"]["refunds"].as_f64().unwrap() - 0.94).abs() < 1e-5);
+        assert!((out["answers"]["department"]["probabilities"]["tech_support"].as_f64().unwrap() - 0.06).abs() < 1e-5);
+
+        // score uses 0-based index expectation: 0*0.05 + 1*0.05 + 2*0.90 = 1.85
+        assert_eq!(out["answers"]["frustration"]["type"], "score");
+        assert!((out["answers"]["frustration"]["score"].as_f64().unwrap() - 1.85).abs() < 1e-5);
+        assert_eq!(out["answers"]["frustration"]["legend"]["0"], "Calm");
+        assert_eq!(out["answers"]["frustration"]["legend"]["1"], "Mildly annoyed");
+        assert_eq!(out["answers"]["frustration"]["legend"]["2"], "Very angry");
+    }
+
+    #[test]
+    fn test_systemone_validation_errors() {
+        assert_eq!(
+            parse_systemone_request(&json!({"questions": {}}), "s1".to_string())
+                .unwrap_err()
+                .0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            parse_systemone_request(
+                &json!({"state": "hi", "questions": {"a": {"type": "choice", "criteria": {"only_one": "desc"}}}}),
+                "s1".to_string()
+            )
+            .unwrap_err()
+            .0,
+            StatusCode::BAD_REQUEST
+        );
+    }
+
+    fn base_decision_req() -> DecisionRequest {
+        DecisionRequest {
+            request_id: "h1".to_string(),
+            context_id: None,
+            media: MediaPayload::default(),
+            schema: vec![],
+            abstain_threshold: 0.4,
+            max_loops: 1,
+            top_k_blocks: None,
+            readout: None,
+            logit_temperature: None,
+            decision_temperature: None,
+            box_zoom: None,
+            box_tiled: None,
+            box_cascade: None,
+            cascade_conf_threshold: None,
+            cascade_max_tokens: None,
+            cascade_reasoning_effort: None,
+            cascade_tools: None,
+            cascade_tier3_url: None,
+            cascade_tier3_model: None,
+            cascade_tier3_api_key: None,
+            cascade_tier3_threshold: None,
+        }
+    }
+
+    #[test]
+    fn test_escalation_headers_presets_and_precedence() {
+        // Default: no headers -> off
+        let mut req = base_decision_req();
+        assert_eq!(apply_escalation_headers(&HeaderMap::new(), &mut req).unwrap(), "off");
+        assert!(req.cascade_conf_threshold.is_none());
+        assert_eq!(req.max_loops, 1);
+
+        // `fast` preset: light cascade, no thinking overhead, tools enabled
+        let mut hdrs = HeaderMap::new();
+        hdrs.insert("x-quartz-escalate", HeaderValue::from_static("fast"));
+        let mut req = base_decision_req();
+        assert_eq!(apply_escalation_headers(&hdrs, &mut req).unwrap(), "fast");
+        assert_eq!(req.max_loops, 1);
+        assert_eq!(req.cascade_conf_threshold, Some(0.65));
+        assert_eq!(req.cascade_reasoning_effort, None);
+        assert_eq!(req.cascade_max_tokens, Some(192));
+        assert_eq!(req.cascade_tools, Some(true));
+
+        // `balanced` preset: flagship cascade (T=2, 0.75, low thinking, 384 toks, tools)
+        hdrs.insert("x-quartz-escalate", HeaderValue::from_static("balanced"));
+        let mut req = base_decision_req();
+        assert_eq!(apply_escalation_headers(&hdrs, &mut req).unwrap(), "balanced");
+        assert_eq!(req.max_loops, 2);
+        assert_eq!(req.cascade_conf_threshold, Some(0.75));
+        assert_eq!(req.cascade_reasoning_effort.as_deref(), Some("low"));
+        assert_eq!(req.cascade_max_tokens, Some(384));
+        assert_eq!(req.cascade_tools, Some(true));
+
+        // `high` preset: T=3, 0.88, high thinking, 768 toks
+        hdrs.insert("x-quartz-escalate", HeaderValue::from_static("high"));
+        let mut req = base_decision_req();
+        assert_eq!(apply_escalation_headers(&hdrs, &mut req).unwrap(), "high");
+        assert_eq!(req.max_loops, 3);
+        assert_eq!(req.cascade_conf_threshold, Some(0.88));
+        assert_eq!(req.cascade_reasoning_effort.as_deref(), Some("high"));
+        assert_eq!(req.cascade_max_tokens, Some(768));
+
+        // `always` preset: forces S2 (> 1.0 threshold)
+        hdrs.insert("x-quartz-escalate", HeaderValue::from_static("always"));
+        let mut req = base_decision_req();
+        assert_eq!(apply_escalation_headers(&hdrs, &mut req).unwrap(), "always");
+        assert!(req.cascade_conf_threshold.unwrap() > 1.0);
+        assert_eq!(req.cascade_reasoning_effort.as_deref(), Some("medium"));
+
+        // Explicit JSON body fields win over preset defaults
+        hdrs.insert("x-quartz-escalate", HeaderValue::from_static("balanced"));
+        let mut req = base_decision_req();
+        req.cascade_conf_threshold = Some(0.92);
+        req.cascade_tools = Some(false);
+        assert_eq!(apply_escalation_headers(&hdrs, &mut req).unwrap(), "balanced");
+        assert_eq!(req.cascade_conf_threshold, Some(0.92));
+        assert_eq!(req.cascade_tools, Some(false));
+        assert_eq!(req.cascade_reasoning_effort.as_deref(), Some("low"));
+
+        // Fine-grained override headers override preset defaults
+        hdrs.insert("x-quartz-threshold", HeaderValue::from_static("0.82"));
+        hdrs.insert("x-quartz-loops", HeaderValue::from_static("1"));
+        hdrs.insert("x-quartz-reasoning-effort", HeaderValue::from_static("none"));
+        hdrs.insert("x-quartz-max-tokens", HeaderValue::from_static("128"));
+        hdrs.insert("x-quartz-tools", HeaderValue::from_static("false"));
+        let mut req = base_decision_req();
+        assert_eq!(apply_escalation_headers(&hdrs, &mut req).unwrap(), "balanced");
+        assert_eq!(req.cascade_conf_threshold, Some(0.82));
+        assert_eq!(req.max_loops, 1);
+        assert_eq!(req.cascade_reasoning_effort, None);
+        assert_eq!(req.cascade_max_tokens, Some(128));
+        assert_eq!(req.cascade_tools, Some(false));
+
+        // Invalid header values return 400 Bad Request
+        let mut bad = HeaderMap::new();
+        bad.insert("x-quartz-escalate", HeaderValue::from_static("turbo_invalid"));
+        assert_eq!(
+            apply_escalation_headers(&bad, &mut base_decision_req()).unwrap_err().0,
+            StatusCode::BAD_REQUEST
+        );
+
+        let mut bad_t = HeaderMap::new();
+        bad_t.insert("x-quartz-threshold", HeaderValue::from_static("1.5"));
+        assert_eq!(
+            apply_escalation_headers(&bad_t, &mut base_decision_req()).unwrap_err().0,
+            StatusCode::BAD_REQUEST
+        );
+    }
+
+    #[test]
+    fn test_attach_decision_response_headers() {
+        let dec = DecisionResponse {
+            request_id: "r1".to_string(),
+            backend: "cpu".to_string(),
+            latency_ms: 24.36,
+            num_prefill_tokens: 32,
+            prefix_cache_hit: true,
+            abstain_threshold: 0.4,
+            needs_escalation: false,
+            loops_executed: 2,
+            selected_block_ids: vec![],
+            lm_head_faulted: true,
+            cascade_escalated: true,
+            cascade_reasoning: None,
+            decisions: std::collections::BTreeMap::new(),
+        };
+        let resp = attach_decision_headers(Json(json!({})).into_response(), "balanced", &dec);
+        assert_eq!(resp.headers().get("x-quartz-escalate-level").unwrap(), "balanced");
+        assert_eq!(resp.headers().get("x-quartz-escalated").unwrap(), "true");
+        assert_eq!(resp.headers().get("x-quartz-loops").unwrap(), "2");
+        assert_eq!(resp.headers().get("x-quartz-latency-ms").unwrap(), "24.4");
     }
 }

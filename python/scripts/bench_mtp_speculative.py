@@ -104,9 +104,7 @@ def teacher_aligned_mtp_loss(
 
 def main() -> None:
     checkpoint = "google/gemma-4-E4B-it"
-    out_json = Path(
-        "research/mtp_speculative_results.json"
-    )
+    out_json = Path("research/mtp_speculative_results.json")
     out_json.parent.mkdir(parents=True, exist_ok=True)
 
     tokenizer = AutoTokenizer.from_pretrained(checkpoint, local_files_only=True)

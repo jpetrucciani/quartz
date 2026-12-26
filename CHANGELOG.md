@@ -5,6 +5,44 @@ All notable changes to `quartz` and `qz` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-26
+
+### Added
+
+- **TypeSafe Jev / System-One Compatibility Endpoint (`POST /v1/systemone`)** (`rust/crates/quartz-server/src/main.rs`, `docs/server-and-api.md`):
+  - Added wire-compatible `POST /v1/systemone` supporting `model`, `state` (string or JSON object/array) or `context_id`, and typed `questions` maps (`noul`, `choice`, `score`, and `multi_choice`), returning `{ model, answers, usage }` with canonical option keys and 0-indexed `score` expectations/legends.
+  - Feeds directly into the high-priority preemptive System-1 queue with micro-batching support.
+- **Opt-In HTTP Header Auto-Escalation Across `/v1/decide`, `/v1/decisions`, and `/v1/systemone`** (`rust/crates/quartz-server/src/main.rs`, `docs/server-and-api.md`):
+  - Added `X-Quartz-Escalate` (alias `X-Quartz-Cascade`) with preset levels `off`, `fast`, `balanced`, `high`, and `always`, plus fine-grained override headers (`X-Quartz-Threshold`, `X-Quartz-Loops`, `X-Quartz-Tools`, `X-Quartz-Reasoning-Effort`, `X-Quartz-Max-Tokens`).
+  - Returns non-breaking telemetry response headers (`X-Quartz-Escalate-Level`, `X-Quartz-Escalated`, `X-Quartz-Loops`, `X-Quartz-Latency-Ms`) and isolates forced System-2 (`always` / `threshold >= 1.0`) requests on `lp_tx` so pure System-1 traffic is never starved.
+- **Interactive Readline + Rich Markdown `qz repl`** (`rust/crates/qz-cli/src/repl.rs`, `rust/crates/qz-cli/src/markdown.rs`):
+  - Replaced raw stdin reading with `rustyline` (arrow keys, Emacs editing, `Ctrl+R` reverse search, persistent `~/.cache/quartz/repl_history`, `Ctrl+C` line cancel, and interactive `Tab` completion for slash commands and file paths).
+  - Added a pure-Rust ANSI Markdown renderer (headings, bold/italic, inline code pills, bordered fenced code blocks, lists, tables, and dimmed `/think` trace blocks).
+  - Expanded REPL slash commands (`/ctx mount`, `/ctx append`, `/ctx rm`, `/check`, `/decide`, `/tag`, `/score`, `/span`, `/box`, `/think`, `/max-tokens`, `/clear`, `/quit`) and raised default `--max-tokens` from `256` to `1024`.
+- **Full-Video Uniform Sampling & Automatic Audio Track Ingestion** (`rust/crates/qz-cli/src/media.rs`):
+  - Automatically probes video duration with `ffprobe` and uniformly samples `16` frames across the entire video duration (instead of only the first 12 seconds at 1 FPS) when `--fps` is not explicitly set.
+  - Automatically extracts up to `120s` of 16 kHz mono WAV audio from video containers (`--no-audio` to opt out) so Gemma 4 sees frames across the whole video and hears the audio track together.
+- **Expanded DevTool Cookbook & API Docs on `quartz.gemologic.dev`** (`docs/examples.md`, `docs/qz-cli.md`, `docs/server-and-api.md`):
+  - Documented `/v1/systemone`, `/v1/escalate`, and `X-Quartz-Escalate` headers alongside pragmatic developer workflows for Git/PR automation, log triage, Playwright visual QA, screencast debugging, batch invoice extraction, and interactive `qz repl`.
+
+### Performance
+
+- **Official Gemma 4 Non-Thinking Generation Suffix (`2–5×` Faster Chat, Rationales & JSON Outputs)** (`rust/crates/quartz-rt/src/lib.rs`):
+  - Aligned non-thinking prompts with Google's official Gemma 4 `chat_template.jinja` (`<|turn>model\n` without `<|channel>thought\n<channel|>`), eliminating ghost internal reasoning blocks and accelerating short `/v1/escalate` rationales by `2–3×` (and `json_schema` completions by `5×`).
+- **Predominantly-ASCII MTP Shortlist Gate (`+35%` Decode on Unicode Prose)** (`rust/crates/quartz-rt/src/lib.rs`):
+  - Replaced strict `prompt.is_ascii()` with a `>= 90%` ASCII-byte check so punctuation like `—`, `’`, `•`, or `→` no longer disables the 100% lossless L2/L3-resident K=3 MTP shortlist.
+- **CPU Persistent Decode `PrefixKvCache` Reuse & Capture (`6–13×` Faster Shared-Prefix TTFT)** (`rust/crates/quartz-rt/src/decoder.rs`, `rust/crates/quartz-rt/src/cpu_decode_session.rs`, `rust/crates/quartz-rt/src/lib.rs`):
+  - Added non-shadowing `find_longest_prefix_kv()` and wired prefix KV seeding + capture into `run_chat_cpu_persistent_with_prefix`, plus lazy ephemeral `PagedContext` construction on CUDA/CPU fast paths and zero-clone `DecisionRequest` dispatch in `systemone_handler`.
+
+### Fixed
+
+- **Eliminated Leaked Gemma 4 Thinking Monologues in `/v1/chat/completions` & `/v1/escalate`** (`rust/crates/quartz-rt/src/lib.rs`, `rust/crates/quartz-server/src/main.rs`):
+  - Always split generated token sequences on `<|channel>` / `<channel|>` across CUDA, CPU, and long-context sparse decode paths (including unclosed/truncated thought blocks when `max_tokens` is hit and residual `<think>...</think>` wrappers), while exposing `reasoning_content` cleanly in JSON and SSE responses.
+- **Grounded `/v1/escalate` Rationales & Disabled Default Thinking Budget Drain** (`rust/crates/quartz-rt/src/lib.rs`, `rust/crates/quartz-server/src/main.rs`, `rust/crates/qz-cli/src/main.rs`):
+  - Grounded `/v1/escalate` rationale prompts with inline `decision.media.text` (or an ephemeral mounted context for inline image/audio/video), `decision.schema`, and the structured `dec.decisions` verdict alongside `rationale_prompt`.
+  - Defaulted `escalate()` rationale generation to thinking-off (`rationale_reasoning_effort: None`, optional override on `EscalateRequest`) so short `max_rationale_tokens` budgets produce concise visible answers instead of burning tokens on internal thoughts.
+  - Applied media-path and Tier-3 SSRF policy validation in `escalate_handler`, and fixed `qz decide --escalate` to send the current `EscalateRequest` shape and render `rationale.text`.
+
 ## [0.1.2] - 2026-12-14
 
 ### Added

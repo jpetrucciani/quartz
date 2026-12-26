@@ -1,6 +1,6 @@
 # Server Deployment, Security & HTTP API
 
-`quartz serve` exposes both the **System-1 Decision API** (`/v1/decide`, `/v1/decisions`), **Persistent `1M`-Token Contexts** (`/v1/contexts`), and an **OpenAI-compatible System-2 Chat API** (`/v1/chat/completions`, `/v1/models`) over a single HTTP port.
+`quartz serve` exposes the **System-1 Decision API** (`/v1/decide`, `/v1/decisions`, and TypeSafe Jev-compatible `/v1/systemone`), **Persistent `1M`-Token Contexts** (`/v1/contexts`), **Hybrid Escalation** (`/v1/escalate`), and an **OpenAI-compatible System-2 Chat API** (`/v1/chat/completions`, `/v1/models`) over a single HTTP port.
 
 ---
 
@@ -15,6 +15,7 @@ quartz serve \
 ```
 
 By default `quartz serve`:
+
 - Binds safely to **`127.0.0.1:8080`**
 - Auto-discovers `*.lora.safetensors` inside `<model_dir>/loras/` on `4B` models
 - Keeps server-side local filesystem path reads **disabled** (`qz` always sends base64 over HTTP)
@@ -36,14 +37,14 @@ quartz serve \
 
 ### Security Controls & Environment Variables
 
-| Flag / Env Var | Default | Purpose |
-| --- | --- | --- |
-| `--bind` | `127.0.0.1:8080` | Bind address; pair `0.0.0.0` with Tailscale/WireGuard or a TLS reverse proxy |
-| `QUARTZ_API_KEY` / `--api-key-file` | unset | Enforces constant-time `Authorization: Bearer <key>` on all `/v1/*` routes (`/health` stays public) |
-| `--allow-local-paths` (`QUARTZ_ALLOW_LOCAL_PATHS=1`) | `false` | Opt-in guard against arbitrary server-side file reads |
-| `--tier3-url` (`QUARTZ_TIER3_URL`) | unset | Server-side Tier-3 escalation URL (client-supplied `cascade_tier3_url` is blocked by default to prevent SSRF) |
-| `--lora-dir` / `--no-auto-loras` | `<model_dir>/loras` | Auto-registers zero-drift LoRA sidecars (`box_specialist`, `hard_reason`, `hard_reason_math`) |
-| `QUARTZ_TEXT_MOE_LORA=1` | on (when LoRAs present) | Routes escalated hard text decisions through `hard_reason` + `hard_reason_math` LoRAs |
+| Flag / Env Var                                       | Default                 | Purpose                                                                                                       |
+| ---------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `--bind`                                             | `127.0.0.1:8080`        | Bind address; pair `0.0.0.0` with Tailscale/WireGuard or a TLS reverse proxy                                  |
+| `QUARTZ_API_KEY` / `--api-key-file`                  | unset                   | Enforces constant-time `Authorization: Bearer <key>` on all `/v1/*` routes (`/health` stays public)           |
+| `--allow-local-paths` (`QUARTZ_ALLOW_LOCAL_PATHS=1`) | `false`                 | Opt-in guard against arbitrary server-side file reads                                                         |
+| `--tier3-url` (`QUARTZ_TIER3_URL`)                   | unset                   | Server-side Tier-3 escalation URL (client-supplied `cascade_tier3_url` is blocked by default to prevent SSRF) |
+| `--lora-dir` / `--no-auto-loras`                     | `<model_dir>/loras`     | Auto-registers zero-drift LoRA sidecars (`box_specialist`, `hard_reason`, `hard_reason_math`)                 |
+| `QUARTZ_TEXT_MOE_LORA=1`                             | on (when LoRAs present) | Routes escalated hard text decisions through `hard_reason` + `hard_reason_math` LoRAs                         |
 
 ---
 
@@ -76,7 +77,7 @@ WantedBy=multi-user.target
 
 ### `GET /health`
 
-Returns server backend, loaded model, quantization mode, and available endpoints:
+Returns server backend, loaded model, quantization mode, available endpoints, and supported auto-escalation headers/levels:
 
 ```json
 {
@@ -87,7 +88,27 @@ Returns server backend, loaded model, quantization mode, and available endpoints
   "quant_mode": "int8",
   "num_layers": 42,
   "hidden_size": 2560,
-  "mtp_steps": 3
+  "mtp_steps": 3,
+  "endpoints": [
+    "/health",
+    "/v1/models",
+    "/v1/contexts",
+    "/v1/contexts/{id}/append",
+    "/v1/decide",
+    "/v1/decisions",
+    "/v1/systemone",
+    "/v1/chat/completions",
+    "/v1/escalate"
+  ],
+  "escalation_headers": [
+    "X-Quartz-Escalate",
+    "X-Quartz-Threshold",
+    "X-Quartz-Loops",
+    "X-Quartz-Tools",
+    "X-Quartz-Reasoning-Effort",
+    "X-Quartz-Max-Tokens"
+  ],
+  "escalation_levels": ["off", "fast", "balanced", "high", "always"]
 }
 ```
 
@@ -126,14 +147,107 @@ curl -s http://127.0.0.1:8080/v1/decide \
 ```
 
 Optional System-1→System-2 cascade fields:
+
 - `cascade_conf_threshold` (e.g. `0.75`): escalate low-confidence decisions to System-2 on the shared KV cache
 - `cascade_reasoning_effort`: `"low"`, `"medium"`, or `"high"` native Gemma 4 `<|think|>`
 - `cascade_tools`: `true` to enable deterministic calc/calendar/interval tools
 - `box_zoom` / `box_tiled` / `box_cascade`: enable flagship S1→S2 vision grounding with `box_specialist` LoRA
 
+### `POST /v1/systemone` (TypeSafe Jev / System-One Compatible)
+
+Drop-in wire-compatible endpoint for TypeSafe Jev / `system-one` SDKs and gateways. Accepts `model`, `state` (string or JSON object/array, or a persistent `context_id`), and a keyed `questions` map (`noul`, `choice`, `score`, or `multi_choice`), feeding directly into Quartz's preemptive System-1 queue:
+
+```bash
+curl -s http://127.0.0.1:8080/v1/systemone \
+  -H "Content-Type: application/json" \
+  -H "X-Quartz-Escalate: balanced" \
+  -d '{
+    "model": "jev-latest",
+    "state": "I was charged twice for my subscription this month. Please refund the extra charge immediately.",
+    "questions": {
+      "is_billing": {
+        "type": "noul",
+        "instructions": "Is this message related to billing or invoices?",
+        "criteria": {
+          "true": "Mentions charges, invoices, payments, or refunds",
+          "false": "Unrelated to billing"
+        }
+      },
+      "department": {
+        "type": "choice",
+        "instructions": "Which department should handle this request?",
+        "criteria": {
+          "refunds": "Duplicate charges and refund requests",
+          "tech_support": "App bugs, login issues, and errors",
+          "general": "General questions or feedback"
+        }
+      },
+      "frustration_level": {
+        "type": "score",
+        "instructions": "Rate the customer frustration level.",
+        "criteria": ["Calm", "Mildly annoyed", "Very angry"]
+      }
+    }
+  }' | jq .
+```
+
+Returns `{ "model", "answers", "usage" }` with canonical option keys for `choice` and 0-indexed `score` expectations + `legend`.
+
+### Opt-In HTTP Header Auto-Escalation (`/v1/decide`, `/v1/decisions`, `/v1/systemone`)
+
+Any standard client, SDK, or reverse proxy can opt into Quartz's **System-1 → System-2 Adaptive Cascade** using HTTP headers—keeping the exact JSON request and response wire formats unchanged. Easy, high-confidence inputs still finish in ~23–40 ms pure System-1, while ambiguous or multi-step reasoning inputs automatically escalate and blend calibrated probabilities.
+
+#### `X-Quartz-Escalate` Presets (alias: `X-Quartz-Cascade`)
+
+| Level                               | `max_loops` | `cascade_conf_threshold` | `cascade_reasoning_effort` | `cascade_max_tokens` | `cascade_tools` | Behavior                                                                       |
+| ----------------------------------- | ----------: | -----------------------: | -------------------------- | -------------------: | --------------- | ------------------------------------------------------------------------------ |
+| `off` (`none`, `s1`)                |         `1` |                    unset | unset                      |                    — | `false`         | Pure System-1 (default)                                                        |
+| `fast` (`low`)                      |         `1` |                   `0.65` | unset                      |                `192` | `true`          | Light adaptive cascade, no thinking overhead                                   |
+| `balanced` (`medium`, `auto`, `on`) |         `2` |                   `0.75` | `"low"`                    |                `384` | `true`          | Flagship accuracy/latency sweet spot                                           |
+| `high` (`max`)                      |         `3` |                   `0.88` | `"high"`                   |                `768` | `true`          | Deep reasoning on non-trivial decisions (+ server `--tier3-url` if configured) |
+| `always` (`s2`, `force`)            |         `2` |                   `1.01` | `"medium"`                 |                `512` | `true`          | Always run System-2 verification (routed on `lp_tx` to avoid starving pure S1) |
+
+#### Fine-Grained Override & Telemetry Headers
+
+- **Optional request overrides** (explicit JSON body fields always win over header defaults; invalid values return `400 Bad Request`):
+  - `X-Quartz-Threshold`: float in `[0.0, 1.01]`
+  - `X-Quartz-Loops`: integer in `1..=3`
+  - `X-Quartz-Tools`: `true` | `false`
+  - `X-Quartz-Reasoning-Effort`: `none` | `low` | `medium` | `high`
+  - `X-Quartz-Max-Tokens`: integer in `1..=4096`
+- **Response telemetry headers** (returned on `/v1/decide`, `/v1/decisions`, and `/v1/systemone`):
+  - `X-Quartz-Escalate-Level`: effective preset (`off`, `fast`, `balanced`, `high`, `always`, or `custom`)
+  - `X-Quartz-Escalated`: `true` | `false` (whether System-2 cascade actually triggered)
+  - `X-Quartz-Loops`: number of Looped Core passes executed (`1`–`3`)
+  - `X-Quartz-Latency-Ms`: server-side latency in milliseconds
+
+### `POST /v1/escalate`
+
+Runs `/v1/decide` first; if `needs_escalation` is `true` or any `Categorical`/`Score` field picks a class in `trigger_classes`, immediately generates a concise System-2 rationale grounded in `decision.media` (or the hot `context_id`), `decision.schema`, and the selected verdict:
+
+```bash
+curl -s http://127.0.0.1:8080/v1/escalate \
+  -H "Content-Type: application/json" \
+  -d '{
+    "decision": {
+      "media": { "text": "New proposal: Add retry backoff with jitter.\n\nEarlier proposals:\n- T-0513: Implement exponential backoff and jitter for webhook retries." },
+      "schema": [
+        { "id": "pick", "type": "choice", "options": ["none", "T-0513"], "question": "Is the new proposal a duplicate of an earlier proposal?" }
+      ],
+      "cascade_conf_threshold": 0.75,
+      "cascade_reasoning_effort": "low"
+    },
+    "trigger_classes": ["T-0513"],
+    "max_rationale_tokens": 96,
+    "rationale_prompt": "In one concise sentence, explain which change the two proposals have in common."
+  }' | jq '{escalated, verdict: .decision.decisions.pick.decision, rationale: .rationale.text}'
+```
+
+Rationale generation defaults to **thinking disabled** (`"rationale_reasoning_effort": null`) so short `max_rationale_tokens` budgets produce clean visible answers without leaking internal reasoning traces. Pass `"rationale_reasoning_effort": "low" | "medium" | "high"` to opt into thinking on longer budgets.
+
 ### `POST /v1/chat/completions`
 
-Drop-in OpenAI-compatible chat endpoint supporting SSE streaming (`"stream": true`), lossless speculative decoding (`"use_mtp": true`), persistent `"context_id"`, and strict `"response_format": { "type": "json_schema", ... }`:
+Drop-in OpenAI-compatible chat endpoint supporting SSE streaming (`"stream": true`), lossless speculative decoding (`"use_mtp": true`), persistent `"context_id"`, clean `reasoning_content` separation (in both JSON `message.reasoning_content` and SSE `delta.reasoning_content`), and strict `"response_format": { "type": "json_schema", ... }`:
 
 ```bash
 curl -s http://127.0.0.1:8080/v1/chat/completions \

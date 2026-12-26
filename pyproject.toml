@@ -1,6 +1,6 @@
 [project]
 name = "quartz"
-version = "0.1.2"
+version = "0.2.0"
 description = "Subquadratic, looped-depth, dual-head multimodal inference engine and CLI for Gemma 4"
 readme = "README.md"
 license = { text = "MIT" }

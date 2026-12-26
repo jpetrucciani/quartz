@@ -67,14 +67,14 @@ Models are hosted on HuggingFace under [`jacobi/quartz-4b`](https://huggingface.
 
 `qz pull` downloads **only the single quantization you ask for**—no `huggingface-cli` or Python required:
 
-| Preset | Quant | Disk Size | Recommended Hardware |
-| --- | --- | ---: | --- |
-| `4b` / `4b-nvfp4` | `NVFP4` (`4.5 bpw`) | ~7.0 GiB + 177 MiB LoRAs | Blackwell RTX 5090 / 5080 (`sm_120a`) |
-| `4b-int8` | `INT8` | ~8.8 GiB + 177 MiB LoRAs | Ampere / Ada / Blackwell (`RTX 3090`, `4090`, `5090`), Apple Silicon 16GB+ |
-| `4b-q4_0` | `Q4_0` | ~6.8 GiB + 177 MiB LoRAs | Tight VRAM (8–12 GB GPUs) & fast CPU AVX-512/AVX2 |
-| `2b` / `2b-nvfp4` | `NVFP4` | ~4.4 GiB | Ultra-fast Blackwell edge serving |
-| `2b-int8` | `INT8` | ~5.2 GiB | Fast Ampere/Ada/Apple Silicon serving |
-| `2b-q4_0` | `Q4_0` | ~4.4 GiB | Laptops, CPU-only nodes, ultra-low latency |
+| Preset            | Quant               |                Disk Size | Recommended Hardware                                                       |
+| ----------------- | ------------------- | -----------------------: | -------------------------------------------------------------------------- |
+| `4b` / `4b-nvfp4` | `NVFP4` (`4.5 bpw`) | ~7.0 GiB + 177 MiB LoRAs | Blackwell RTX 5090 / 5080 (`sm_120a`)                                      |
+| `4b-int8`         | `INT8`              | ~8.8 GiB + 177 MiB LoRAs | Ampere / Ada / Blackwell (`RTX 3090`, `4090`, `5090`), Apple Silicon 16GB+ |
+| `4b-q4_0`         | `Q4_0`              | ~6.8 GiB + 177 MiB LoRAs | Tight VRAM (8–12 GB GPUs) & fast CPU AVX-512/AVX2                          |
+| `2b` / `2b-nvfp4` | `NVFP4`             |                 ~4.4 GiB | Ultra-fast Blackwell edge serving                                          |
+| `2b-int8`         | `INT8`              |                 ~5.2 GiB | Fast Ampere/Ada/Apple Silicon serving                                      |
+| `2b-q4_0`         | `Q4_0`              |                 ~4.4 GiB | Laptops, CPU-only nodes, ultra-low latency                                 |
 
 ```bash
 # RTX 3090 / 4090 / Apple Silicon: pull 4B INT8 + LoRA sidecars

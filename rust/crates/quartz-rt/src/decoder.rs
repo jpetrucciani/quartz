@@ -95,7 +95,8 @@ impl PrefixKvCache {
     }
 
     /// Find the cached prefix with the longest common token prefix `lcp >= min_lcp`
-    /// (strictly `< tokens.len()` so at least 1 suffix token executes).
+    /// (strictly `< tokens.len()` so at least 1 suffix token executes) that also carries
+    /// `final_hidden` states (for System-1 `/v1/decide` suffix reuse).
     /// Returns `(lcp_len, sliced_layer_kvs, sliced_final_hidden)`.
     pub fn find_longest_prefix(
         &self,
@@ -103,6 +104,63 @@ impl PrefixKvCache {
         min_lcp: usize,
         hidden_size: usize,
     ) -> Option<(usize, Vec<Option<CachedLayerKv>>, Vec<f32>)> {
+        if tokens.len() <= min_lcp {
+            return None;
+        }
+        let max_lcp = tokens.len() - 1;
+        let mut guard = self.lru.lock().ok()?;
+        let mut best_idx: Option<usize> = None;
+        let mut best_lcp: usize = 0;
+        for (i, (_, entry)) in guard.1.iter().enumerate() {
+            if entry.final_hidden.is_empty() {
+                continue;
+            }
+            let max_hidden_lcp = entry.final_hidden.len() / hidden_size.max(1);
+            let lcp = tokens
+                .iter()
+                .zip(entry.input_ids.iter())
+                .take_while(|(a, b)| a == b)
+                .count()
+                .min(max_lcp)
+                .min(max_hidden_lcp);
+            if lcp >= min_lcp && lcp > best_lcp {
+                best_lcp = lcp;
+                best_idx = Some(i);
+            }
+        }
+        let idx = best_idx?;
+        guard.0 = guard.0.wrapping_add(1);
+        let tick = guard.0;
+        guard.1[idx].0 = tick;
+        let entry = &guard.1[idx].1;
+        let sliced_kvs: Vec<Option<CachedLayerKv>> = entry
+            .layer_kvs
+            .iter()
+            .map(|opt| {
+                opt.as_ref().map(|kv| {
+                    let stride = kv.kv_heads * kv.head_dim;
+                    let keep = best_lcp * stride;
+                    CachedLayerKv {
+                        k: kv.k[..keep.min(kv.k.len())].to_vec(),
+                        v: kv.v[..keep.min(kv.v.len())].to_vec(),
+                        kv_heads: kv.kv_heads,
+                        head_dim: kv.head_dim,
+                    }
+                })
+            })
+            .collect();
+        let h_keep = best_lcp * hidden_size;
+        let sliced_hidden = entry.final_hidden[..h_keep].to_vec();
+        Some((best_lcp, sliced_kvs, sliced_hidden))
+    }
+
+    /// Find the cached prefix with the longest common token prefix `lcp >= min_lcp`
+    /// returning KV tensors only (no `final_hidden` copy), ideal for System-2 chat / escalate prefill reuse.
+    pub fn find_longest_prefix_kv(
+        &self,
+        tokens: &[u32],
+        min_lcp: usize,
+    ) -> Option<(usize, Vec<Option<CachedLayerKv>>)> {
         if tokens.len() <= min_lcp {
             return None;
         }
@@ -143,13 +201,7 @@ impl PrefixKvCache {
                 })
             })
             .collect();
-        let h_keep = best_lcp * hidden_size;
-        let sliced_hidden = if entry.final_hidden.len() >= h_keep {
-            entry.final_hidden[..h_keep].to_vec()
-        } else {
-            Vec::new()
-        };
-        Some((best_lcp, sliced_kvs, sliced_hidden))
+        Some((best_lcp, sliced_kvs))
     }
 
     /// Insert or refresh a prefix KV entry in the LRU cache.

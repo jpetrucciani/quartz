@@ -258,6 +258,8 @@ qz ask -c myrepo "Which module handles CUDA graph caching?"
 qz chat -c myrepo --max-tokens 512 "Summarize the concurrency model."
 qz chat --json-schema incident_schema.json "Extract severity and owner from: P1 outage on auth-db, Alice paged."
 
-# Interactive Split-Brain REPL
+# Interactive Split-Brain REPL (readline, Tab completion, Markdown rendering, full-video uniform sampling + audio)
 qz repl call.wav
+qz repl recording.mp4 --max-frames 16 --max-tokens 1024
+qz repl ./src --think medium
 ```

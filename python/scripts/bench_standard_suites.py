@@ -446,7 +446,9 @@ def load_standard_sys1_suites(seed: int = 42) -> dict[str, list[DecisionExample]
 
     # 4. ContractNLI (Long-Context Multi-Field Legal NDA NLI, 40 full NDAs -> ~680 decisions!)
     cnli_arrows = glob.glob(
-        os.path.expanduser("~/.cache/huggingface/datasets/dataset/contract_nli/**/*test*.arrow"),
+        os.path.expanduser(
+            "~/.cache/huggingface/datasets/dataset/contract_nli/**/*test*.arrow"
+        ),
         recursive=True,
     )
     if cnli_arrows:
@@ -482,7 +484,9 @@ def load_standard_sys1_suites(seed: int = 42) -> dict[str, list[DecisionExample]
 
     # 5. QuALITY (Long-Context 2K-6K token Story Comprehension, 25 stories -> ~350 MCQs!)
     qual_arrows = glob.glob(
-        os.path.expanduser("~/.cache/huggingface/datasets/dataset/quality/**/*validation*.arrow"),
+        os.path.expanduser(
+            "~/.cache/huggingface/datasets/dataset/quality/**/*validation*.arrow"
+        ),
         recursive=True,
     )
     if qual_arrows:

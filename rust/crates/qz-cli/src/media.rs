@@ -142,6 +142,7 @@ pub struct MediaBuildOpts {
     pub video_fps: Option<f64>,
     pub video_max_frames: Option<u32>,
     pub video_token_budget: Option<u32>,
+    pub no_audio: bool,
     pub allow_stdin: bool,
     pub max_files: usize,
     pub ext_filter: Option<Vec<String>>,
@@ -229,8 +230,18 @@ pub fn build_media_payload(source: Option<&str>, opts: &MediaBuildOpts) -> Resul
             map.insert("audio_base64".to_string(), json!(read_file_base64(path)?));
         }
         Modality::Video => {
-            let fps = opts.video_fps.unwrap_or(1.0);
-            let max_frames = opts.video_max_frames.unwrap_or(12);
+            let max_frames = opts.video_max_frames.unwrap_or(16);
+            let duration = probe_video_duration(path);
+            let (fps, sampled_uniformly) = match opts.video_fps {
+                Some(f) => (f, false),
+                None => match duration {
+                    Some(dur) if dur > 0.5 => {
+                        let auto_fps = (max_frames as f64 / dur).clamp(0.01, 2.0);
+                        (auto_fps, true)
+                    }
+                    _ => (1.0, false),
+                },
+            };
             let tmp = std::env::temp_dir().join(format!(
                 "qz_vframes_{}_{}",
                 std::process::id(),
@@ -257,9 +268,40 @@ pub fn build_media_payload(source: Option<&str>, opts: &MediaBuildOpts) -> Resul
             if frames_b64.is_empty() {
                 bail!("No video frames extracted from {}", path.display());
             }
+            let audio_b64 = if opts.no_audio {
+                None
+            } else {
+                extract_video_audio_wav_base64(path, 120)
+            };
+            if let Some(dur) = duration {
+                let mins = (dur / 60.0).floor() as u64;
+                let secs = dur - (mins as f64) * 60.0;
+                let dur_str = if mins > 0 {
+                    format!("{mins}m{secs:02.0}s")
+                } else {
+                    format!("{secs:.1}s")
+                };
+                let mode = if sampled_uniformly { "uniform" } else { "fixed-fps" };
+                let aud_tag = if audio_b64.is_some() {
+                    if dur > 120.0 {
+                        " + audio (first 120s)"
+                    } else {
+                        " + audio"
+                    }
+                } else {
+                    ""
+                };
+                eprintln!(
+                    "video {dur_str} → {} {mode} frames ({fps:.3} fps){aud_tag}",
+                    frames_b64.len()
+                );
+            }
             map.insert("video_frames_base64".to_string(), json!(frames_b64));
             map.insert("video_fps".to_string(), json!(fps));
             map.insert("video_max_frames".to_string(), json!(frames_b64.len()));
+            if let Some(ab64) = audio_b64 {
+                map.insert("audio_base64".to_string(), json!(ab64));
+            }
             if let Some(tb) = opts.video_token_budget.or(opts.vision_budget) {
                 map.insert("video_token_budget".to_string(), json!(tb));
             }
@@ -385,6 +427,53 @@ pub fn crop_box_image_padded_base64(src: &Path, norm_box: [f64; 4], pad_frac: f6
     let mut buf = std::io::Cursor::new(Vec::new());
     cropped.write_to(&mut buf, image::ImageFormat::Png)?;
     Ok(B64.encode(buf.into_inner()))
+}
+
+/// Probe video duration in seconds via `ffprobe` (bundled with `ffmpeg`).
+pub fn probe_video_duration(src: &Path) -> Option<f64> {
+    let out = Command::new("ffprobe")
+        .args([
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration",
+            "-of",
+            "default=noprint_wrappers=1:nokey=1",
+        ])
+        .arg(src)
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let s = String::from_utf8_lossy(&out.stdout);
+    s.trim().parse::<f64>().ok().filter(|v| v.is_finite() && *v > 0.0)
+}
+
+/// Extract up to `max_secs` of 16 kHz mono WAV audio from a video container into base64 via `ffmpeg`.
+/// Returns `None` gracefully if the video has no audio stream or `ffmpeg` is unavailable.
+pub fn extract_video_audio_wav_base64(src: &Path, max_secs: u32) -> Option<String> {
+    let out = Command::new("ffmpeg")
+        .args(["-hide_banner", "-loglevel", "error", "-i"])
+        .arg(src)
+        .args([
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "16000",
+            "-t",
+            &max_secs.to_string(),
+            "-f",
+            "wav",
+            "pipe:1",
+        ])
+        .output()
+        .ok()?;
+    if !out.status.success() || out.stdout.len() < 44 {
+        return None;
+    }
+    Some(B64.encode(&out.stdout))
 }
 
 /// Extract evenly sampled JPEG frames from a video into `tmp_dir` via `ffmpeg` (compact for HTTP transport).

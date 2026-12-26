@@ -118,6 +118,7 @@ pub struct CpuChatBenchOut {
     pub mtp_draft_accepted: usize,
     pub ttft_ms: f64,
     pub decode_tok_s: f64,
+    pub captured_prefix_kv: Option<Vec<Option<crate::decoder::CachedLayerKv>>>,
 }
 
 #[derive(Clone, Copy)]
@@ -526,6 +527,40 @@ pub fn run_chat_cpu_persistent(
     shortlist_lm: Option<&CpuShortlistLmHead>,
     packed_cache: Option<&CpuPackedWeightCache>,
 ) -> Result<CpuChatBenchOut> {
+    run_chat_cpu_persistent_with_prefix(
+        backend,
+        model,
+        base_ctx,
+        prompt_ids,
+        None,
+        false,
+        max_tokens,
+        eos_id,
+        eot_id,
+        use_mtp,
+        high_effort,
+        shortlist_lm,
+        packed_cache,
+    )
+}
+
+/// Persistent zero-alloc CPU chat decode loop with optional `PrefixKvCache` reuse & capture!
+#[allow(clippy::too_many_arguments)]
+pub fn run_chat_cpu_persistent_with_prefix(
+    backend: &dyn Backend,
+    model: &MappedModel,
+    base_ctx: Option<&PagedContext>,
+    prompt_ids: &[u32],
+    external_prefix_kv: Option<(usize, &[Option<crate::decoder::CachedLayerKv>])>,
+    capture_prefix_kv: bool,
+    max_tokens: usize,
+    eos_id: u32,
+    eot_id: u32,
+    use_mtp: bool,
+    high_effort: bool,
+    shortlist_lm: Option<&CpuShortlistLmHead>,
+    packed_cache: Option<&CpuPackedWeightCache>,
+) -> Result<CpuChatBenchOut> {
     let t0 = Instant::now();
     let m = &model.manifest;
     let d = m.hidden_size;
@@ -581,7 +616,39 @@ pub fn run_chat_cpu_persistent(
         CpuSpecMode::Eagle3Linear(k) => 1 + k,
         CpuSpecMode::Eagle3Tree8 => 8,
     };
-    let max_batch = prompt_ids.len().max(max_step_m);
+    let is_eagle3_mode = matches!(spec_mode, CpuSpecMode::Eagle3Linear(_) | CpuSpecMode::Eagle3Tree8);
+    let max_lcp = prompt_ids.len().saturating_sub(1);
+    let mut reused_prefix_len = if base_ctx.is_none() && !is_eagle3_mode {
+        external_prefix_kv
+            .map(|(l, _)| l.min(max_lcp))
+            .filter(|&l| l >= 8)
+            .unwrap_or(0)
+    } else {
+        0
+    };
+    if reused_prefix_len > 0 {
+        if let Some((_, ext_kvs)) = external_prefix_kv {
+            for li in 0..num_layers {
+                if m.kv_sharing_modes[li].as_deref() == Some("reuse") {
+                    continue;
+                }
+                let need = reused_prefix_len * m.layer_kv_heads[li] * m.layer_head_dims[li];
+                let ok = ext_kvs
+                    .get(li)
+                    .and_then(|o| o.as_ref())
+                    .map(|kv| kv.k.len() >= need && kv.v.len() >= need)
+                    .unwrap_or(false);
+                if !ok {
+                    reused_prefix_len = 0;
+                    break;
+                }
+            }
+        } else {
+            reused_prefix_len = 0;
+        }
+    }
+    let prefill_len = prompt_ids.len() - reused_prefix_len;
+    let max_batch = prefill_len.max(max_step_m);
     let max_total_kv = ctx_tokens + prompt_ids.len() + max_tokens + max_step_m + 16;
 
     let sl_hd = m
@@ -625,7 +692,15 @@ pub fn run_chat_cpu_persistent(
         let mut kc = vec![0.0f32; max_total_kv * stride];
         let mut vc = vec![0.0f32; max_total_kv * stride];
 
-        if let Some(ctx) = base_ctx {
+        if reused_prefix_len > 0 {
+            if let Some((_, ext_kvs)) = external_prefix_kv {
+                if let Some(Some(pkv)) = ext_kvs.get(li) {
+                    let copy_elems = reused_prefix_len * stride;
+                    kc[..copy_elems].copy_from_slice(&pkv.k[..copy_elems]);
+                    vc[..copy_elems].copy_from_slice(&pkv.v[..copy_elems]);
+                }
+            }
+        } else if let Some(ctx) = base_ctx {
             if m.layer_types[li] == "sliding_attention" {
                 if let Some(ring) = ctx.sliding_rings.get(&li) {
                     let vl = ring.valid_len();
@@ -1357,10 +1432,11 @@ pub fn run_chat_cpu_persistent(
         Ok(())
     };
 
-    // 5. Prefill prompt -> first token
+    // 5. Prefill prompt suffix -> first token (skipping cached KV prefix when hit!)
+    let prefill_ids = &prompt_ids[reused_prefix_len..];
     forward_step(
-        prompt_ids,
-        ctx_tokens,
+        prefill_ids,
+        ctx_tokens + reused_prefix_len,
         1,
         false,
         &mut k_cache,
@@ -1369,6 +1445,32 @@ pub fn run_chat_cpu_persistent(
         if eagle3.is_some() { Some(&mut e3_taps) } else { None },
     )?;
     let mut cur_kv_len = ctx_tokens + prompt_ids.len();
+
+    let captured_prefix_kv = if capture_prefix_kv
+        && base_ctx.is_none()
+        && prompt_ids.len() >= 16
+        && prompt_ids.len() <= 4096
+    {
+        let mut cap = vec![None; num_layers];
+        for li in 0..num_layers {
+            if let (Some(kc), Some(vc)) = (k_cache[li].as_deref(), v_cache[li].as_deref()) {
+                let kvh = m.layer_kv_heads[li];
+                let hd = m.layer_head_dims[li];
+                let keep = prompt_ids.len() * kvh * hd;
+                if kc.len() >= keep && vc.len() >= keep {
+                    cap[li] = Some(crate::decoder::CachedLayerKv {
+                        k: kc[..keep].to_vec(),
+                        v: vc[..keep].to_vec(),
+                        kv_heads: kvh,
+                        head_dim: hd,
+                    });
+                }
+            }
+        }
+        Some(cap)
+    } else {
+        None
+    };
 
     // Helper: fuse 3 backbone tap buffers `[n_rows, D]` -> `e3_fused[..n_rows * D]`
     let fuse_e3_taps = |e3: &ResolvedCpuEagle3<'_>,
@@ -1552,7 +1654,7 @@ pub fn run_chat_cpu_persistent(
     }
 
     let mut last_h = vec![0.0f32; d];
-    last_h.copy_from_slice(&final_hidden[(prompt_ids.len() - 1) * d..prompt_ids.len() * d]);
+    last_h.copy_from_slice(&final_hidden[(prefill_ids.len() - 1) * d..prefill_ids.len() * d]);
     let init_top = lm_head_w.gemm_top2_ent(backend, 1, &last_h, &mut logits_buf)?;
     let (mut cur_tok, _cur_ent) = init_top[0];
     let ttft_ms = t0.elapsed().as_secs_f64() * 1000.0;
@@ -1937,5 +2039,6 @@ pub fn run_chat_cpu_persistent(
         mtp_draft_accepted,
         ttft_ms,
         decode_tok_s,
+        captured_prefix_kv,
     })
 }

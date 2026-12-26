@@ -1,6 +1,8 @@
 mod client;
+mod markdown;
 mod media;
 mod render;
+mod repl;
 
 use anyhow::{Context, Result, bail};
 use clap::{Args, CommandFactory, Parser, Subcommand};
@@ -17,8 +19,9 @@ use media::{
     get_image_size,
 };
 use render::{
-    Style, render_box_field, render_categorical_field, render_context_response, render_meta_footer,
-    render_multi_choice_field, render_score_field, render_text_span_field, render_time_span_field,
+    Style, fmt_ms, render_box_field, render_categorical_field, render_context_response,
+    render_meta_footer, render_multi_choice_field, render_score_field, render_text_span_field,
+    render_time_span_field,
 };
 use serde_json::{Map, Value, json};
 use std::io::{BufRead, Write};
@@ -39,7 +42,7 @@ struct Cli {
 }
 
 #[derive(Args, Debug, Clone)]
-struct GlobalOpts {
+pub(crate) struct GlobalOpts {
     /// Quartz server URL (precedence: --url > QUARTZ_URL > ~/.config/quartz/config.toml > http://127.0.0.1:8080)
     #[arg(long, global = true)]
     url: Option<String>,
@@ -353,15 +356,28 @@ enum Commands {
         no_stream: bool,
     },
 
-    /// Interactive Split-Brain REPL (System-1 slash commands + System-2 chat)
+    /// Interactive Split-Brain REPL (readline, Tab completion, Markdown rendering, S1 slash commands + S2 chat)
     Repl {
         file: Option<String>,
         #[arg(short = 'c', long)]
         context: Option<String>,
-        #[arg(long, default_value_t = 256)]
+        /// Max tokens per System-2 reply (default: 1024)
+        #[arg(long, default_value_t = 1024)]
         max_tokens: usize,
         #[arg(long)]
         temperature: Option<f64>,
+        /// Optional Gemma 4 native thinking effort (low, medium, high)
+        #[arg(long)]
+        think: Option<String>,
+        /// Optional explicit video sampling FPS (default: uniform sampling across full video)
+        #[arg(long)]
+        fps: Option<f64>,
+        /// Max video frames sampled across the video (default: 16)
+        #[arg(long)]
+        max_frames: Option<u32>,
+        /// Skip extracting the video's audio track
+        #[arg(long, default_value_t = false)]
+        no_audio: bool,
     },
 
     /// Generate shell tab-completion scripts (bash, zsh, fish, elvish, powershell)
@@ -439,7 +455,7 @@ pub fn parse_csv_options(items: &[String]) -> Vec<String> {
         .collect()
 }
 
-fn build_decision_request(
+pub(crate) fn build_decision_request(
     g: &GlobalOpts,
     schema: Value,
     media: Value,
@@ -532,7 +548,7 @@ fn run_chat_turn(
 
     if stream && !as_json {
         let mut out = std::io::stdout().lock();
-        let (full, _meta) = client.chat_stream(&payload, |delta| {
+        let (full, _reasoning, _meta) = client.chat_stream(&payload, |delta| {
             let _ = write!(out, "{delta}");
             let _ = out.flush();
         })?;
@@ -980,30 +996,46 @@ fn run(cli: Cli) -> Result<i32> {
                 None,
                 None,
             );
-            let resp = client.decide(&req)?;
+            let (resp, escalate_resp) = if escalate {
+                let er = client.escalate(&json!({
+                    "decision": req,
+                    "max_rationale_tokens": max_rationale_tokens,
+                }))?;
+                let dec = er.get("decision").cloned().unwrap_or_else(|| er.clone());
+                (dec, Some(er))
+            } else {
+                (client.decide(&req)?, None)
+            };
             let fld = resp.pointer("/decisions/decision").cloned().unwrap_or(json!({}));
             if g.json {
-                println!("{}", serde_json::to_string_pretty(&resp)?);
+                if let Some(ref er) = escalate_resp {
+                    println!("{}", serde_json::to_string_pretty(er)?);
+                } else {
+                    println!("{}", serde_json::to_string_pretty(&resp)?);
+                }
             } else {
                 for line in render_categorical_field(&fld, st, &question) {
                     println!("{line}");
                 }
                 println!("  {}", render_meta_footer(&resp, st));
-            }
-            if escalate && fld.get("abstain").and_then(|v| v.as_bool()).unwrap_or(false) {
-                if let Some(cid) = resp.get("context_id").and_then(|v| v.as_str()) {
-                    let er = client.escalate(&json!({
-                        "context_id": cid,
-                        "field_id": "decision",
-                        "question": question,
-                        "options": opts,
-                        "max_tokens": max_rationale_tokens,
-                    }))?;
-                    if !g.json {
+                if let Some(rat) = escalate_resp
+                    .as_ref()
+                    .and_then(|er| er.get("rationale"))
+                    .filter(|v| v.is_object())
+                {
+                    let rat_text = rat.get("text").and_then(|v| v.as_str()).unwrap_or("").trim();
+                    if !rat_text.is_empty() {
+                        println!("\n{}", st.bold_cyan("↳ System-2 Escalation Rationale"));
+                        println!("  {rat_text}");
+                        let toks = rat.get("completion_tokens").and_then(|v| v.as_u64()).unwrap_or(0);
+                        let tok_s = rat.get("decode_tok_s").and_then(|v| v.as_f64()).unwrap_or(0.0);
+                        let ms = rat.get("latency_ms").and_then(|v| v.as_f64());
                         println!(
-                            "\n{} {}",
-                            st.bold_cyan("ESCALATED RATIONALE:"),
-                            er.get("rationale").and_then(|v| v.as_str()).unwrap_or("")
+                            "  {}",
+                            st.dim(&format!(
+                                "tokens={toks}  decode={tok_s:.1} tok/s  latency={}",
+                                fmt_ms(ms)
+                            ))
                         );
                     }
                 }
@@ -1315,6 +1347,7 @@ fn run(cli: Cli) -> Result<i32> {
                             video_fps: fps,
                             video_max_frames: max_frames,
                             video_token_budget: budget,
+                            no_audio: false,
                             allow_stdin: true,
                             max_files,
                             ext_filter,
@@ -1465,99 +1498,27 @@ fn run(cli: Cli) -> Result<i32> {
             context,
             max_tokens,
             temperature,
+            think,
+            fps,
+            max_frames,
+            no_audio,
         } => {
             let client = make_client(g)?;
-            let mut ctx_id = context.as_deref().map(resolve_context_alias);
-            if let Some(ref f) = file {
-                let (m, _) = build_media_payload(Some(f), &MediaBuildOpts::default())?;
-                let r = client.create_context(&m)?;
-                ctx_id = r.get("context_id").and_then(|v| v.as_str()).map(|s| s.to_string());
-                println!("{}", render_context_response(&r, st, "MOUNTED"));
-            }
-            let mut history: Vec<Value> = Vec::new();
-            let stdin = std::io::stdin();
-            let mut stdout = std::io::stdout();
-            println!("Quartz Split-Brain REPL — type text for System-2 chat, or /help for System-1 commands.");
-            loop {
-                let tag = ctx_id.as_deref().unwrap_or("no-ctx");
-                write!(stdout, "{} ", st.bold_cyan(&format!("qz[{tag}]>")))?;
-                stdout.flush()?;
-                let mut line = String::new();
-                if stdin.read_line(&mut line)? == 0 {
-                    break;
-                }
-                let trimmed = line.trim();
-                if trimmed.is_empty() {
-                    continue;
-                }
-                if trimmed == "/quit" || trimmed == "/exit" || trimmed == "/q" {
-                    break;
-                }
-                if trimmed == "/help" || trimmed == "/?" {
-                    println!("Commands: /ctx mount <path> | /ctx rm | /check <pred> | /clear | /quit");
-                    continue;
-                }
-                if trimmed == "/clear" {
-                    history.clear();
-                    println!("History cleared.");
-                    continue;
-                }
-                if let Some(rest) = trimmed.strip_prefix("/ctx mount ") {
-                    let (m, _) = build_media_payload(Some(rest.trim()), &MediaBuildOpts::default())?;
-                    let r = client.create_context(&m)?;
-                    ctx_id = r.get("context_id").and_then(|v| v.as_str()).map(|s| s.to_string());
-                    println!("{}", render_context_response(&r, st, "MOUNTED"));
-                    continue;
-                }
-                if trimmed == "/ctx rm" {
-                    if let Some(cid) = ctx_id.take() {
-                        let _ = client.delete_context(&cid);
-                        println!("Removed {cid}");
-                    }
-                    continue;
-                }
-                if let Some(pred) = trimmed.strip_prefix("/check ") {
-                    let req = build_decision_request(
-                        g,
-                        json!([{"id": "check", "type": "choice", "question": pred.trim(), "options": ["yes", "no"]}]),
-                        json!({}),
-                        ctx_id.as_deref(),
-                        None,
-                        None,
-                        None,
-                    );
-                    let resp = client.decide(&req)?;
-                    let fld = resp.pointer("/decisions/check").cloned().unwrap_or(json!({}));
-                    for l in render_categorical_field(&fld, st, pred.trim()) {
-                        println!("{l}");
-                    }
-                    continue;
-                }
-                history.push(json!({"role": "user", "content": trimmed}));
-                match run_chat_turn(
-                    &client,
-                    Value::Array(history.clone()),
-                    ctx_id.as_deref(),
+            repl::run_repl(
+                &client,
+                g,
+                st,
+                repl::ReplOpts {
+                    file,
+                    context,
                     max_tokens,
                     temperature,
-                    None,
-                    None,
-                    true,
-                    true,
-                    false,
-                ) {
-                    Ok(reply) => {
-                        if !reply.is_empty() {
-                            history.push(json!({"role": "assistant", "content": reply}));
-                        }
-                    }
-                    Err(e) => {
-                        history.pop();
-                        eprintln!("{} {e}", st.red("Error:"));
-                    }
-                }
-            }
-            Ok(0)
+                    reasoning_effort: think,
+                    video_fps: fps,
+                    video_max_frames: max_frames,
+                    no_audio,
+                },
+            )
         }
 
         Commands::Completions { shell } => {

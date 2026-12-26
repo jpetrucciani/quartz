@@ -7,6 +7,7 @@
 ## The Core Idea: Dual-Head Multimodal Engine
 
 Most deployments force you to choose between:
+
 - Fast, brittle encoder-only classifiers that can't read images, audio, video, or reason when uncertain, or
 - Autoregressive LLMs that burn hundreds of milliseconds and `lm_head` memory bandwidth just to output `"yes"` or `"no"` with uncalibrated confidence.
 
@@ -40,6 +41,7 @@ Quartz fuses both into a single unified Gemma 4 model:
 ## Architectural Innovations on Gemma 4
 
 ### 1. Linear `1M+`-Token Context via Exact `rotate_half` p-RoPE Routing
+
 Gemma 4 uses **Partial RoPE (p-RoPE)** on its global attention layers: 25% of each `head_dim = 512` head is rotated for position, and **75% (`[64:256] ∪ [320:512]`) is completely unrotated semantic content**.
 
 - Probing frozen Gemma 4 showed the unrotated 75% retains **61.8% of key norm** and delivers **100% Recall@16 at 16K context (6.25% KV)** with zero training, whereas naively slicing `[0:128]` triggers a `rotate_half` phase-cancellation trap.
@@ -48,12 +50,16 @@ Gemma 4 uses **Partial RoPE (p-RoPE)** on its global attention layers: 25% of ea
   - **Cold pre-RoPE INT8 slabs** + **NOSA-style LRU decode cache** (`96.2%` hit rate), delivering **100% (`56/56`) NIAH** from `4K` to `1,000,006` tokens.
 
 ### 2. Adaptive Looped Reasoning Core (`T ∈ {1, 2, 3}`)
+
 Between the prelude and coda layers (strictly below Gemma 4's KV-sharing zone), Quartz inserts zero-initialized per-token recurrence gates ($\beta_r, W_{\text{loop}}$) with **Hybrid Cross-Loop KV Sharing**.
+
 - Bit-exact `0.0` max abs diff at initialization (preserving stock Gemma 4 capabilities).
 - Running `T = 2` or `T = 3` loops improves multi-hop evidence block discovery by **+15.6 to +18.8 pts** without adding parameters.
 
 ### 3. Calibrated Evidential `TwoStageJointSchemaHead`
+
 A single `/v1/decide` call can evaluate any combination of **7 structured field types** simultaneously in one forward pass:
+
 - `choice` & `noul` (categorical decisions + 95% credible intervals)
 - `score` (calibrated expected numeric rubric + distribution)
 - `multi_choice` (independent multi-label probabilities)
@@ -64,7 +70,9 @@ A single `/v1/decide` call can evaluate any combination of **7 structured field 
 Evidential Dirichlet / Beta parameterization cuts calibration error (`ECE-15`) by **4.0×–5.3×** (`0.0067` on `4B` val, **`88.5` Calibration** on JevBench Public Text—#1 among 4B peers) and gives a principled epistemic uncertainty score for automatic abstention and escalation.
 
 ### 4. Zero-Drift Hot-Swappable CUDA LoRA Sidecars
+
 Instead of merging specialist fine-tunes into base weights (which degrades general chat or calibration), `quartz serve` automatically discovers `<model_dir>/loras/*.lora.safetensors` on `4B` models and applies them **only on the relevant task path** with **`0.000000` drift** on base System-1/chat:
+
 - **`box_specialist`** (`r=48` SFT + Visual-RFT soup): powers the S1→S2 Zoom + Set-of-Mark (`SoM`) box cascade (**`68.79` BoxIntel / `78.7%` Acc@0.5** vs vanilla Gemma-4-E4B-it's `58.24` / `66.0%`, while running **`5.5×` faster**).
 - **`hard_reason` & `hard_reason_math`** (Text MoE RLVR LoRAs): optionally routed on escalated hard text decisions (`QUARTZ_TEXT_MOE_LORA=1`), pushing 100% local JevBench Public Text to **`86.1–88.3%`** (`94.1%` on `judge_hard`).
 
@@ -74,15 +82,15 @@ Instead of merging specialist fine-tunes into base weights (which degrades gener
 
 Everything—tensor loading, media preprocessing, KV paging, GPU/CPU/Metal kernels, runtime scheduling, HTTP server, and the static CLI—is written in pure Rust under `rust/crates/`:
 
-| Crate | Role |
-| --- | --- |
-| `quartz-format` | Zero-copy `mmap` reader for spec-compliant `.safetensors`, `.lm_head.qshard`, native `QTZMD001`, and legacy `.gdmodel` |
-| `quartz-media` | Pure-Rust image resize (multi-threaded Catmull-Rom), WAV/mel-spectrogram audio frontend, and frame preprocessing |
-| `quartz-kv` | Two-Tier Paged Block Store, GPU-VRAM Prefix KV Cache, Copy-on-Write context forks, and cold INT8 slab LRU |
-| `quartz-kernels` | Multi-backend compute kernels: **CUDA NVRTC** (`NVFP4`, `INT8`, `Q4_0`, `Q3_0_mix`, FP16 TC FlashAttention-2, CUDA Graphs, LoRA sidecars), **x86\_64 AVX-512 VNNI & AVX2**, and **Apple Silicon Metal MSL** |
-| `quartz-rt` | Unified runtime: adaptive micro-batched System-1 prefill, speculative decoding (`MTP K=3`, `EAGLE-3`, lossless Prompt-Lookup N-Gram), strict JSON Schema constrained decoding, deterministic `tools.rs` (calc/calendar/intervals), and S1→S2→Tier-3 cascade |
-| `quartz-server` | `quartz serve` HTTP server (`axum`), constant-time Bearer auth, SSRF/path guards, auto-LoRA loader, graceful shutdown |
-| `qz-cli` | Static musl `qz` CLI (`ureq` + `rustls`/`ring`), pure-Rust box annotation & cropping (`image`), HuggingFace `qz pull`, and `clap_complete` shell completions |
+| Crate            | Role                                                                                                                                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `quartz-format`  | Zero-copy `mmap` reader for spec-compliant `.safetensors`, `.lm_head.qshard`, native `QTZMD001`, and legacy `.gdmodel`                                                                                                                                      |
+| `quartz-media`   | Pure-Rust image resize (multi-threaded Catmull-Rom), WAV/mel-spectrogram audio frontend, and frame preprocessing                                                                                                                                            |
+| `quartz-kv`      | Two-Tier Paged Block Store, GPU-VRAM Prefix KV Cache, Copy-on-Write context forks, and cold INT8 slab LRU                                                                                                                                                   |
+| `quartz-kernels` | Multi-backend compute kernels: **CUDA NVRTC** (`NVFP4`, `INT8`, `Q4_0`, `Q3_0_mix`, FP16 TC FlashAttention-2, CUDA Graphs, LoRA sidecars), **x86\_64 AVX-512 VNNI & AVX2**, and **Apple Silicon Metal MSL**                                                 |
+| `quartz-rt`      | Unified runtime: adaptive micro-batched System-1 prefill, speculative decoding (`MTP K=3`, `EAGLE-3`, lossless Prompt-Lookup N-Gram), strict JSON Schema constrained decoding, deterministic `tools.rs` (calc/calendar/intervals), and S1→S2→Tier-3 cascade |
+| `quartz-server`  | `quartz serve` HTTP server (`axum`), constant-time Bearer auth, SSRF/path guards, auto-LoRA loader, graceful shutdown                                                                                                                                       |
+| `qz-cli`         | Static musl `qz` CLI (`ureq` + `rustls`/`ring`), pure-Rust box annotation & cropping (`image`), HuggingFace `qz pull`, and `clap_complete` shell completions                                                                                                |
 
 ---
 

@@ -36,7 +36,7 @@ let
   muslCc = "${pkgs.pkgsStatic.stdenv.cc}/bin/${pkgs.pkgsStatic.stdenv.cc.targetPrefix}cc";
   qz-unwrapped = rustPlatform.buildRustPackage {
     pname = "qz-unwrapped";
-    version = "0.1.2";
+    version = "0.2.0";
     src = rustSrc;
     sourceRoot = "source/rust";
     cargoLock.lockFile = ./rust/Cargo.lock;

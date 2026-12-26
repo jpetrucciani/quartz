@@ -188,9 +188,7 @@ def main() -> None:
     checkpoint = "google/gemma-4-E4B-it"
     sift_train = Path(__file__).resolve().parents[3] / "sift/data/train_omni_v4.jsonl"
     sift_val = Path(__file__).resolve().parents[3] / "sift/data/val_omni_v4.jsonl"
-    out_json = Path(
-        "research/bench_sparse_and_loop_results.json"
-    )
+    out_json = Path("research/bench_sparse_and_loop_results.json")
     out_json.parent.mkdir(parents=True, exist_ok=True)
 
     print(

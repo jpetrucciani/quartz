@@ -91,6 +91,20 @@ pub struct MediaPayload {
     pub video_extract_audio: bool,
 }
 
+impl MediaPayload {
+    /// Returns true if any non-text media (image, audio, video, or video frames) is present.
+    pub fn has_non_text_media(&self) -> bool {
+        self.image_path.is_some()
+            || self.image_base64.is_some()
+            || self.audio_path.is_some()
+            || self.audio_base64.is_some()
+            || self.video_path.is_some()
+            || self.video_base64.is_some()
+            || !self.video_frames.is_empty()
+            || !self.video_frames_base64.is_empty()
+    }
+}
+
 fn default_vision_budget() -> usize {
     140
 }
@@ -338,6 +352,8 @@ fn default_use_mtp() -> bool {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ChatCompletionResult {
     pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reasoning_content: Option<String>,
     pub token_ids: Vec<u32>,
     pub prompt_tokens: usize,
     pub completion_tokens: usize,
@@ -358,6 +374,11 @@ pub struct EscalateRequest {
     pub max_rationale_tokens: usize,
     #[serde(default)]
     pub rationale_prompt: Option<String>,
+    /// Optional reasoning effort for the System-2 rationale pass (`"low"`, `"medium"`, `"high"`).
+    /// Defaults to `None` (thinking disabled) so short `max_rationale_tokens` budgets produce
+    /// concise visible rationales without leaking or burning tokens on internal thought traces.
+    #[serde(default)]
+    pub rationale_reasoning_effort: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -386,6 +407,135 @@ fn encode_segment(tokenizer: &Tokenizer, text: &str) -> Result<Vec<u32>> {
         .encode(text, false)
         .map_err(|e| anyhow!("Tokenizer encode failed: {e}"))?;
     Ok(enc.get_ids().to_vec())
+}
+
+fn clean_thought_prefix(raw: &str) -> String {
+    let trimmed = raw.trim_start();
+    let stripped = trimmed
+        .strip_prefix("thought\r\n")
+        .or_else(|| trimmed.strip_prefix("thought\n"))
+        .or_else(|| trimmed.strip_prefix("thought "))
+        .or_else(|| trimmed.strip_prefix("thought"))
+        .unwrap_or(trimmed);
+    stripped.trim().to_string()
+}
+
+/// Strip residual `<think>...</think>`, unclosed `<think>...`, or raw unclosed Gemma 4
+/// `thought\n...` / `thought Thinking Process:...` wrappers from decoded text.
+pub fn strip_text_thinking(raw: &str) -> (String, Option<String>) {
+    let mut visible = String::with_capacity(raw.len());
+    let mut thoughts: Vec<String> = Vec::new();
+    let mut rest = raw;
+
+    // 1. Handle explicit `<think>...</think>` (and unclosed `<think>...`) blocks.
+    while let Some(start) = rest.find("<think>") {
+        visible.push_str(&rest[..start]);
+        let after_open = &rest[start + "<think>".len()..];
+        if let Some(end) = after_open.find("</think>") {
+            let inner = after_open[..end].trim();
+            if !inner.is_empty() {
+                thoughts.push(inner.to_string());
+            }
+            rest = &after_open[end + "</think>".len()..];
+        } else {
+            let inner = after_open.trim();
+            if !inner.is_empty() {
+                thoughts.push(inner.to_string());
+            }
+            rest = "";
+            break;
+        }
+    }
+    visible.push_str(rest);
+
+    // 2. Handle orphaned `</think>` if a prompt prefilled `<think>` and only the closer was generated.
+    if let Some(end) = visible.rfind("</think>") {
+        let pre = visible[..end].trim();
+        let post = visible[end + "</think>".len()..].trim_start_matches(['\r', '\n']);
+        if !pre.is_empty() {
+            thoughts.push(pre.to_string());
+        }
+        visible = post.to_string();
+    }
+
+    // 3. Handle raw Gemma 4 `<|channel>thought...` text leaked when `<|channel>` was stripped
+    //    by `skip_special_tokens=true` and `max_tokens` truncated before `<channel|>`.
+    let v_trim = visible.trim_start();
+    if v_trim.starts_with("thought\n")
+        || v_trim.starts_with("thought\r\n")
+        || v_trim.starts_with("thought Thinking Process:")
+    {
+        let inner = clean_thought_prefix(v_trim);
+        if !inner.is_empty() {
+            thoughts.push(inner);
+        }
+        visible.clear();
+    }
+
+    let cleaned = if !thoughts.is_empty() {
+        visible.trim_start_matches(['\r', '\n']).to_string()
+    } else {
+        visible
+    };
+    let reasoning = if thoughts.is_empty() {
+        None
+    } else {
+        Some(thoughts.join("\n\n"))
+    };
+    (cleaned, reasoning)
+}
+
+/// Split Gemma 4 `<|channel>thought\n...<channel|>answer` tokens cleanly into `(answer, reasoning)`.
+/// Always runs (even when `enable_thinking == false`) so an unexpected or truncated thinking block
+/// never leaks into `text`.
+fn decode_channel_split(
+    tokenizer: &Tokenizer,
+    token_ids: &[u32],
+    channel_start_id: Option<u32>,
+    channel_end_id: u32,
+) -> (String, Option<String>) {
+    if let Some(pos) = token_ids.iter().rposition(|&id| id == channel_end_id) {
+        let pre_raw = tokenizer.decode(&token_ids[..pos], true).unwrap_or_default();
+        let pre = clean_thought_prefix(&pre_raw);
+        let post_raw = tokenizer
+            .decode(&token_ids[pos + 1..], true)
+            .unwrap_or_default();
+        let (post_clean, post_reasoning) = strip_text_thinking(&post_raw);
+        let reasoning = match (pre.is_empty(), post_reasoning) {
+            (false, Some(extra)) => Some(format!("{pre}\n\n{extra}")),
+            (false, None) => Some(pre),
+            (true, extra) => extra,
+        };
+        return (
+            post_clean.trim_start_matches(['\r', '\n']).to_string(),
+            reasoning,
+        );
+    }
+
+    // Unclosed `<|channel>thought...` (e.g. `max_tokens` hit before `<channel|>` was emitted):
+    // never leak the unfinished thinking monologue into `text`.
+    if let Some(start_id) = channel_start_id {
+        if let Some(start_pos) = token_ids.iter().position(|&id| id == start_id) {
+            let before_raw = tokenizer
+                .decode(&token_ids[..start_pos], true)
+                .unwrap_or_default();
+            let after_raw = tokenizer
+                .decode(&token_ids[start_pos + 1..], true)
+                .unwrap_or_default();
+            let (before_clean, before_reasoning) = strip_text_thinking(&before_raw);
+            let after_thought = clean_thought_prefix(&after_raw);
+            let reasoning = match (before_reasoning, after_thought.is_empty()) {
+                (Some(b), false) => Some(format!("{b}\n\n{after_thought}")),
+                (Some(b), true) => Some(b),
+                (None, false) => Some(after_thought),
+                (None, true) => None,
+            };
+            return (before_clean.trim().to_string(), reasoning);
+        }
+    }
+
+    let decoded = tokenizer.decode(token_ids, true).unwrap_or_default();
+    strip_text_thinking(&decoded)
 }
 
 /// Result of continuous-batch chat completion (`B = 1..=8` concurrent prompts).
@@ -1905,6 +2055,7 @@ impl QuartzEngine {
                         resp.lm_head_faulted = self.model.is_lm_head_loaded();
                         resp.cascade_escalated = true;
                         let mut full_text = c_res.text;
+                        let draft_reasoning = c_res.reasoning_content;
                         // Experiment #3: ReTool Safe AST-Whitelisted Python Sandbox Execution Round
                         if has_retool_cue {
                             if let Some((_code, py_out)) = tools::extract_and_run_retool_python(&full_text) {
@@ -1976,18 +2127,24 @@ impl QuartzEngine {
                                 }
                             }
                         }
-                        let truncated_thought = full_text.starts_with("thought\n")
-                            && !full_text.to_ascii_uppercase().contains("FINAL:");
+                        let truncated_thought = (full_text.trim().is_empty() && draft_reasoning.is_some())
+                            || (full_text.starts_with("thought\n")
+                                && !full_text.to_ascii_uppercase().contains("FINAL:"));
                         let mut parsed = if truncated_thought {
                             None
                         } else {
                             parse_cascade_choice(&full_text, &fld.options)
                         };
-                        if parsed.is_none() && !full_text.is_empty() {
+                        let draft_analysis = if !full_text.trim().is_empty() {
+                            full_text.as_str()
+                        } else {
+                            draft_reasoning.as_deref().unwrap_or("")
+                        };
+                        if parsed.is_none() && !draft_analysis.trim().is_empty() {
                             // Zero-parse-failure 24-token forced FINAL completion!
                             let mut fin_prompt = chat_req.messages[0].content.clone();
                             fin_prompt.push_str("\n\nDraft analysis:\n");
-                            fin_prompt.push_str(&full_text);
+                            fin_prompt.push_str(draft_analysis);
                             fin_prompt.push_str("\n\nBased on the analysis above, output ONLY a single line: FINAL: <exact choice>");
                             let fin_req = ChatCompletionRequest {
                                 model: None,
@@ -3496,6 +3653,7 @@ impl QuartzEngine {
         let eos_id = m.special_tokens.eos_token_id;
         // Gemma 4 instruct end-of-turn stop token (`<turn|>` = 106)
         let eot_id = self.tokenizer.token_to_id("<turn|>").unwrap_or(106);
+        let channel_start_id = self.tokenizer.token_to_id("<|channel>");
         let channel_end_id = self.tokenizer.token_to_id("<channel|>").unwrap_or(101);
         let enable_thinking = matches!(
             req.reasoning_effort.as_deref().map(|s| s.to_ascii_lowercase()).as_deref(),
@@ -3520,23 +3678,199 @@ impl QuartzEngine {
                 prompt.push_str(&format!("<|turn>{}\n{}<turn|>\n", role, msg.content));
             }
         }
-        if enable_thinking {
-            prompt.push_str("<|turn>model\n");
-        } else {
-            prompt.push_str("<|turn>model\n<|channel>thought\n<channel|>");
+        // Official Gemma 4 `chat_template.jinja`: when `enable_thinking == false` (no `<|think|>`
+        // in system turn), end the prompt with `<|turn>model\n` so Gemma 4 answers directly without
+        // entering a thought channel (prefilling `<|channel>thought\n<channel|>` triggers unwanted
+        // thought continuation on Gemma 4 E2B/E4B).
+        prompt.push_str("<|turn>model\n");
+        if !enable_thinking {
             if let Some(pf) = prefill_assistant {
                 prompt.push_str(pf);
             }
         }
 
-        // Fork or create an ephemeral PagedContext (CoW zero-copy when context_id is provided!)
-        let mut ctx = if let Some(ref cid) = req.context_id {
+        // Only fork a `PagedContext` when `context_id` is provided; skip ephemeral `PagedContext::new`
+        // allocation on the CUDA / CPU fast paths!
+        let ctx_opt: Option<PagedContext> = if let Some(ref cid) = req.context_id {
             let base = self
                 .contexts
                 .get(cid)
                 .ok_or_else(|| anyhow!("Unknown context_id: {cid}"))?;
-            base.fork_cow(format!("{cid}_gen"))
+            Some(base.fork_cow(format!("{cid}_gen")))
         } else {
+            None
+        };
+        let base_ctx_tokens = ctx_opt.as_ref().map(|c| c.total_tokens).unwrap_or(0);
+
+        let mut prompt_ids = Vec::new();
+        if base_ctx_tokens == 0 {
+            prompt_ids.push(m.special_tokens.bos_token_id);
+        }
+        prompt_ids.extend_from_slice(&encode_segment(&self.tokenizer, &prompt)?);
+        let prompt_tokens = base_ctx_tokens + prompt_ids.len();
+
+        // Use the 100% lossless L2/L3-resident ASCII MTP shortlist whenever the prompt is
+        // predominantly ASCII (>=90% ASCII bytes) so punctuation like `—`, `’`, `•`, or `→` in
+        // English/code text never disables K=3 speculative drafting (verifier always scores 262K!).
+        let non_ascii_bytes = prompt.bytes().filter(|&b| b >= 0x80).count();
+        let predominantly_ascii = non_ascii_bytes * 10 <= prompt.len();
+        let use_ascii_shortlist = !enable_thinking && !self.mtp_shortlist_ids.is_empty() && predominantly_ascii;
+        let no_pfx_cache = std::env::var("QUARTZ_NO_PREFIX_CACHE").ok().as_deref() == Some("1");
+
+        // Fast-path: 100% persistent VRAM-resident CUDA Decode Session (0 cudaMalloc/step, 0 KV H2D/D2H,
+        // 0 262K-vocab logit D2H copies, L2-resident Shortlist MTP + O(1) VRAM KV rollback!).
+        // For true long-context sparse sessions (`base_ctx_tokens > 4096`), fall through to the O(k)
+        // Two-Tier Sparse `cuda_sparse_decoder` (hot FP16 p-RoPE block scan + cold INT8 slabs)!
+        #[cfg(feature = "cuda")]
+        if base_ctx_tokens <= 4096 {
+            if let Some(cuda) = self.backend.as_cuda() {
+                if cuda.has_nvrtc() {
+                    let base_opt = ctx_opt.as_ref().filter(|c| c.total_tokens > 0);
+                    let high_effort = req.reasoning_effort.as_deref() == Some("high");
+                    let sl_ids: &[u32] = if use_ascii_shortlist {
+                        &self.mtp_shortlist_ids
+                    } else {
+                        &[]
+                    };
+                    let active_lora = req
+                        .lora_adapter
+                        .as_deref()
+                        .and_then(|nm| self.loras.get(nm))
+                        .map(|a| a.as_ref());
+                    let ext_pfx = if !no_pfx_cache && base_opt.is_none() && prompt_ids.len() >= 16 {
+                        self.prefix_cache.find_longest_prefix_kv(&prompt_ids, 16)
+                    } else {
+                        None
+                    };
+                    let ext_pfx_ref = ext_pfx.as_ref().map(|(lcp, kvs)| (*lcp, kvs.as_slice()));
+                    let out = crate::cuda_decode_session::run_chat_cuda_persistent_with_embeds_lora_prefix(
+                        cuda,
+                        &self.model,
+                        base_opt,
+                        &prompt_ids,
+                        None,
+                        ext_pfx_ref,
+                        req.max_tokens,
+                        eos_id,
+                        eot_id,
+                        req.use_mtp,
+                        high_effort,
+                        sl_ids,
+                        active_lora,
+                    )?;
+                    let (text, reasoning_content) = decode_channel_split(&self.tokenizer, &out.token_ids, channel_start_id, channel_end_id);
+                    let lru_hit_rate = self
+                        .contexts
+                        .decode_lru
+                        .lock()
+                        .map(|l| l.hit_rate())
+                        .unwrap_or(0.0);
+                    return Ok(ChatCompletionResult {
+                        text,
+                        reasoning_content,
+                        completion_tokens: out.token_ids.len(),
+                        token_ids: out.token_ids,
+                        prompt_tokens,
+                        verify_steps: out.verify_steps,
+                        mtp_draft_accepted: out.mtp_draft_accepted,
+                        lru_hit_rate,
+                        ttft_ms: out.ttft_ms,
+                        decode_tok_s: out.decode_tok_s,
+                        latency_ms: t0.elapsed().as_secs_f64() * 1000.0,
+                    });
+                }
+            }
+        }
+
+        // Fast-path: 100% persistent Zero-Alloc CPU Decode Session (0 ctx.clone(), 0 per-layer Vec allocs,
+        // parallel head GQA, zero-tanh parallel 262K lm_head argmax, L3 Shortlist MTP + N-gram lookup
+        // + PrefixKvCache reuse across repeated chat/escalate prompts!)
+        let is_metal = {
+            #[cfg(all(target_os = "macos", feature = "metal"))]
+            {
+                self.backend.as_metal().is_some()
+            }
+            #[cfg(not(all(target_os = "macos", feature = "metal")))]
+            {
+                false
+            }
+        };
+        if !is_metal && base_ctx_tokens <= 4096 && std::env::var("QUARTZ_NO_CPU_SESSION").is_err() {
+            let base_opt = ctx_opt.as_ref().filter(|c| c.total_tokens > 0);
+            let high_effort = req.reasoning_effort.as_deref() == Some("high");
+            let shortlist_lm = if req.use_mtp && use_ascii_shortlist {
+                self.cpu_shortlist_lm
+                    .get_or_init(|| mtp::CpuShortlistLmHead::build(&self.model, &self.mtp_shortlist_ids).ok())
+                    .as_ref()
+            } else {
+                None
+            };
+            let packed_cache = self
+                .cpu_packed_weights
+                .get_or_init(|| cpu_decode_session::CpuPackedWeightCache::build(&self.model))
+                .as_ref();
+            let ext_pfx = if !no_pfx_cache && base_opt.is_none() && prompt_ids.len() >= 16 {
+                self.prefix_cache.find_longest_prefix_kv(&prompt_ids, 16)
+            } else {
+                None
+            };
+            let ext_pfx_ref = ext_pfx.as_ref().map(|(lcp, kvs)| (*lcp, kvs.as_slice()));
+            let should_capture_pfx =
+                !no_pfx_cache && base_opt.is_none() && prompt_ids.len() >= 16 && prompt_ids.len() <= 4096;
+            let out = crate::cpu_decode_session::run_chat_cpu_persistent_with_prefix(
+                self.backend.as_ref(),
+                &self.model,
+                base_opt,
+                &prompt_ids,
+                ext_pfx_ref,
+                should_capture_pfx,
+                req.max_tokens,
+                eos_id,
+                eot_id,
+                req.use_mtp,
+                high_effort,
+                shortlist_lm,
+                packed_cache,
+            )?;
+            if let Some(cap_kvs) = out.captured_prefix_kv {
+                self.prefix_cache.insert_lru(crate::decoder::CachedPrefix {
+                    prefix_len: prompt_ids.len(),
+                    input_ids: prompt_ids.clone(),
+                    state_span: (0, prompt_ids.len()),
+                    ponder_positions: Vec::new(),
+                    media_frame_span: None,
+                    video_frame_spans: Vec::new(),
+                    image_token_span: None,
+                    image_grid_hw: None,
+                    text_token_span: None,
+                    text_char_offsets: Vec::new(),
+                    layer_kvs: cap_kvs,
+                    final_hidden: Vec::new(),
+                });
+            }
+            let (text, reasoning_content) = decode_channel_split(&self.tokenizer, &out.token_ids, channel_start_id, channel_end_id);
+            let lru_hit_rate = self
+                .contexts
+                .decode_lru
+                .lock()
+                .map(|l| l.hit_rate())
+                .unwrap_or(0.0);
+            return Ok(ChatCompletionResult {
+                text,
+                reasoning_content,
+                completion_tokens: out.token_ids.len(),
+                token_ids: out.token_ids,
+                prompt_tokens,
+                verify_steps: out.verify_steps,
+                mtp_draft_accepted: out.mtp_draft_accepted,
+                lru_hit_rate,
+                ttft_ms: out.ttft_ms,
+                decode_tok_s: out.decode_tok_s,
+                latency_ms: t0.elapsed().as_secs_f64() * 1000.0,
+            });
+        }
+
+        let mut ctx = ctx_opt.unwrap_or_else(|| {
             let unique_globals = m.unique_global_layers();
             let full_hd = m
                 .layer_types
@@ -3554,171 +3888,7 @@ impl QuartzEngine {
                 .map(|(_, &kvh)| kvh)
                 .unwrap_or(m.num_key_value_heads);
             PagedContext::new("ephemeral_chat".into(), d, &unique_globals, kv_heads, full_hd, (half - r) * 2)
-        };
-
-        let mut prompt_ids = Vec::new();
-        if ctx.total_tokens == 0 {
-            prompt_ids.push(m.special_tokens.bos_token_id);
-        }
-        prompt_ids.extend_from_slice(&encode_segment(&self.tokenizer, &prompt)?);
-        let prompt_tokens = ctx.total_tokens + prompt_ids.len();
-
-        let use_ascii_shortlist = !enable_thinking && !self.mtp_shortlist_ids.is_empty() && prompt.is_ascii();
-
-        // Fast-path: 100% persistent VRAM-resident CUDA Decode Session (0 cudaMalloc/step, 0 KV H2D/D2H,
-        // 0 262K-vocab logit D2H copies, L2-resident Shortlist MTP + O(1) VRAM KV rollback!).
-        // For true long-context sparse sessions (`ctx.total_tokens > 4096`), fall through to the O(k)
-        // Two-Tier Sparse `cuda_sparse_decoder` (hot FP16 p-RoPE block scan + cold INT8 slabs)!
-        #[cfg(feature = "cuda")]
-        if ctx.total_tokens <= 4096 {
-            if let Some(cuda) = self.backend.as_cuda() {
-                if cuda.has_nvrtc() {
-                    let base_opt = if ctx.total_tokens > 0 { Some(&ctx) } else { None };
-                    let high_effort = req.reasoning_effort.as_deref() == Some("high");
-                    let sl_ids: &[u32] = if use_ascii_shortlist {
-                        &self.mtp_shortlist_ids
-                    } else {
-                        &[]
-                    };
-                    let active_lora = req
-                        .lora_adapter
-                        .as_deref()
-                        .and_then(|nm| self.loras.get(nm))
-                        .map(|a| a.as_ref());
-                    let no_pfx_cache = std::env::var("QUARTZ_NO_PREFIX_CACHE").ok().as_deref() == Some("1");
-                    let ext_pfx = if !no_pfx_cache && base_opt.is_none() && prompt_ids.len() >= 16 {
-                        self.prefix_cache.find_longest_prefix(&prompt_ids, 16, d)
-                    } else {
-                        None
-                    };
-                    let ext_pfx_ref = ext_pfx.as_ref().map(|(lcp, kvs, _)| (*lcp, kvs.as_slice()));
-                    let out = crate::cuda_decode_session::run_chat_cuda_persistent_with_embeds_lora_prefix(
-                        cuda,
-                        &self.model,
-                        base_opt,
-                        &prompt_ids,
-                        None,
-                        ext_pfx_ref,
-                        req.max_tokens,
-                        eos_id,
-                        eot_id,
-                        req.use_mtp,
-                        high_effort,
-                        sl_ids,
-                        active_lora,
-                    )?;
-                    let text = if enable_thinking {
-                        if let Some(pos) = out.token_ids.iter().rposition(|&id| id == channel_end_id) {
-                            let post = self.tokenizer.decode(&out.token_ids[pos + 1..], true).unwrap_or_default();
-                            if !post.trim().is_empty() {
-                                post
-                            } else {
-                                self.tokenizer.decode(&out.token_ids, true).unwrap_or_default()
-                            }
-                        } else {
-                            self.tokenizer.decode(&out.token_ids, true).unwrap_or_default()
-                        }
-                    } else {
-                        self.tokenizer
-                            .decode(&out.token_ids, true)
-                            .unwrap_or_default()
-                    };
-                    let lru_hit_rate = self
-                        .contexts
-                        .decode_lru
-                        .lock()
-                        .map(|l| l.hit_rate())
-                        .unwrap_or(0.0);
-                    return Ok(ChatCompletionResult {
-                        text,
-                        completion_tokens: out.token_ids.len(),
-                        token_ids: out.token_ids,
-                        prompt_tokens,
-                        verify_steps: out.verify_steps,
-                        mtp_draft_accepted: out.mtp_draft_accepted,
-                        lru_hit_rate,
-                        ttft_ms: out.ttft_ms,
-                        decode_tok_s: out.decode_tok_s,
-                        latency_ms: t0.elapsed().as_secs_f64() * 1000.0,
-                    });
-                }
-            }
-        }
-
-        // Fast-path: 100% persistent Zero-Alloc CPU Decode Session (0 ctx.clone(), 0 per-layer Vec allocs,
-        // parallel head GQA, zero-tanh parallel 262K lm_head argmax, L3 Shortlist MTP + N-gram lookup!)
-        let is_metal = {
-            #[cfg(all(target_os = "macos", feature = "metal"))]
-            {
-                self.backend.as_metal().is_some()
-            }
-            #[cfg(not(all(target_os = "macos", feature = "metal")))]
-            {
-                false
-            }
-        };
-        if !is_metal && ctx.total_tokens <= 4096 && std::env::var("QUARTZ_NO_CPU_SESSION").is_err() {
-            let base_opt = if ctx.total_tokens > 0 { Some(&ctx) } else { None };
-            let high_effort = req.reasoning_effort.as_deref() == Some("high");
-            let shortlist_lm = if req.use_mtp && use_ascii_shortlist {
-                self.cpu_shortlist_lm
-                    .get_or_init(|| mtp::CpuShortlistLmHead::build(&self.model, &self.mtp_shortlist_ids).ok())
-                    .as_ref()
-            } else {
-                None
-            };
-            let packed_cache = self
-                .cpu_packed_weights
-                .get_or_init(|| cpu_decode_session::CpuPackedWeightCache::build(&self.model))
-                .as_ref();
-            let out = crate::cpu_decode_session::run_chat_cpu_persistent(
-                self.backend.as_ref(),
-                &self.model,
-                base_opt,
-                &prompt_ids,
-                req.max_tokens,
-                eos_id,
-                eot_id,
-                req.use_mtp,
-                high_effort,
-                shortlist_lm,
-                packed_cache,
-            )?;
-            let text = if enable_thinking {
-                if let Some(pos) = out.token_ids.iter().rposition(|&id| id == channel_end_id) {
-                    let post = self.tokenizer.decode(&out.token_ids[pos + 1..], true).unwrap_or_default();
-                    if !post.trim().is_empty() {
-                        post
-                    } else {
-                        self.tokenizer.decode(&out.token_ids, true).unwrap_or_default()
-                    }
-                } else {
-                    self.tokenizer.decode(&out.token_ids, true).unwrap_or_default()
-                }
-            } else {
-                self.tokenizer
-                    .decode(&out.token_ids, true)
-                    .unwrap_or_default()
-            };
-            let lru_hit_rate = self
-                .contexts
-                .decode_lru
-                .lock()
-                .map(|l| l.hit_rate())
-                .unwrap_or(0.0);
-            return Ok(ChatCompletionResult {
-                text,
-                completion_tokens: out.token_ids.len(),
-                token_ids: out.token_ids,
-                prompt_tokens,
-                verify_steps: out.verify_steps,
-                mtp_draft_accepted: out.mtp_draft_accepted,
-                lru_hit_rate,
-                ttft_ms: out.ttft_ms,
-                decode_tok_s: out.decode_tok_s,
-                latency_ms: t0.elapsed().as_secs_f64() * 1000.0,
-            });
-        }
+        });
 
         let mut p_embeds = vec![0.0f32; prompt_ids.len() * d];
         for (t, &tid) in prompt_ids.iter().enumerate() {
@@ -3857,14 +4027,12 @@ impl QuartzEngine {
 
         let decode_sec = t_decode.elapsed().as_secs_f64().max(1e-6);
         let decode_tok_s = (generated.len().saturating_sub(1) as f64) / decode_sec;
-        let text = self
-            .tokenizer
-            .decode(&generated, true)
-            .unwrap_or_default();
+        let (text, reasoning_content) = decode_channel_split(&self.tokenizer, &generated, channel_start_id, channel_end_id);
         let lru_hit_rate = self.contexts.decode_lru.lock().map(|l| l.hit_rate()).unwrap_or(0.0);
 
         Ok(ChatCompletionResult {
             text,
+            reasoning_content,
             completion_tokens: generated.len(),
             token_ids: generated,
             prompt_tokens,
@@ -3879,17 +4047,22 @@ impl QuartzEngine {
 
     /// Hybrid System 1 -> System 2 (`POST /v1/escalate`):
     /// Runs `/v1/decide` first; if `needs_escalation` or a `trigger_class` fires, immediately runs
-    /// System-2 rationale generation off the ALREADY-HOT `ContextHandle` & NOSA LRU slabs with zero re-prefill!
+    /// System-2 rationale generation grounded in the original media/context, decision schema, and
+    /// chosen verdict (off the ALREADY-HOT `ContextHandle` when `context_id` is supplied).
     pub fn escalate(&self, req: &EscalateRequest) -> Result<EscalateResponse> {
         let dec = self.decide(&req.decision)?;
         let mut should_escalate = dec.needs_escalation;
         if !should_escalate && !req.trigger_classes.is_empty() {
             for out in dec.decisions.values() {
-                if let FieldDecisionOutput::Categorical { best_option, .. } = out {
-                    if req.trigger_classes.contains(best_option) {
-                        should_escalate = true;
-                        break;
+                match out {
+                    FieldDecisionOutput::Categorical { best_option, .. }
+                    | FieldDecisionOutput::Score { best_option, .. } => {
+                        if req.trigger_classes.contains(best_option) {
+                            should_escalate = true;
+                            break;
+                        }
                     }
+                    _ => {}
                 }
             }
         }
@@ -3902,13 +4075,23 @@ impl QuartzEngine {
             });
         }
 
-        let prompt = req.rationale_prompt.clone().unwrap_or_else(|| {
-            "Explain concisely what evidence supports the structured decision above and resolve any ambiguity."
-                .to_string()
-        });
+        // If the caller sent inline non-text media (image/audio/video) without a persistent
+        // `context_id`, mount an ephemeral context for the rationale turn and clean it up after.
+        let mut ephemeral_ctx_id: Option<String> = None;
+        let rationale_ctx_id = if req.decision.context_id.is_some() {
+            req.decision.context_id.clone()
+        } else if req.decision.media.has_non_text_media() {
+            let created = self.create_context(&req.decision.media)?;
+            ephemeral_ctx_id = Some(created.context_id.clone());
+            Some(created.context_id)
+        } else {
+            None
+        };
+
+        let prompt = build_escalate_rationale_prompt(req, &dec, ephemeral_ctx_id.is_some());
         let chat_req = ChatCompletionRequest {
             model: None,
-            context_id: req.decision.context_id.clone(),
+            context_id: rationale_ctx_id,
             messages: vec![ChatMessage {
                 role: "user".to_string(),
                 content: prompt,
@@ -3916,18 +4099,141 @@ impl QuartzEngine {
             max_tokens: req.max_rationale_tokens,
             temperature: Some(0.0),
             stream: false,
-            reasoning_effort: Some("high".to_string()),
+            reasoning_effort: req.rationale_reasoning_effort.clone(),
             use_mtp: true,
             response_format: None,
             lora_adapter: None,
         };
-        let rationale = self.chat_complete(&chat_req)?;
+        let rationale_res = self.chat_complete(&chat_req);
+        if let Some(ref cid) = ephemeral_ctx_id {
+            self.delete_context(cid);
+        }
+        let rationale = rationale_res?;
         Ok(EscalateResponse {
             decision: dec,
             escalated: true,
             rationale: Some(rationale),
         })
     }
+}
+
+/// Build a grounded rationale prompt for `/v1/escalate` containing the inline text context
+/// (when not already mounted in a `context_id`), the schema questions/options, the structured
+/// decision verdict, and the caller's `rationale_prompt`.
+pub fn build_escalate_rationale_prompt(
+    req: &EscalateRequest,
+    dec: &DecisionResponse,
+    inline_media_mounted: bool,
+) -> String {
+    let mut prompt = String::new();
+
+    if req.decision.context_id.is_none() && !inline_media_mounted {
+        if let Some(ref txt) = req.decision.media.text {
+            if !txt.trim().is_empty() {
+                prompt.push_str("Context:\n");
+                prompt.push_str(txt.trim());
+                prompt.push_str("\n\n");
+            }
+        }
+    }
+
+    if !req.decision.schema.is_empty() {
+        prompt.push_str("Decision summary:\n");
+        for fld in &req.decision.schema {
+            prompt.push_str(&format!("- Field `{}` ({}):\n", fld.id, fld.field_type));
+            if !fld.question.trim().is_empty() {
+                prompt.push_str(&format!("  Question: {}\n", fld.question.trim()));
+            }
+            if !fld.options.is_empty() {
+                prompt.push_str(&format!("  Options: {}\n", fld.options.join(", ")));
+            }
+            if let Some(out) = dec.decisions.get(&fld.id) {
+                match out {
+                    FieldDecisionOutput::Categorical {
+                        decision,
+                        best_option,
+                        confidence,
+                        needs_escalation,
+                        ..
+                    } => {
+                        if decision == best_option {
+                            prompt.push_str(&format!(
+                                "  Selected: {} (confidence: {:.2}, needs_escalation: {})\n",
+                                decision, confidence, needs_escalation
+                            ));
+                        } else {
+                            prompt.push_str(&format!(
+                                "  Selected: {} (top_option: {}, confidence: {:.2}, needs_escalation: {})\n",
+                                decision, best_option, confidence, needs_escalation
+                            ));
+                        }
+                    }
+                    FieldDecisionOutput::Score {
+                        decision,
+                        best_option,
+                        expected_score,
+                        confidence,
+                        needs_escalation,
+                        ..
+                    } => {
+                        prompt.push_str(&format!(
+                            "  Selected: {} (best_option: {}, expected_score: {:.2}, confidence: {:.2}, needs_escalation: {})\n",
+                            decision, best_option, expected_score, confidence, needs_escalation
+                        ));
+                    }
+                    FieldDecisionOutput::MultiChoice { probs, .. } => {
+                        let summary: Vec<String> = probs
+                            .iter()
+                            .map(|(k, p)| format!("{k}={p:.2}"))
+                            .collect();
+                        prompt.push_str(&format!("  Probabilities: {}\n", summary.join(", ")));
+                    }
+                    FieldDecisionOutput::TimeSpan {
+                        present_prob,
+                        start_sec,
+                        end_sec,
+                        ..
+                    } => {
+                        prompt.push_str(&format!(
+                            "  TimeSpan: {:.2}s..{:.2}s (present_prob: {:.2})\n",
+                            start_sec, end_sec, present_prob
+                        ));
+                    }
+                    FieldDecisionOutput::Box {
+                        present_prob,
+                        box_xyxy,
+                        ..
+                    } => {
+                        prompt.push_str(&format!(
+                            "  Box: [{:.3}, {:.3}, {:.3}, {:.3}] (present_prob: {:.2})\n",
+                            box_xyxy[0], box_xyxy[1], box_xyxy[2], box_xyxy[3], present_prob
+                        ));
+                    }
+                    FieldDecisionOutput::TextSpan {
+                        present_prob,
+                        text,
+                        ..
+                    } => {
+                        prompt.push_str(&format!(
+                            "  TextSpan: {:?} (present_prob: {:.2})\n",
+                            text, present_prob
+                        ));
+                    }
+                }
+            }
+        }
+        prompt.push('\n');
+    }
+
+    let instruction = req
+        .rationale_prompt
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("Explain concisely what evidence supports the structured decision above and resolve any ambiguity.");
+    prompt.push_str("Task:\n");
+    prompt.push_str(instruction);
+    prompt
 }
 
 /// Extract the final chosen option from a concise System-2 CoT cascade response.
@@ -4064,7 +4370,45 @@ pub fn parse_box_2d_json(text: &str) -> Option<[f32; 4]> {
 
 #[cfg(test)]
 mod cascade_tests {
-    use super::{parse_box_2d_json, parse_cascade_choice};
+    use super::{
+        DecisionRequest, DecisionResponse, EscalateRequest, FieldDecisionOutput, MediaPayload,
+        SchemaFieldRequest, build_escalate_rationale_prompt, decode_channel_split,
+        parse_box_2d_json, parse_cascade_choice, strip_text_thinking,
+    };
+    use std::collections::BTreeMap;
+    use tokenizers::Tokenizer;
+
+    fn mock_gemma_tokenizer() -> Tokenizer {
+        let spec = serde_json::json!({
+            "version": "1.0",
+            "truncation": null,
+            "padding": null,
+            "added_tokens": [
+                {"id": 100, "content": "<|channel>", "single_word": false, "lstrip": false, "rstrip": false, "normalized": false, "special": true},
+                {"id": 101, "content": "<channel|>", "single_word": false, "lstrip": false, "rstrip": false, "normalized": false, "special": true}
+            ],
+            "normalizer": null,
+            "pre_tokenizer": {"type": "Whitespace"},
+            "post_processor": null,
+            "decoder": null,
+            "model": {
+                "type": "WordLevel",
+                "vocab": {
+                    "<unk>": 0,
+                    "thought\n": 1,
+                    "Thinking": 2,
+                    "Process:": 3,
+                    "missing": 4,
+                    "Both": 5,
+                    "fix": 6,
+                    "retry": 7,
+                    "logic.": 8
+                },
+                "unk_token": "<unk>"
+            }
+        });
+        Tokenizer::from_bytes(serde_json::to_vec(&spec).unwrap()).unwrap()
+    }
 
     #[test]
     fn test_parse_cascade_choice() {
@@ -4089,5 +4433,190 @@ mod cascade_tests {
             parse_box_2d_json("```json\n[\n  {\"box_2d\": [247, 326, 755, 684], \"label\": \"the bus\"}\n]\n```"),
             Some([0.326, 0.247, 0.684, 0.755])
         );
+    }
+
+    #[test]
+    fn test_strip_text_thinking() {
+        assert_eq!(
+            strip_text_thinking("<think>step 1\nstep 2</think>\nBoth modify the retry timeout."),
+            (
+                "Both modify the retry timeout.".to_string(),
+                Some("step 1\nstep 2".to_string())
+            )
+        );
+        assert_eq!(
+            strip_text_thinking("<think>truncated reasoning without close"),
+            (
+                "".to_string(),
+                Some("truncated reasoning without close".to_string())
+            )
+        );
+        assert_eq!(
+            strip_text_thinking("thought Thinking Process: 1. Analyze the Request..."),
+            (
+                "".to_string(),
+                Some("Thinking Process: 1. Analyze the Request...".to_string())
+            )
+        );
+        assert_eq!(
+            strip_text_thinking("thought\n1. Check proposals"),
+            ("".to_string(), Some("1. Check proposals".to_string()))
+        );
+        assert_eq!(
+            strip_text_thinking("Normal concise rationale sentence."),
+            ("Normal concise rationale sentence.".to_string(), None)
+        );
+    }
+
+    #[test]
+    fn test_decode_channel_split_closed_and_truncated() {
+        let tok = mock_gemma_tokenizer();
+        let ch_start = tok.token_to_id("<|channel>");
+        let ch_end = tok.token_to_id("<channel|>").unwrap();
+        let ids_closed = vec![
+            ch_start.unwrap(),
+            1, // "thought\n"
+            2, // "Thinking"
+            3, // "Process:"
+            ch_end,
+            5, // "Both"
+            6, // "fix"
+            7, // "retry"
+            8, // "logic."
+        ];
+        let (text, reasoning) = decode_channel_split(&tok, &ids_closed, ch_start, ch_end);
+        assert_eq!(text, "Both fix retry logic.");
+        assert_eq!(reasoning.as_deref(), Some("Thinking Process:"));
+
+        // Truncated inside thought (no `<channel|>` emitted): never leak thought into `text`.
+        let ids_truncated = vec![ch_start.unwrap(), 1, 2, 3, 4];
+        let (text_t, reasoning_t) = decode_channel_split(&tok, &ids_truncated, ch_start, ch_end);
+        assert_eq!(text_t, "");
+        assert_eq!(reasoning_t.as_deref(), Some("Thinking Process: missing"));
+
+        // Closed `<channel|>` with empty post: never fall back to leaking the thought into `text`.
+        let ids_empty_post = vec![ch_start.unwrap(), 1, 2, 3, ch_end];
+        let (text_e, reasoning_e) = decode_channel_split(&tok, &ids_empty_post, ch_start, ch_end);
+        assert_eq!(text_e, "");
+        assert_eq!(reasoning_e.as_deref(), Some("Thinking Process:"));
+    }
+
+    #[test]
+    fn test_build_escalate_rationale_prompt_includes_media_schema_and_decision() {
+        let req: EscalateRequest = serde_json::from_value(serde_json::json!({
+            "decision": {
+                "media": { "text": "New proposal: Add retry backoff.\n\nEarlier proposals:\n- T-0513 (proposed): Add exponential backoff on retries." },
+                "schema": [
+                    {
+                        "id": "pick",
+                        "type": "choice",
+                        "options": ["none", "T-0513"],
+                        "question": "Is the new proposal the same change as one of the earlier proposals?"
+                    }
+                ],
+                "cascade_conf_threshold": 0.75,
+                "cascade_reasoning_effort": "low",
+                "max_loops": 1
+            },
+            "trigger_classes": ["T-0513"],
+            "max_rationale_tokens": 96,
+            "rationale_prompt": "In one concise sentence, explain which change the two proposals have in common."
+        }))
+        .unwrap();
+
+        // Rationale reasoning effort must default to None (thinking disabled).
+        assert!(req.rationale_reasoning_effort.is_none());
+
+        let mut decisions = BTreeMap::new();
+        let mut probs = BTreeMap::new();
+        probs.insert("none".to_string(), 0.14);
+        probs.insert("T-0513".to_string(), 0.86);
+        let mut cis = BTreeMap::new();
+        cis.insert("none".to_string(), [0.05, 0.25]);
+        cis.insert("T-0513".to_string(), [0.75, 0.95]);
+        decisions.insert(
+            "pick".to_string(),
+            FieldDecisionOutput::Categorical {
+                field_type: "choice".to_string(),
+                decision: "T-0513".to_string(),
+                best_option: "T-0513".to_string(),
+                probs,
+                credible_intervals_95: cis,
+                confidence: 0.86,
+                epistemic_uncertainty: 0.08,
+                evidence_strength: 12.0,
+                needs_escalation: false,
+            },
+        );
+        let dec = DecisionResponse {
+            request_id: "qesc_1".to_string(),
+            backend: "cuda".to_string(),
+            latency_ms: 42.0,
+            num_prefill_tokens: 64,
+            prefix_cache_hit: false,
+            abstain_threshold: 0.4,
+            needs_escalation: false,
+            loops_executed: 1,
+            selected_block_ids: vec![],
+            lm_head_faulted: false,
+            cascade_escalated: false,
+            cascade_reasoning: None,
+            decisions,
+        };
+
+        let prompt = build_escalate_rationale_prompt(&req, &dec, false);
+        assert!(prompt.contains("New proposal: Add retry backoff."));
+        assert!(prompt.contains("T-0513 (proposed): Add exponential backoff on retries."));
+        assert!(prompt.contains("Field `pick` (choice):"));
+        assert!(prompt.contains("Options: none, T-0513"));
+        assert!(prompt.contains("Selected: T-0513 (confidence: 0.86"));
+        assert!(prompt.contains("In one concise sentence, explain which change the two proposals have in common."));
+
+        // When a persistent context_id is provided, omit duplicate inline text while keeping decision summary.
+        let mut req_ctx = req.clone();
+        req_ctx.decision.context_id = Some("ctx_123".to_string());
+        let prompt_ctx = build_escalate_rationale_prompt(&req_ctx, &dec, false);
+        assert!(!prompt_ctx.contains("New proposal: Add retry backoff."));
+        assert!(prompt_ctx.contains("Selected: T-0513 (confidence: 0.86"));
+        assert!(prompt_ctx.contains("Task:\nIn one concise sentence"));
+
+        // Verify helper structs remain constructible for MediaPayload::has_non_text_media.
+        let mut mp = MediaPayload {
+            text: Some("only text".to_string()),
+            ..Default::default()
+        };
+        assert!(!mp.has_non_text_media());
+        mp.image_base64 = Some("abc".to_string());
+        assert!(mp.has_non_text_media());
+        let _ = SchemaFieldRequest {
+            id: "x".to_string(),
+            field_type: "noul".to_string(),
+            question: "q".to_string(),
+            options: vec!["no".to_string(), "yes".to_string()],
+            modality: None,
+        };
+        let _ = DecisionRequest {
+            request_id: String::new(),
+            context_id: None,
+            media: MediaPayload::default(),
+            schema: vec![],
+            abstain_threshold: 0.4,
+            max_loops: 1,
+            top_k_blocks: None,
+            readout: None,
+            logit_temperature: None,
+            decision_temperature: None,
+            box_zoom: None,
+            box_tiled: None,
+            box_cascade: None,
+            cascade_conf_threshold: None,
+            cascade_max_tokens: None,
+            cascade_reasoning_effort: None,
+            cascade_tools: None,
+            cascade_tier3_url: None,
+            cascade_tier3_model: None,
+            cascade_tier3_api_key: None,
+            cascade_tier3_threshold: None,
+        };
     }
 }
