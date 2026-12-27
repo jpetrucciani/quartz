@@ -23,6 +23,8 @@ pub mod metal_sparse_decoder;
 pub mod mtp;
 pub mod ops;
 pub mod sparse_decoder;
+#[cfg(test)]
+mod sparse_mtp_tests;
 pub mod tools;
 pub mod vision;
 
@@ -3975,10 +3977,10 @@ impl QuartzEngine {
 
             // Adaptive T=2 loop trigger when reasoning_effort="high" or top-2 entropy is high
             let step_loops = if high_effort || cur_ent > 0.55 { 2 } else { 1 };
-            let (step_h, _stats) = run_sparse_query_with_loops_pinned(
+            let (step_h, _stats, kv) = sparse_decoder::prepare_sparse_query(
                 self.backend.as_ref(),
                 &self.model,
-                &mut ctx,
+                &ctx,
                 true,
                 &self.contexts.decode_lru,
                 &step_toks,
@@ -3993,6 +3995,7 @@ impl QuartzEngine {
             let v_res = lm_head_argmax(self.backend.as_ref(), &self.model, &step_h, step_toks.len())?;
 
             if drafts.is_empty() {
+                kv.commit(&mut ctx, &step_toks);
                 generated.push(cur_tok);
                 let (nxt_id, _, nxt_ent) = v_res[0];
                 cur_tok = nxt_id;
@@ -4003,11 +4006,8 @@ impl QuartzEngine {
                 let (accepted, n_acc) = verify_speculative_greedy_ids(cur_tok, &drafts, &verify_ids);
                 mtp_draft_accepted += n_acc;
 
-                // Roll back rejected speculative draft tail tokens from KV cache (exact lossless parity!)
-                let n_reject = drafts.len() - n_acc;
-                if n_reject > 0 {
-                    ctx.rollback_tokens(n_reject);
-                }
+                // The verifier prediction is the next input and has no KV yet.
+                kv.commit(&mut ctx, &step_toks[..1 + n_acc]);
 
                 for &tok in &accepted[..accepted.len() - 1] {
                     if is_stop(tok) || generated.len() >= req.max_tokens {

@@ -11,7 +11,7 @@ use metal::{Buffer, CommandBufferRef};
 use quartz_format::{MappedModel, TensorView};
 use quartz_kernels::apple::metal_gpu::{MetalBackend, MetalInner};
 use quartz_kernels::sparse_attn::{prope_split_dims, score_compressed_blocks_gqa};
-use quartz_kv::{ColdSlabInt8, PagedContext, SlabLruCache, SlidingRingKv};
+use quartz_kv::{ColdSlabInt8, PagedContext, SlabLruCache};
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -217,7 +217,7 @@ pub fn run_sparse_query_with_loops_metal_resident(
     metal: &MetalBackend,
     model: &MappedModel,
     ctx: &PagedContext,
-    mut mut_ctx: Option<&mut PagedContext>,
+    mut_ctx: Option<&mut PagedContext>,
     decode_lru: &Mutex<SlabLruCache>,
     query_ids: &[u32],
     query_embeds: &[f32],
@@ -225,6 +225,29 @@ pub fn run_sparse_query_with_loops_metal_resident(
     top_k: usize,
     halt_eps: f32,
 ) -> Result<(Vec<f32>, QuartzDecodeStats)> {
+    let (hidden, stats, kv) = prepare_sparse_query_metal(
+        metal, model, ctx, mut_ctx.is_some(), decode_lru, query_ids, query_embeds,
+        max_loops, top_k, halt_eps,
+    )?;
+    if let Some(cm) = mut_ctx {
+        kv.commit(cm, query_ids);
+    }
+    Ok((hidden, stats))
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn prepare_sparse_query_metal(
+    metal: &MetalBackend,
+    model: &MappedModel,
+    ctx: &PagedContext,
+    need_commit: bool,
+    decode_lru: &Mutex<SlabLruCache>,
+    query_ids: &[u32],
+    query_embeds: &[f32],
+    max_loops: usize,
+    top_k: usize,
+    halt_eps: f32,
+) -> Result<(Vec<f32>, QuartzDecodeStats, crate::sparse_decoder::PendingKv)> {
     let m = &model.manifest;
     let seq_q = query_ids.len();
     let pos_offset = ctx.total_tokens;
@@ -360,7 +383,7 @@ pub fn run_sparse_query_with_loops_metal_resident(
             g.encode_causal_attn(&cb, &b_q, &bk_use, &bv_use, &b_attn_out, seq_q, tot_kv, lpoff, n_heads, eff_kvh, head_dim, sliding_window);
             cb.commit();
             cb.wait_until_completed();
-            if record_kv && !is_kv_shared && mut_ctx.is_some() {
+            if record_kv && !is_kv_shared && need_commit {
                 let stride = kv_heads * head_dim;
                 let mut hk = vec![0.0f32; seq_q * stride];
                 let mut hv = vec![0.0f32; seq_q * stride];
@@ -575,26 +598,6 @@ pub fn run_sparse_query_with_loops_metal_resident(
     let mut final_hidden = vec![0.0f32; seq_q * d];
     MetalInner::read_shared_f32(&b_normed, &mut final_hidden);
 
-    if let Some(ref mut cm) = mut_ctx {
-        for (li, (hk, hv, kv_heads, hd)) in new_sliding_kv {
-            let stride = kv_heads * hd;
-            let ring = cm.sliding_rings.entry(li).or_insert_with(|| SlidingRingKv::new(sliding_window, kv_heads, hd));
-            for t in 0..seq_q {
-                ring.push_token(&hk[t * stride..(t + 1) * stride], &hv[t * stride..(t + 1) * stride]);
-            }
-        }
-        for (li, (hk, hv, kv_heads, hd)) in new_global_kv {
-            let stride = kv_heads * hd;
-            if let Some(store) = cm.global_stores.get_mut(&li) {
-                for t in 0..seq_q {
-                    store.push_tail_token(&hk[t * stride..(t + 1) * stride], &hv[t * stride..(t + 1) * stride], pos_offset + t);
-                }
-            }
-        }
-        cm.input_ids.extend_from_slice(query_ids);
-        cm.total_tokens += seq_q;
-    }
-
     selected_union.sort_unstable();
     let lru_hit_rate = decode_lru.lock().map(|l| l.hit_rate()).unwrap_or(0.0);
     Ok((
@@ -604,6 +607,12 @@ pub fn run_sparse_query_with_loops_metal_resident(
             selected_blocks: selected_union,
             pass_deltas,
             lru_hit_rate,
+        },
+        crate::sparse_decoder::PendingKv {
+            sliding: new_sliding_kv,
+            global: new_global_kv,
+            pos_offset,
+            sliding_window,
         },
     ))
 }

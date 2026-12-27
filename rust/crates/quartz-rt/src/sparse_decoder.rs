@@ -632,41 +632,16 @@ pub fn run_sparse_query_with_loops_pinned(
     max_loops: usize,
     top_k: usize,
     halt_eps: f32,
-    #[allow(unused_variables)]
     pinned_blocks: &[usize],
 ) -> Result<(Vec<f32>, QuartzDecodeStats)> {
-    #[cfg(feature = "cuda")]
-    if let Some(cuda) = backend.as_cuda() {
-        if cuda.has_nvrtc() {
-            return crate::cuda_sparse_decoder::run_sparse_query_with_loops_cuda_resident_pinned(
-                cuda,
-                model,
-                ctx,
-                commit_kv,
-                decode_lru,
-                query_ids,
-                query_embeds,
-                max_loops,
-                top_k,
-                halt_eps,
-                pinned_blocks,
-            );
-        }
+    let (hidden, stats, kv) = prepare_sparse_query(
+        backend, model, ctx, commit_kv, decode_lru, query_ids, query_embeds,
+        max_loops, top_k, halt_eps, pinned_blocks,
+    )?;
+    if commit_kv {
+        kv.commit(ctx, query_ids);
     }
-    let ctx_ro = ctx.clone();
-    let mut_opt = if commit_kv { Some(ctx) } else { None };
-    run_sparse_query_with_loops(
-        backend,
-        model,
-        &ctx_ro,
-        mut_opt,
-        decode_lru,
-        query_ids,
-        query_embeds,
-        max_loops,
-        top_k,
-        halt_eps,
-    )
+    Ok((hidden, stats))
 }
 
 /// Query / Decode against an existing `PagedContext` with **Adaptive Looped Core ($T \in \{1, 2, 3\}$)**
@@ -676,7 +651,7 @@ pub fn run_sparse_query_with_loops(
     backend: &dyn Backend,
     model: &MappedModel,
     ctx: &PagedContext,
-    mut mut_ctx: Option<&mut PagedContext>,
+    mut_ctx: Option<&mut PagedContext>,
     decode_lru: &Mutex<SlabLruCache>,
     query_ids: &[u32],
     query_embeds: &[f32],
@@ -684,36 +659,87 @@ pub fn run_sparse_query_with_loops(
     top_k: usize,
     halt_eps: f32,
 ) -> Result<(Vec<f32>, QuartzDecodeStats)> {
+    let (hidden, stats, kv) = prepare_sparse_query(
+        backend, model, ctx, mut_ctx.is_some(), decode_lru, query_ids, query_embeds,
+        max_loops, top_k, halt_eps, &[],
+    )?;
+    if let Some(cm) = mut_ctx {
+        kv.commit(cm, query_ids);
+    }
+    Ok((hidden, stats))
+}
+
+type LayerKv = std::collections::HashMap<usize, (Vec<f32>, Vec<f32>, usize, usize)>;
+
+/// Pass-one rows stay outside the context until the verifier chooses a prefix.
+pub(crate) struct PendingKv {
+    pub(crate) sliding: LayerKv,
+    pub(crate) global: LayerKv,
+    pub(crate) pos_offset: usize,
+    pub(crate) sliding_window: usize,
+}
+
+impl PendingKv {
+    pub(crate) fn commit(self, cm: &mut PagedContext, query_ids: &[u32]) {
+        let seq_q = query_ids.len();
+        let pos_offset = self.pos_offset;
+        let sliding_window = self.sliding_window;
+        for (li, (hk, hv, kv_heads, hd)) in self.sliding {
+            let stride = kv_heads * hd;
+            let ring = cm
+                .sliding_rings
+                .entry(li)
+                .or_insert_with(|| SlidingRingKv::new(sliding_window, kv_heads, hd));
+            for t in 0..seq_q {
+                ring.push_token(&hk[t * stride..(t + 1) * stride], &hv[t * stride..(t + 1) * stride]);
+            }
+        }
+        for (li, (hk, hv, kv_heads, hd)) in self.global {
+            let stride = kv_heads * hd;
+            if let Some(store) = cm.global_stores.get_mut(&li) {
+                for t in 0..seq_q {
+                    store.push_tail_token(
+                        &hk[t * stride..(t + 1) * stride],
+                        &hv[t * stride..(t + 1) * stride],
+                        pos_offset + t,
+                    );
+                }
+            }
+        }
+        cm.input_ids.extend_from_slice(query_ids);
+        cm.total_tokens += seq_q;
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn prepare_sparse_query(
+    backend: &dyn Backend,
+    model: &MappedModel,
+    ctx: &PagedContext,
+    need_commit: bool,
+    decode_lru: &Mutex<SlabLruCache>,
+    query_ids: &[u32],
+    query_embeds: &[f32],
+    max_loops: usize,
+    top_k: usize,
+    halt_eps: f32,
+    #[allow(unused_variables)]
+    pinned_blocks: &[usize],
+) -> Result<(Vec<f32>, QuartzDecodeStats, PendingKv)> {
     #[cfg(feature = "cuda")]
     if let Some(cuda) = backend.as_cuda() {
         if cuda.has_nvrtc() {
-            return crate::cuda_sparse_decoder::run_sparse_query_with_loops_cuda_resident(
-                cuda,
-                model,
-                ctx,
-                mut_ctx,
-                decode_lru,
-                query_ids,
-                query_embeds,
-                max_loops,
-                top_k,
-                halt_eps,
+            return crate::cuda_sparse_decoder::run_sparse_query_cuda_core(
+                cuda, model, ctx, need_commit, decode_lru, query_ids, query_embeds,
+                max_loops, top_k, halt_eps, pinned_blocks,
             );
         }
     }
     #[cfg(all(target_os = "macos", feature = "metal"))]
     if let Some(metal) = backend.as_metal() {
-        return crate::metal_sparse_decoder::run_sparse_query_with_loops_metal_resident(
-            metal,
-            model,
-            ctx,
-            mut_ctx,
-            decode_lru,
-            query_ids,
-            query_embeds,
-            max_loops,
-            top_k,
-            halt_eps,
+        return crate::metal_sparse_decoder::prepare_sparse_query_metal(
+            metal, model, ctx, need_commit, decode_lru, query_ids, query_embeds,
+            max_loops, top_k, halt_eps,
         );
     }
 
@@ -793,10 +819,8 @@ pub fn run_sparse_query_with_loops(
     let mut loops_done = 1usize;
 
     let mut shared_sliding_kv: Option<(Vec<f32>, Vec<f32>, usize, usize, usize)> = None;
-    let mut new_sliding_kv: std::collections::HashMap<usize, (Vec<f32>, Vec<f32>, usize, usize)> =
-        std::collections::HashMap::new();
-    let mut new_global_kv: std::collections::HashMap<usize, (Vec<f32>, Vec<f32>, usize, usize)> =
-        std::collections::HashMap::new();
+    let mut new_sliding_kv = LayerKv::new();
+    let mut new_global_kv = LayerKv::new();
 
     let mut run_single_layer = |layer_idx: usize,
                                 h: &mut [f32],
@@ -837,7 +861,7 @@ pub fn run_sparse_query_with_loops(
                 apply_rope_1d_inplace(&mut k_new, seq_q, kv_heads, head_dim, &cos_sl, &sin_sl);
                 rms_norm_rows(&v_raw, None, seq_q * kv_heads, head_dim, eps, &mut v_new);
 
-                if record_kv && mut_ctx.is_some() {
+                if record_kv && need_commit {
                     new_sliding_kv.insert(layer_idx, (k_new.clone(), v_new.clone(), kv_heads, head_dim));
                 }
 
@@ -1080,33 +1104,6 @@ pub fn run_sparse_query_with_loops(
     let mut final_hidden = vec![0.0f32; seq_q * d];
     rms_norm_rows(&hidden, Some(final_ln), seq_q, d, eps, &mut final_hidden);
 
-    if let Some(ref mut cm) = mut_ctx {
-        for (li, (hk, hv, kv_heads, hd)) in new_sliding_kv {
-            let stride = kv_heads * hd;
-            let ring = cm
-                .sliding_rings
-                .entry(li)
-                .or_insert_with(|| SlidingRingKv::new(sliding_window, kv_heads, hd));
-            for t in 0..seq_q {
-                ring.push_token(&hk[t * stride..(t + 1) * stride], &hv[t * stride..(t + 1) * stride]);
-            }
-        }
-        for (li, (hk, hv, kv_heads, hd)) in new_global_kv {
-            let stride = kv_heads * hd;
-            if let Some(store) = cm.global_stores.get_mut(&li) {
-                for t in 0..seq_q {
-                    store.push_tail_token(
-                        &hk[t * stride..(t + 1) * stride],
-                        &hv[t * stride..(t + 1) * stride],
-                        pos_offset + t,
-                    );
-                }
-            }
-        }
-        cm.input_ids.extend_from_slice(query_ids);
-        cm.total_tokens += seq_q;
-    }
-
     selected_union.sort_unstable();
     let lru_hit_rate = decode_lru.lock().map(|l| l.hit_rate()).unwrap_or(0.0);
 
@@ -1118,5 +1115,63 @@ pub fn run_sparse_query_with_loops(
             pass_deltas,
             lru_hit_rate,
         },
+        PendingKv {
+            sliding: new_sliding_kv,
+            global: new_global_kv,
+            pos_offset,
+            sliding_window,
+        },
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mtp::verify_speculative_greedy_ids;
+
+    #[test]
+    fn commit_only_verified_rows_across_wraparound() {
+        let step = [5, 6, 7];
+        for (predictions, matches) in [([9, 9, 9], 0), ([6, 9, 9], 1), ([6, 7, 8], 2)] {
+            let (_, accepted) = verify_speculative_greedy_ids(step[0], &step[1..], &predictions);
+            assert_eq!(accepted, matches);
+            for prior in [3, 4, 7] {
+                let mut ctx = PagedContext::new("test".into(), 2, &[1], 1, 2, 2);
+                let mut expected = SlidingRingKv::new(4, 1, 2);
+                let push = |ring: &mut SlidingRingKv, id: u32| {
+                    let x = id as f32;
+                    ring.push_token(&[x, x + 10.], &[-x, -x - 10.]);
+                };
+                for id in 1..=prior {
+                    push(&mut expected, id);
+                    ctx.input_ids.push(id);
+                }
+                ctx.total_tokens = prior as usize;
+                ctx.sliding_rings.insert(0, expected.clone());
+                let rows = (
+                    vec![5., 15., 6., 16., 7., 17.],
+                    vec![-5., -15., -6., -16., -7., -17.],
+                    1,
+                    2,
+                );
+                let kv = PendingKv {
+                    sliding: [(0, rows.clone())].into(),
+                    global: [(1, rows)].into(),
+                    pos_offset: ctx.total_tokens,
+                    sliding_window: 4,
+                };
+                kv.commit(&mut ctx, &step[..1 + accepted]);
+                for &id in &step[..1 + matches] {
+                    push(&mut expected, id);
+                }
+                assert_eq!(ctx.sliding_rings[&0].ordered_kv(), expected.ordered_kv());
+                assert_eq!(ctx.total_tokens, expected.total_seen);
+                assert_eq!(ctx.input_ids.len(), expected.total_seen);
+                assert_eq!(
+                    ctx.global_stores[&1].tail_positions,
+                    (prior as usize..expected.total_seen).collect::<Vec<_>>()
+                );
+            }
+        }
+    }
 }
