@@ -4493,6 +4493,23 @@ mod cascade_tests {
     }
 
     #[test]
+    fn split_votes_preserve_probability_on_nonwinning_scores() {
+        use super::{ScoreVerification, blend_score};
+
+        let options = ["low", "medium", "high"].map(String::from);
+        let mut probs = BTreeMap::from([
+            ("low".into(), 0.0),
+            ("medium".into(), 1.0),
+            ("high".into(), 0.0),
+        ]);
+        let votes = std::collections::HashMap::from([("low".into(), 0.75), ("high".into(), 0.25)]);
+        let score = blend_score(&options, &mut probs, ScoreVerification::Votes(&votes), 0.5);
+
+        assert_eq!(options.map(|label| probs[&label]), [0.375, 0.5, 0.125]);
+        assert_eq!(score, 0.75); // 0 * 0.375 + 1 * 0.5 + 2 * 0.125
+    }
+
+    #[test]
     fn initial_verification_chat_budget() {
         let mut req: DecisionRequest = serde_json::from_str(r#"{"schema":[]}"#).unwrap();
         let budget = |req: &DecisionRequest| req.initial_verification_chat("verify".into(), None).max_tokens;
