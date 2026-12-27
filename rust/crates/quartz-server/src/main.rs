@@ -144,7 +144,7 @@ enum Commands {
         /// Disable automatic loading of `<model_dir>/loras/*.lora.safetensors`.
         #[arg(long, default_value_t = false)]
         no_auto_loras: bool,
-        /// Allow HTTP requests to reference local server filesystem paths (`image_path`, `audio_path`, `video_path`).
+        /// Allow HTTP requests to reference local server filesystem paths (`image_path`, `audio_path`, `video_path`, `video_frames`).
         /// Disabled by default to prevent arbitrary local file reads on exposed servers (also controlled by `QUARTZ_ALLOW_LOCAL_PATHS=1`).
         #[arg(long, default_value_t = false)]
         allow_local_paths: bool,
@@ -207,11 +207,15 @@ fn validate_media_paths(allow_local_paths: bool, media: &MediaPayload) -> Result
     if allow_local_paths {
         return Ok(());
     }
-    if media.image_path.is_some() || media.audio_path.is_some() || media.video_path.is_some() {
+    if media.image_path.is_some()
+        || media.audio_path.is_some()
+        || media.video_path.is_some()
+        || !media.video_frames.is_empty()
+    {
         return Err((
             StatusCode::FORBIDDEN,
             Json(json!({
-                "error": "Local filesystem media paths (`image_path`, `audio_path`, `video_path`) are disabled by default. Send base64 media payloads over HTTP, or start `quartz serve` with `--allow-local-paths` on trusted local hosts."
+                "error": "Local filesystem media paths (`image_path`, `audio_path`, `video_path`, `video_frames`) are disabled by default. Send base64 media payloads over HTTP, or start `quartz serve` with `--allow-local-paths` on trusted local hosts."
             })),
         ));
     }
@@ -2218,6 +2222,59 @@ mod tests {
         m.image_path = Some("/etc/passwd".to_string());
         assert_eq!(validate_media_paths(false, &m).unwrap_err().0, StatusCode::FORBIDDEN);
         assert!(validate_media_paths(true, &m).is_ok());
+    }
+
+    #[test]
+    fn test_video_frame_path_policy() {
+        let mut media = MediaPayload::default();
+        assert!(validate_media_paths(false, &media).is_ok());
+        media.video_frames_base64.push("YQ==".into());
+        assert!(validate_media_paths(false, &media).is_ok());
+
+        media.video_frames.push("frame.png".into());
+        assert_eq!(validate_media_paths(false, &media).unwrap_err().0, StatusCode::FORBIDDEN);
+        assert!(validate_media_paths(true, &media).is_ok());
+    }
+
+    #[tokio::test]
+    async fn test_video_frame_paths_forbidden_before_dispatch() {
+        // Closed queues would return 503 if any handler attempted dispatch.
+        let (tx, _) = mpsc::channel(1);
+        let state = State(ServerState {
+            hp_tx: tx.clone(),
+            lp_tx: tx,
+            model_id: String::new(),
+            backend_name: String::new(),
+            quant_mode: String::new(),
+            num_layers: 0,
+            hidden_size: 0,
+            mtp_steps: 0,
+            allow_local_paths: false,
+            api_key: None,
+            tier3_url: None,
+            tier3_model: None,
+            allow_client_tier3_url: false,
+        });
+        let req: EscalateRequest = serde_json::from_value(json!({
+            "decision": {"media": {"video_frames": ["frame.png"]}, "schema": []}
+        }))
+        .unwrap();
+        let media = req.decision.media.clone();
+
+        let err = create_context_handler(state.clone(), Json(media.clone()))
+            .await
+            .unwrap_err();
+        assert_eq!(err.0, StatusCode::FORBIDDEN);
+        let err = append_context_handler(state.clone(), AxumPath("ctx".into()), Json(media))
+            .await
+            .unwrap_err();
+        assert_eq!(err.0, StatusCode::FORBIDDEN);
+        let err = decide_handler(state.clone(), HeaderMap::new(), Json(req.decision.clone()))
+            .await
+            .unwrap_err();
+        assert_eq!(err.0, StatusCode::FORBIDDEN);
+        let err = escalate_handler(state, Json(req)).await.unwrap_err();
+        assert_eq!(err.0, StatusCode::FORBIDDEN);
     }
 
     #[test]
