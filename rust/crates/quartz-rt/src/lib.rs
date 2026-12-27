@@ -875,62 +875,16 @@ impl QuartzEngine {
             && req.media.audio_base64.is_none()
             && req.media.video_path.is_none()
             && req.media.video_frames.is_empty();
-        if mode == "logit" && can_logit {
-            return self.decide_inline_logit_tied(req);
-        }
-        if mode == "ensemble" && can_logit {
-            let mut r_head = self.decide_inline(req)?;
-            let r_logit = self.decide_inline_logit_tied(req)?;
-            let fid = &req.schema[0].id;
-            if let (Some(out_h), Some(out_l)) = (r_head.decisions.get_mut(fid), r_logit.decisions.get(fid)) {
-                let (probs_h, probs_l) = match (&*out_h, out_l) {
-                    (FieldDecisionOutput::Categorical { probs: ph, .. }, FieldDecisionOutput::Categorical { probs: pl, .. })
-                    | (FieldDecisionOutput::Score { probs: ph, .. }, FieldDecisionOutput::Score { probs: pl, .. }) => (ph.clone(), pl.clone()),
-                    _ => (BTreeMap::new(), BTreeMap::new()),
-                };
-                if !probs_h.is_empty() && probs_h.len() == probs_l.len() {
-                    let mut blended = BTreeMap::new();
-                    let mut sum = 0.0f32;
-                    for (k, &vh) in &probs_h {
-                        let vl = probs_l.get(k).copied().unwrap_or(0.0);
-                        let v = 0.35 * vh + 0.65 * vl;
-                        blended.insert(k.clone(), v);
-                        sum += v;
-                    }
-                    if sum > 0.0 {
-                        for v in blended.values_mut() {
-                            *v /= sum;
-                        }
-                    }
-                    let (best_k, best_p) = blended
-                        .iter()
-                        .max_by(|a, b| a.1.total_cmp(b.1))
-                        .map(|(k, &v)| (k.clone(), v))
-                        .unwrap_or_default();
-                    match out_h {
-                        FieldDecisionOutput::Categorical { decision, best_option, probs, confidence, .. } => {
-                            *probs = blended;
-                            *best_option = best_k.clone();
-                            *decision = best_k;
-                            *confidence = best_p;
-                        }
-                        FieldDecisionOutput::Score { decision, best_option, probs, confidence, expected_score, .. } => {
-                            let mut ev = 0.0f32;
-                            for (i, opt) in req.schema[0].options.iter().enumerate() {
-                                ev += (i as f32) * blended.get(opt).copied().unwrap_or(0.0);
-                            }
-                            *probs = blended;
-                            *best_option = best_k.clone();
-                            *decision = best_k;
-                            *confidence = best_p;
-                            *expected_score = ev;
-                        }
-                        _ => {}
-                    }
-                }
-            }
-            r_head.latency_ms += r_logit.latency_ms;
-            return Ok(r_head);
+        if (mode == "logit" || mode == "ensemble") && can_logit {
+            // The final S1 readout (tied logits, or the head/logit blend) goes through the shared
+            // threshold verifier exactly once, like the default head readout below.
+            return decide_inline_readout(
+                mode == "ensemble",
+                req,
+                || self.decide_inline(req),
+                || self.decide_inline_logit_tied(req),
+                |resp| self.apply_text_cascade(req, resp),
+            );
         }
         let mut cached_vis_emb: Option<(Vec<f32>, usize)> = None;
         let has_img = req.media.image_path.is_some() || req.media.image_base64.is_some();
@@ -1762,18 +1716,7 @@ impl QuartzEngine {
                 let tier3_key = req.cascade_tier3_api_key.as_deref().or(tier3_key_env.as_deref());
                 let tier3_thresh = req.cascade_tier3_threshold.unwrap_or(0.45);
                 let mut reasonings: Vec<String> = Vec::new();
-                for fld in &req.schema {
-                    if fld.options.len() < 2 {
-                        continue;
-                    }
-                    let (s1_conf, s1_best) = match resp.decisions.get(&fld.id) {
-                        Some(FieldDecisionOutput::Categorical { confidence, best_option, .. }) => (*confidence, best_option.clone()),
-                        Some(FieldDecisionOutput::Score { confidence, best_option, .. }) => (*confidence, best_option.clone()),
-                        _ => continue,
-                    };
-                    if s1_conf >= thresh {
-                        continue;
-                    }
+                for (fld, s1_conf, s1_best) in text_cascade_targets(req, resp) {
                     let mut prompt = String::new();
                     if let Some(ref txt) = req.media.text {
                         if req.context_id.is_none() && !txt.is_empty() {
@@ -4237,6 +4180,113 @@ pub fn build_escalate_rationale_prompt(
 }
 
 /// Extract the final chosen option from a concise System-2 CoT cascade response.
+/// Fields of an inline text decision that the cascade must verify with S2: categorical or score
+/// outputs with at least two options whose S1 confidence is strictly below the request threshold.
+/// Empty when the cascade is off (no threshold, or a threshold `<= 0`); confidence equal to the
+/// threshold skips verification, and a threshold above 1.0 (`always`) selects every eligible field.
+fn text_cascade_targets<'a>(
+    req: &'a DecisionRequest,
+    resp: &DecisionResponse,
+) -> Vec<(&'a SchemaFieldRequest, f32, String)> {
+    let Some(thresh) = req.cascade_conf_threshold.filter(|t| *t > 0.0) else {
+        return Vec::new();
+    };
+    let mut targets = Vec::new();
+    for fld in &req.schema {
+        if fld.options.len() < 2 {
+            continue;
+        }
+        let (s1_conf, s1_best) = match resp.decisions.get(&fld.id) {
+            Some(FieldDecisionOutput::Categorical { confidence, best_option, .. }) => (*confidence, best_option.clone()),
+            Some(FieldDecisionOutput::Score { confidence, best_option, .. }) => (*confidence, best_option.clone()),
+            _ => continue,
+        };
+        if s1_conf >= thresh {
+            continue;
+        }
+        targets.push((fld, s1_conf, s1_best));
+    }
+    targets
+}
+
+/// Blends the tied-logit readout into the schema-head response for the single field of an
+/// `"ensemble"` request (0.35 head + 0.65 logit, renormalized), updating the winner, confidence
+/// and expected score in place.
+fn blend_ensemble_readout(req: &DecisionRequest, head: &mut DecisionResponse, logit: &DecisionResponse) {
+    let fid = &req.schema[0].id;
+    if let (Some(out_h), Some(out_l)) = (head.decisions.get_mut(fid), logit.decisions.get(fid)) {
+        let (probs_h, probs_l) = match (&*out_h, out_l) {
+            (FieldDecisionOutput::Categorical { probs: ph, .. }, FieldDecisionOutput::Categorical { probs: pl, .. })
+            | (FieldDecisionOutput::Score { probs: ph, .. }, FieldDecisionOutput::Score { probs: pl, .. }) => (ph.clone(), pl.clone()),
+            _ => (BTreeMap::new(), BTreeMap::new()),
+        };
+        if !probs_h.is_empty() && probs_h.len() == probs_l.len() {
+            let mut blended = BTreeMap::new();
+            let mut sum = 0.0f32;
+            for (k, &vh) in &probs_h {
+                let vl = probs_l.get(k).copied().unwrap_or(0.0);
+                let v = 0.35 * vh + 0.65 * vl;
+                blended.insert(k.clone(), v);
+                sum += v;
+            }
+            if sum > 0.0 {
+                for v in blended.values_mut() {
+                    *v /= sum;
+                }
+            }
+            let (best_k, best_p) = blended
+                .iter()
+                .max_by(|a, b| a.1.total_cmp(b.1))
+                .map(|(k, &v)| (k.clone(), v))
+                .unwrap_or_default();
+            match out_h {
+                FieldDecisionOutput::Categorical { decision, best_option, probs, confidence, .. } => {
+                    *probs = blended;
+                    *best_option = best_k.clone();
+                    *decision = best_k;
+                    *confidence = best_p;
+                }
+                FieldDecisionOutput::Score { decision, best_option, probs, confidence, expected_score, .. } => {
+                    let mut ev = 0.0f32;
+                    for (i, opt) in req.schema[0].options.iter().enumerate() {
+                        ev += (i as f32) * blended.get(opt).copied().unwrap_or(0.0);
+                    }
+                    *probs = blended;
+                    *best_option = best_k.clone();
+                    *decision = best_k;
+                    *confidence = best_p;
+                    *expected_score = ev;
+                }
+                _ => {}
+            }
+        }
+    }
+}
+
+/// Scores an eligible inline text request with the `"logit"` or `"ensemble"` readout, then runs
+/// `cascade` exactly once on the final S1 result (for ensemble: after blending, so the threshold
+/// sees the blended confidence). The scorers and verifier are injected so the routing is testable
+/// without model weights.
+fn decide_inline_readout(
+    ensemble: bool,
+    req: &DecisionRequest,
+    head: impl FnOnce() -> Result<DecisionResponse>,
+    logit: impl FnOnce() -> Result<DecisionResponse>,
+    cascade: impl FnOnce(&mut DecisionResponse) -> Result<()>,
+) -> Result<DecisionResponse> {
+    let mut resp = if ensemble {
+        let mut r_head = head()?;
+        let r_logit = logit()?;
+        blend_ensemble_readout(req, &mut r_head, &r_logit);
+        r_head.latency_ms += r_logit.latency_ms;
+        r_head
+    } else {
+        logit()?
+    };
+    cascade(&mut resp)?;
+    Ok(resp)
+}
+
 fn parse_cascade_choice(text: &str, options: &[String]) -> Option<String> {
     if text.is_empty() || options.is_empty() {
         return None;
@@ -4618,5 +4668,247 @@ mod cascade_tests {
             cascade_tier3_api_key: None,
             cascade_tier3_threshold: None,
         };
+    }
+}
+
+#[cfg(test)]
+mod inline_readout_cascade_tests {
+    use super::{
+        DecisionRequest, DecisionResponse, FieldDecisionOutput, MediaPayload, SchemaFieldRequest,
+        decide_inline_readout, text_cascade_targets,
+    };
+    use std::cell::Cell;
+    use std::collections::BTreeMap;
+
+    const OPTS: [&str; 2] = ["no", "yes"];
+
+    fn req(field_type: &str, readout: &str, threshold: Option<f32>) -> DecisionRequest {
+        DecisionRequest {
+            request_id: "t".to_string(),
+            context_id: None,
+            media: MediaPayload {
+                text: Some("inline text".to_string()),
+                ..Default::default()
+            },
+            schema: vec![SchemaFieldRequest {
+                id: "f".to_string(),
+                field_type: field_type.to_string(),
+                question: "q".to_string(),
+                options: OPTS.iter().map(|s| s.to_string()).collect(),
+                modality: None,
+            }],
+            abstain_threshold: 0.4,
+            max_loops: 1,
+            top_k_blocks: None,
+            readout: Some(readout.to_string()),
+            logit_temperature: None,
+            decision_temperature: None,
+            box_zoom: None,
+            box_tiled: None,
+            box_cascade: None,
+            cascade_conf_threshold: threshold,
+            cascade_max_tokens: None,
+            cascade_reasoning_effort: None,
+            cascade_tools: None,
+            cascade_tier3_url: None,
+            cascade_tier3_model: None,
+            cascade_tier3_api_key: None,
+            cascade_tier3_threshold: None,
+        }
+    }
+
+    /// An S1 response whose single field puts `p_yes` on "yes" (binary fractions keep f32 exact).
+    fn s1(field_type: &str, p_yes: f32) -> DecisionResponse {
+        let mut probs = BTreeMap::new();
+        probs.insert("no".to_string(), 1.0 - p_yes);
+        probs.insert("yes".to_string(), p_yes);
+        let (best, conf) = if p_yes >= 0.5 { ("yes", p_yes) } else { ("no", 1.0 - p_yes) };
+        let field = if field_type == "score" {
+            FieldDecisionOutput::Score {
+                field_type: "score".to_string(),
+                decision: best.to_string(),
+                best_option: best.to_string(),
+                expected_score: p_yes,
+                expected_score_ci_95: [p_yes, p_yes],
+                probs,
+                credible_intervals_95: BTreeMap::new(),
+                confidence: conf,
+                epistemic_uncertainty: 0.1,
+                evidence_strength: 1.0,
+                needs_escalation: false,
+            }
+        } else {
+            FieldDecisionOutput::Categorical {
+                field_type: field_type.to_string(),
+                decision: best.to_string(),
+                best_option: best.to_string(),
+                probs,
+                credible_intervals_95: BTreeMap::new(),
+                confidence: conf,
+                epistemic_uncertainty: 0.1,
+                evidence_strength: 1.0,
+                needs_escalation: false,
+            }
+        };
+        let mut decisions = BTreeMap::new();
+        decisions.insert("f".to_string(), field);
+        DecisionResponse {
+            request_id: "t".to_string(),
+            backend: "test".to_string(),
+            latency_ms: 1.0,
+            num_prefill_tokens: 8,
+            prefix_cache_hit: false,
+            abstain_threshold: 0.4,
+            needs_escalation: false,
+            loops_executed: 1,
+            selected_block_ids: vec![],
+            lm_head_faulted: false,
+            cascade_escalated: false,
+            cascade_reasoning: None,
+            decisions,
+        }
+    }
+
+    fn conf_and_best(resp: &DecisionResponse) -> (f32, String) {
+        match &resp.decisions["f"] {
+            FieldDecisionOutput::Categorical { confidence, best_option, .. }
+            | FieldDecisionOutput::Score { confidence, best_option, .. } => (*confidence, best_option.clone()),
+            _ => panic!("unexpected field output"),
+        }
+    }
+
+    struct Run {
+        resp: DecisionResponse,
+        head_calls: usize,
+        logit_calls: usize,
+        cascade_calls: usize,
+        /// `(confidence, winner)` the verifier was asked to check, per verified field.
+        verified: Vec<(f32, String)>,
+    }
+
+    /// Drives the production routing with canned S1 scorers and a stand-in S2 verifier that uses
+    /// the production threshold selection and, like the real one, reports execution (and the
+    /// generation shard it faults in) only for fields it actually verified.
+    fn run(readout: &str, field_type: &str, threshold: Option<f32>, head_p: f32, logit_p: f32) -> Run {
+        let r = req(field_type, readout, threshold);
+        let (head_calls, logit_calls, cascade_calls) = (Cell::new(0), Cell::new(0), Cell::new(0));
+        let mut verified = Vec::new();
+        let resp = decide_inline_readout(
+            readout == "ensemble",
+            &r,
+            || {
+                head_calls.set(head_calls.get() + 1);
+                Ok(s1(field_type, head_p))
+            },
+            || {
+                logit_calls.set(logit_calls.get() + 1);
+                Ok(s1(field_type, logit_p))
+            },
+            |resp| {
+                cascade_calls.set(cascade_calls.get() + 1);
+                for (fld, conf, best) in text_cascade_targets(&r, resp) {
+                    assert_eq!(fld.id, "f");
+                    verified.push((conf, best));
+                    resp.cascade_escalated = true;
+                    resp.lm_head_faulted = true;
+                }
+                Ok(())
+            },
+        )
+        .unwrap();
+        Run {
+            resp,
+            head_calls: head_calls.get(),
+            logit_calls: logit_calls.get(),
+            cascade_calls: cascade_calls.get(),
+            verified,
+        }
+    }
+
+    // Ensemble fixture: head 0.25 / logit 1.0 on "yes" blends to 0.35 * 0.25 + 0.65 * 1.0 = 0.7375.
+    const HEAD_P: f32 = 0.25;
+    const LOGIT_P: f32 = 1.0;
+
+    fn blended_conf() -> f32 {
+        let yes = 0.35f32 * HEAD_P + 0.65f32 * LOGIT_P;
+        let no = 0.35f32 * (1.0 - HEAD_P) + 0.65f32 * (1.0 - LOGIT_P);
+        yes / (yes + no)
+    }
+
+    #[test]
+    fn logit_readout_verifies_below_threshold_exactly_once() {
+        for ft in ["choice", "score"] {
+            // 0.75 < 0.8 -> verify; `always` is a threshold above 1.0 and verifies even at 1.0.
+            for (thr, p) in [(0.8, 0.75), (1.01, 0.75), (1.01, 1.0)] {
+                let out = run("logit", ft, Some(thr), 0.0, p);
+                assert_eq!((out.head_calls, out.logit_calls, out.cascade_calls), (0, 1, 1), "{ft} thr={thr}");
+                assert_eq!(out.verified, vec![(p, "yes".to_string())], "{ft} thr={thr}");
+                assert!(out.resp.cascade_escalated, "{ft} thr={thr}");
+            }
+        }
+    }
+
+    #[test]
+    fn logit_readout_skips_at_equality_and_when_off() {
+        for ft in ["choice", "score"] {
+            for thr in [Some(0.75), Some(0.5), Some(0.0), None] {
+                let out = run("logit", ft, thr, 0.0, 0.75);
+                assert_eq!((out.head_calls, out.logit_calls, out.cascade_calls), (0, 1, 1), "{ft} thr={thr:?}");
+                assert!(out.verified.is_empty(), "{ft} thr={thr:?}");
+                // Pure S1: no verifier execution reported and the generation shard stays untouched.
+                assert!(!out.resp.cascade_escalated, "{ft} thr={thr:?}");
+                assert!(!out.resp.lm_head_faulted, "{ft} thr={thr:?}");
+                assert!(out.resp.cascade_reasoning.is_none(), "{ft} thr={thr:?}");
+                assert_eq!(conf_and_best(&out.resp), (0.75, "yes".to_string()));
+            }
+        }
+    }
+
+    #[test]
+    fn ensemble_readout_thresholds_on_blended_confidence_exactly_once() {
+        let blended = blended_conf();
+        // Sanity: the blend sits strictly between the two readouts' own confidences (0.75, 1.0),
+        // so the thresholds below tell blended confidence apart from either input.
+        assert!(blended < 0.75 && blended > 0.7);
+        for ft in ["choice", "score"] {
+            // 0.74 is above the blend but below both the head (0.75 on "no") and logit (1.0 on
+            // "yes") confidences: only blended confidence triggers verification here.
+            for thr in [0.74, 1.01] {
+                let out = run("ensemble", ft, Some(thr), HEAD_P, LOGIT_P);
+                assert_eq!((out.head_calls, out.logit_calls, out.cascade_calls), (1, 1, 1), "{ft} thr={thr}");
+                assert_eq!(out.verified, vec![(blended, "yes".to_string())], "{ft} thr={thr}");
+                assert!(out.resp.cascade_escalated, "{ft} thr={thr}");
+            }
+        }
+    }
+
+    #[test]
+    fn ensemble_readout_skips_at_equality_and_when_off() {
+        let blended = blended_conf();
+        for ft in ["choice", "score"] {
+            for thr in [Some(blended), Some(0.0), None] {
+                let out = run("ensemble", ft, thr, HEAD_P, LOGIT_P);
+                assert_eq!((out.head_calls, out.logit_calls, out.cascade_calls), (1, 1, 1), "{ft} thr={thr:?}");
+                assert!(out.verified.is_empty(), "{ft} thr={thr:?}");
+                assert!(!out.resp.cascade_escalated, "{ft} thr={thr:?}");
+                assert!(!out.resp.lm_head_faulted, "{ft} thr={thr:?}");
+                assert!(out.resp.cascade_reasoning.is_none(), "{ft} thr={thr:?}");
+                assert_eq!(conf_and_best(&out.resp), (blended, "yes".to_string()));
+                // Both S1 passes are accounted for in latency.
+                assert_eq!(out.resp.latency_ms, 2.0);
+            }
+        }
+    }
+
+    #[test]
+    fn cascade_targets_ignore_ineligible_fields() {
+        // Fewer than two options never enters threshold verification, even under `always`.
+        let mut r = req("choice", "logit", Some(1.01));
+        r.schema[0].options.truncate(1);
+        assert!(text_cascade_targets(&r, &s1("choice", 0.75)).is_empty());
+        // A field with no S1 output is skipped rather than verified.
+        let mut r = req("choice", "logit", Some(1.01));
+        r.schema[0].id = "missing".to_string();
+        assert!(text_cascade_targets(&r, &s1("choice", 0.75)).is_empty());
     }
 }
