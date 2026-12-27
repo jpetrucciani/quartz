@@ -2536,6 +2536,37 @@ mod tests {
     }
 
     #[test]
+    fn test_cascade_token_overrides() {
+        let mut headers = HeaderMap::new();
+        headers.insert("x-quartz-escalate", HeaderValue::from_static("always"));
+        let mut req = base_decision_req();
+        apply_escalation_headers(&headers, &mut req).unwrap();
+        assert_eq!(req.cascade_max_tokens, Some(512));
+
+        for tokens in [1, 31, 2049, 4096] {
+            headers.insert("x-quartz-max-tokens", HeaderValue::from(tokens));
+            let mut req = base_decision_req();
+            apply_escalation_headers(&headers, &mut req).unwrap();
+            assert_eq!(req.cascade_max_tokens, Some(tokens));
+        }
+
+        let mut req: DecisionRequest = serde_json::from_value(json!({
+            "schema": [], "cascade_max_tokens": 31
+        })).unwrap();
+        headers.insert("x-quartz-max-tokens", HeaderValue::from_static("2049"));
+        apply_escalation_headers(&headers, &mut req).unwrap();
+        assert_eq!(req.cascade_max_tokens, Some(31));
+
+        for invalid in ["0", "4097"] {
+            headers.insert("x-quartz-max-tokens", HeaderValue::from_static(invalid));
+            assert_eq!(
+                apply_escalation_headers(&headers, &mut base_decision_req()).unwrap_err().0,
+                StatusCode::BAD_REQUEST
+            );
+        }
+    }
+
+    #[test]
     fn test_attach_decision_response_headers() {
         let dec = DecisionResponse {
             request_id: "r1".to_string(),

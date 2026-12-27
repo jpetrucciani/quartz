@@ -214,12 +214,14 @@ Any standard client, SDK, or reverse proxy can opt into Quartz's **System-1 → 
   - `X-Quartz-Loops`: integer in `1..=3`
   - `X-Quartz-Tools`: `true` | `false`
   - `X-Quartz-Reasoning-Effort`: `none` | `low` | `medium` | `high`
-  - `X-Quartz-Max-Tokens`: integer in `1..=4096`
+  - `X-Quartz-Max-Tokens`: integer in `1..=4096`. Sets the initial ordinary System-2 chat budget for each escalated inline text field. JSON `cascade_max_tokens` takes precedence over the header, which overrides the preset. Without either override or a preset budget, the default is 384 tokens, or 1024 with reasoning effort set.
 - **Response telemetry headers** (returned on `/v1/decide`, `/v1/decisions`, and `/v1/systemone`):
   - `X-Quartz-Escalate-Level`: effective preset (`off`, `fast`, `balanced`, `high`, `always`, or `custom`)
   - `X-Quartz-Escalated`: `true` | `false` (whether System-2 cascade actually triggered)
   - `X-Quartz-Loops`: number of Looped Core passes executed (`1`–`3`)
   - `X-Quartz-Latency-Ms`: server-side latency in milliseconds
+
+The budget applies per call. CUDA DeepConf multi-branch verification clamps it to 32–1024 tokens per branch. Follow-up calls have separate limits of 180 tokens for Python results, 160 for built-in tool results, 24 for final choice extraction, and 420 for reconsideration. Total generation across fields and calls can exceed the override.
 
 ### `POST /v1/escalate`
 
