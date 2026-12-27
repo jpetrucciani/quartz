@@ -4178,14 +4178,12 @@ pub fn build_escalate_rationale_prompt(
     prompt
 }
 
-#[cfg(any(feature = "cuda", test))]
 enum ScoreVerification<'a> {
     Votes(&'a std::collections::HashMap<String, f32>),
     Choice(&'a str),
 }
 
 /// Blend S2 into S1 and return the expected zero-based index in schema order.
-#[cfg(any(feature = "cuda", test))]
 fn blend_score(
     options: &[String],
     probs: &mut BTreeMap<String, f32>,
