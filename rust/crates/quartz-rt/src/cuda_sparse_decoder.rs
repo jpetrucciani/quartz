@@ -8,7 +8,7 @@
 //!   (fused INT8 cold-slab dequant + lazy 25% p-RoPE + online softmax, supporting both unpermuted and
 //!   export-permuted p-RoPE weights!).
 //! - Supports BOTH read-only warm `/v1/decide` queries (`run_sparse_query_with_loops_cuda_resident`)
-//!   AND mutating Stream-Linear ingest / incremental System-2 token-append + MTP rollback!
+//!   AND mutating Stream-Linear ingest / incremental System-2 token-append + MTP verification!
 
 use crate::cuda_decoder::{TempGpuAllocs, cached_norm_w, linear_device};
 use crate::ops::build_rope_1d;
@@ -718,7 +718,7 @@ pub fn run_sparse_query_with_loops_cuda_resident_pinned(
     pinned_blocks: &[usize],
 ) -> Result<(Vec<f32>, QuartzDecodeStats)> {
     // Run GPU pass reading immutable `&*ctx`, collecting new KV into local maps, then commit into `ctx`!
-    let (final_hidden, stats, new_sliding_kv, new_global_kv, pos_offset, sliding_window) =
+    let (final_hidden, stats, kv) =
         run_sparse_query_cuda_core(
             cuda,
             model,
@@ -733,44 +733,9 @@ pub fn run_sparse_query_with_loops_cuda_resident_pinned(
             pinned_blocks,
         )?;
     if commit_kv {
-        commit_sparse_kv(ctx, new_sliding_kv, new_global_kv, query_ids, pos_offset, sliding_window);
+        kv.commit(ctx, query_ids);
     }
     Ok((final_hidden, stats))
-}
-
-fn commit_sparse_kv(
-    cm: &mut PagedContext,
-    new_sliding_kv: HashMap<usize, (Vec<f32>, Vec<f32>, usize, usize)>,
-    new_global_kv: HashMap<usize, (Vec<f32>, Vec<f32>, usize, usize)>,
-    query_ids: &[u32],
-    pos_offset: usize,
-    sliding_window: usize,
-) {
-    let seq_q = query_ids.len();
-    for (li, (hk, hv, kv_heads, hd)) in new_sliding_kv {
-        let stride = kv_heads * hd;
-        let ring = cm
-            .sliding_rings
-            .entry(li)
-            .or_insert_with(|| SlidingRingKv::new(sliding_window, kv_heads, hd));
-        for t in 0..seq_q {
-            ring.push_token(&hk[t * stride..(t + 1) * stride], &hv[t * stride..(t + 1) * stride]);
-        }
-    }
-    for (li, (hk, hv, kv_heads, hd)) in new_global_kv {
-        let stride = kv_heads * hd;
-        if let Some(store) = cm.global_stores.get_mut(&li) {
-            for t in 0..seq_q {
-                store.push_tail_token(
-                    &hk[t * stride..(t + 1) * stride],
-                    &hv[t * stride..(t + 1) * stride],
-                    pos_offset + t,
-                );
-            }
-        }
-    }
-    cm.input_ids.extend_from_slice(query_ids);
-    cm.total_tokens += seq_q;
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -787,7 +752,7 @@ fn run_sparse_query_cuda_impl(
     halt_eps: f32,
     pinned_blocks: &[usize],
 ) -> Result<(Vec<f32>, QuartzDecodeStats)> {
-    let (final_hidden, stats, new_sliding_kv, new_global_kv, pos_offset, sliding_window) =
+    let (final_hidden, stats, kv) =
         run_sparse_query_cuda_core(
             cuda,
             model,
@@ -802,13 +767,13 @@ fn run_sparse_query_cuda_impl(
             pinned_blocks,
         )?;
     if let Some(cm) = mut_ctx {
-        commit_sparse_kv(cm, new_sliding_kv, new_global_kv, query_ids, pos_offset, sliding_window);
+        kv.commit(cm, query_ids);
     }
     Ok((final_hidden, stats))
 }
 
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-fn run_sparse_query_cuda_core(
+pub(crate) fn run_sparse_query_cuda_core(
     cuda: &CudaBackend,
     model: &MappedModel,
     ctx: &PagedContext,
@@ -820,14 +785,7 @@ fn run_sparse_query_cuda_core(
     top_k: usize,
     halt_eps: f32,
     pinned_blocks: &[usize],
-) -> Result<(
-    Vec<f32>,
-    QuartzDecodeStats,
-    HashMap<usize, (Vec<f32>, Vec<f32>, usize, usize)>,
-    HashMap<usize, (Vec<f32>, Vec<f32>, usize, usize)>,
-    usize,
-    usize,
-)> {
+) -> Result<(Vec<f32>, QuartzDecodeStats, crate::sparse_decoder::PendingKv)> {
     let m = &model.manifest;
     let seq_q = query_ids.len();
     let pos_offset = ctx.total_tokens;
@@ -1210,9 +1168,11 @@ fn run_sparse_query_cuda_core(
             pass_deltas,
             lru_hit_rate,
         },
-        new_sliding_kv,
-        new_global_kv,
-        pos_offset,
-        sliding_window,
+        crate::sparse_decoder::PendingKv {
+            sliding: new_sliding_kv,
+            global: new_global_kv,
+            pos_offset,
+            sliding_window,
+        },
     ))
 }

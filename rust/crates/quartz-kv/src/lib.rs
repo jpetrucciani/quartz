@@ -348,11 +348,6 @@ impl SlidingRingKv {
         (ko, vo)
     }
 
-    /// Roll back `n_tokens` from the ring tail (used after speculative MTP draft rejection).
-    pub fn rollback(&mut self, n_tokens: usize) {
-        self.total_seen = self.total_seen.saturating_sub(n_tokens);
-    }
-
     pub fn byte_size(&self) -> usize {
         (self.k.len() + self.v.len()) * 4
     }
@@ -427,23 +422,6 @@ impl PagedContext {
 
     pub fn sliding_ring_bytes(&self) -> usize {
         self.sliding_rings.values().map(|r| r.byte_size()).sum()
-    }
-
-    /// Roll back `n_tokens` from sliding rings, global active tails, and `input_ids`
-    /// (used for lossless KV rollback after MTP speculative draft rejection!).
-    pub fn rollback_tokens(&mut self, n_tokens: usize) {
-        if n_tokens == 0 {
-            return;
-        }
-        for ring in self.sliding_rings.values_mut() {
-            ring.rollback(n_tokens);
-        }
-        for store in self.global_stores.values_mut() {
-            store.rollback_tail(n_tokens);
-        }
-        let keep_ids = self.input_ids.len().saturating_sub(n_tokens);
-        self.input_ids.truncate(keep_ids);
-        self.total_tokens = self.total_tokens.saturating_sub(n_tokens);
     }
 }
 
