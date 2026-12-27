@@ -5,7 +5,7 @@ use anyhow::{Result, ensure};
 use half::f16;
 use quartz_media::blocks::BlockMeta;
 use std::collections::{HashMap, VecDeque};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, Weak};
 
 pub const COLD_PAGE_TOKENS: usize = 64;
 
@@ -108,13 +108,22 @@ pub struct HotDecodedSlab {
     pub head_dim: usize,
 }
 
+type SlabKey = (usize, usize, usize); // layer, local block, Arc allocation address
+
+struct CachedSlab {
+    // Reserve the address until eviction, even after context deletion, without
+    // retaining the cold buffers. Arc::make_mut also detaches from this Weak.
+    _source: Weak<ColdSlabInt8>,
+    decoded: HotDecodedSlab,
+}
+
 /// NOSA-Style LRU Decode Slab Cache (SPEC.md §4.1):
 /// Absorbs >80% of cold-tier slab reads across consecutive autoregressive decode steps
 /// thanks to high temporal block-selection locality in sparse global attention.
 pub struct SlabLruCache {
     capacity: usize,
-    map: HashMap<(usize, usize), HotDecodedSlab>, // key = (global_layer_idx, block_id)
-    order: VecDeque<(usize, usize)>,
+    map: HashMap<SlabKey, CachedSlab>,
+    order: VecDeque<SlabKey>,
     pub hits: u64,
     pub misses: u64,
 }
@@ -134,17 +143,17 @@ impl SlabLruCache {
         &mut self,
         layer_idx: usize,
         block_id: usize,
-        cold: &ColdSlabInt8,
+        cold: &Arc<ColdSlabInt8>,
     ) -> HotDecodedSlab {
-        let key = (layer_idx, block_id);
-        if let Some(val) = self.map.get(&key).cloned() {
+        let key = (layer_idx, block_id, Arc::as_ptr(cold) as usize);
+        if let Some(val) = self.map.get(&key) {
             self.hits += 1;
             // Refresh LRU recency
             if let Some(pos) = self.order.iter().position(|&k| k == key) {
                 self.order.remove(pos);
             }
             self.order.push_back(key);
-            return val;
+            return val.decoded.clone();
         }
 
         self.misses += 1;
@@ -161,7 +170,13 @@ impl SlabLruCache {
                 self.map.remove(&evict_key);
             }
         }
-        self.map.insert(key, entry.clone());
+        self.map.insert(
+            key,
+            CachedSlab {
+                _source: Arc::downgrade(cold),
+                decoded: entry.clone(),
+            },
+        );
         self.order.push_back(key);
         entry
     }
@@ -495,8 +510,8 @@ mod tests {
 
         // Simulate NOSA decode cache locality (>85% hit rate across 100 steps accessing 16 hot blocks)
         let mut lru = SlabLruCache::new(32);
-        let slabs: Vec<ColdSlabInt8> = (0..64)
-            .map(|_| ColdSlabInt8::quantize_from_f32(&k, &v, num_tokens, kv_heads, head_dim))
+        let slabs: Vec<Arc<ColdSlabInt8>> = (0..64)
+            .map(|_| Arc::new(ColdSlabInt8::quantize_from_f32(&k, &v, num_tokens, kv_heads, head_dim)))
             .collect();
         for step in 0..100usize {
             for k_idx in 0..16usize {
@@ -506,6 +521,77 @@ mod tests {
             }
         }
         assert!(lru.hit_rate() > 0.85, "hit_rate={}", lru.hit_rate());
+    }
+
+    fn context_with_block(value: f32) -> PagedContext {
+        let mut ctx = PagedContext::new("mounted".into(), 2, &[23], 1, 2, 1);
+        ctx.global_stores
+            .get_mut(&23)
+            .unwrap()
+            .append_block(&[value], &[value; 2], &[value; 2], &[-value; 2], 1)
+            .unwrap();
+        ctx
+    }
+
+    fn check_decode(lru: &mut SlabLruCache, ctx: &PagedContext) -> HotDecodedSlab {
+        let slab = &ctx.global_stores[&23].cold_slabs[0];
+        let (k, v) = slab.dequantize_to_f32();
+        let hot = lru.get_or_dequant(23, 0, slab);
+        assert_eq!(*hot.k_pre_rope, k);
+        assert_eq!(*hot.v, v);
+        hot
+    }
+
+    #[test]
+    fn independent_slabs_at_same_coordinates_have_distinct_lru_entries() {
+        let mut lru = SlabLruCache::new(2);
+        let a = context_with_block(1.0);
+        let b = context_with_block(2.0);
+        let c = context_with_block(3.0);
+        for ctx in [&a, &b, &a, &b, &a] {
+            check_decode(&mut lru, ctx);
+        }
+        assert_eq!((lru.hits, lru.misses), (3, 2));
+
+        check_decode(&mut lru, &c); // B was least recently used.
+        check_decode(&mut lru, &a);
+        assert_eq!((lru.hits, lru.misses), (4, 3));
+        check_decode(&mut lru, &b);
+        assert_eq!((lru.len(), lru.order.len(), lru.misses), (2, 2, 4));
+    }
+
+    #[test]
+    fn modifying_a_cached_slab_through_make_mut_requires_a_new_decode() {
+        let mut lru = SlabLruCache::new(1);
+        let mut ctx = context_with_block(1.0);
+        check_decode(&mut lru, &ctx);
+        let slab = &mut ctx.global_stores.get_mut(&23).unwrap().cold_slabs[0];
+        Arc::make_mut(slab).v_q8[0] = 0;
+        check_decode(&mut lru, &ctx);
+        assert_eq!((lru.len(), lru.misses), (1, 2));
+    }
+
+    #[test]
+    fn shared_decode_survives_fork_and_isolated_replacement() {
+        let store = ContextStore::new(4);
+        let original = store.insert(context_with_block(1.0));
+        let mut lru = store.decode_lru.lock().unwrap();
+        let first = check_decode(&mut lru, &original);
+        let fork = store.insert(original.fork_cow(original.context_id.clone()));
+        let shared = check_decode(&mut lru, &fork);
+        assert!(Arc::ptr_eq(&first.k_pre_rope, &shared.k_pre_rope));
+        assert!(Arc::ptr_eq(&first.v, &shared.v));
+
+        let replacement = store.insert(context_with_block(2.0));
+        check_decode(&mut lru, &replacement);
+        check_decode(&mut lru, &original);
+        let weak = Arc::downgrade(&replacement.global_stores[&23].cold_slabs[0]);
+        assert!(store.remove("mounted"));
+        drop(replacement);
+        assert!(weak.upgrade().is_none());
+        drop(weak);
+        check_decode(&mut lru, &store.insert(context_with_block(3.0)));
+        assert_eq!((lru.hits, lru.misses), (2, 3));
     }
 
     #[test]

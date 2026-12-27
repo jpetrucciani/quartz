@@ -1649,8 +1649,8 @@ fn run_kernel_benchmarks(top_k: usize) -> Value {
 
     // 3. NOSA LRU decode cache hit rate (128 decode steps, 4 unique global layers, 85% temporal locality)
     let mut lru = SlabLruCache::new(128);
-    let cold_pool: Vec<ColdSlabInt8> = (0..256)
-        .map(|_| ColdSlabInt8::quantize_from_f32(&k_raw, &v_raw, slab_toks, kv_heads, head_dim))
+    let cold_pool: Vec<Arc<ColdSlabInt8>> = (0..256)
+        .map(|_| Arc::new(ColdSlabInt8::quantize_from_f32(&k_raw, &v_raw, slab_toks, kv_heads, head_dim)))
         .collect();
     let t_lru = Instant::now();
     for step in 0..128usize {
