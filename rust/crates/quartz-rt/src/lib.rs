@@ -189,7 +189,7 @@ pub struct DecisionRequest {
     /// inside the same `/v1/decide` call, while high-confidence queries stay pure 30ms System-1!
     #[serde(default)]
     pub cascade_conf_threshold: Option<f32>,
-    /// Max System-2 reasoning tokens when adaptive cascade triggers (default 384, or 1024 with thinking).
+    /// Initial ordinary System-2 verification budget per field (1..=4096, default 384 or 1024 with thinking).
     #[serde(default)]
     pub cascade_max_tokens: Option<usize>,
     /// Optional Gemma 4 native `<|think|>` reasoning effort for System-2 cascade (e.g. `"medium"`, `"high"`).
@@ -375,6 +375,27 @@ pub struct ChatCompletionRequest {
     /// Optional registered zero-drift LoRA sidecar adapter name (e.g. `"box_specialist"`, `"hard_reason"`).
     #[serde(default)]
     pub lora_adapter: Option<String>,
+}
+
+impl DecisionRequest {
+    fn initial_verification_chat(&self, prompt: String, lora_adapter: Option<String>) -> ChatCompletionRequest {
+        let default_tokens = if self.cascade_reasoning_effort.is_some() { 1024 } else { 384 };
+        ChatCompletionRequest {
+            model: None,
+            context_id: self.context_id.clone(),
+            messages: vec![ChatMessage {
+                role: "user".to_string(),
+                content: prompt,
+            }],
+            max_tokens: self.cascade_max_tokens.unwrap_or(default_tokens).clamp(1, 4096),
+            temperature: Some(0.0),
+            stream: false,
+            reasoning_effort: self.cascade_reasoning_effort.clone(),
+            use_mtp: true,
+            response_format: None,
+            lora_adapter,
+        }
+    }
 }
 
 fn default_max_tokens() -> usize {
@@ -1788,8 +1809,6 @@ impl QuartzEngine {
     fn apply_text_cascade(&self, req: &DecisionRequest, resp: &mut DecisionResponse) -> Result<()> {
         if let Some(thresh) = req.cascade_conf_threshold {
             if thresh > 0.0 {
-                let default_toks = if req.cascade_reasoning_effort.is_some() { 1024 } else { 384 };
-                let max_s2_toks = req.cascade_max_tokens.unwrap_or(default_toks).clamp(32, 2048);
                 let use_tools = req.cascade_tools.unwrap_or(false);
                 let tier3_url = req.cascade_tier3_url.as_deref().filter(|s| !s.trim().is_empty());
                 let tier3_model = req.cascade_tier3_model.as_deref().unwrap_or("qwen3.8");
@@ -1907,6 +1926,8 @@ impl QuartzEngine {
                         None
                     };
 
+                    let chat_req = req.initial_verification_chat(prompt.clone(), hard_lora.clone());
+
                     // Experiment #1: DeepConf Parallel Thinking (`B = 2..=8` CUDA Graph + Early-Pruning + Confidence-Weighted Voting!)
                     #[allow(unused_mut)]
                     let mut deepconf_vote_probs: Option<std::collections::HashMap<String, f32>> = None;
@@ -1937,7 +1958,7 @@ impl QuartzEngine {
                                     &self.model,
                                     &p_ids,
                                     deepconf_b,
-                                    max_s2_toks.min(1024),
+                                    chat_req.max_tokens.clamp(32, 1024),
                                     0.65,
                                     0.90,
                                     eos_id,
@@ -2013,21 +2034,6 @@ impl QuartzEngine {
                         }
                     }
 
-                    let chat_req = ChatCompletionRequest {
-                        model: None,
-                        context_id: req.context_id.clone(),
-                        messages: vec![ChatMessage {
-                            role: "user".to_string(),
-                            content: prompt.clone(),
-                        }],
-                        max_tokens: max_s2_toks,
-                        temperature: Some(0.0),
-                        stream: false,
-                        reasoning_effort: req.cascade_reasoning_effort.clone(),
-                        use_mtp: true,
-                        response_format: None,
-                        lora_adapter: hard_lora.clone(),
-                    };
                     if let Some(dc_probs) = deepconf_vote_probs {
                         let full_text = deepconf_best_text.unwrap_or_default();
                         let top_dc = dc_probs
@@ -4382,6 +4388,24 @@ mod cascade_tests {
     };
     use std::collections::BTreeMap;
     use tokenizers::Tokenizer;
+
+    #[test]
+    fn initial_verification_chat_budget() {
+        let mut req: DecisionRequest = serde_json::from_str(r#"{"schema":[]}"#).unwrap();
+        let budget = |req: &DecisionRequest| req.initial_verification_chat("verify".into(), None).max_tokens;
+        assert_eq!(budget(&req), 384);
+        req.cascade_reasoning_effort = Some("high".into());
+        assert_eq!(budget(&req), 1024);
+
+        for tokens in [1, 31, 2049, 4096] {
+            let req = serde_json::from_value(serde_json::json!({
+                "schema": [],
+                "cascade_reasoning_effort": "high",
+                "cascade_max_tokens": tokens
+            })).unwrap();
+            assert_eq!(budget(&req), tokens);
+        }
+    }
 
     fn mock_gemma_tokenizer() -> Tokenizer {
         let spec = serde_json::json!({
