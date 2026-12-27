@@ -2007,26 +2007,21 @@ impl QuartzEngine {
                                     *needs_escalation = false;
                                 }
                                 Some(FieldDecisionOutput::Score { decision, best_option, expected_score, probs, confidence, needs_escalation, .. }) => {
-                                    let mut sum_p = 0.0f32;
-                                    for (k, v) in probs.iter_mut() {
-                                        let p_dc = dc_probs.get(k).copied().unwrap_or(0.0);
-                                        *v = w_s1 * *v + w_s2 * p_dc;
-                                        sum_p += *v;
-                                    }
-                                    let inv = if sum_p > 1e-6 { 1.0 / sum_p } else { 1.0 };
+                                    *expected_score = blend_score(
+                                        &fld.options,
+                                        probs,
+                                        ScoreVerification::Votes(&dc_probs),
+                                        w_s2,
+                                    );
                                     let mut top_k = s2_top;
                                     let mut top_v = -1.0f32;
-                                    let mut exp_sc = 0.0f32;
-                                    for (idx_o, opt_lbl) in fld.options.iter().enumerate() {
-                                        if let Some(v) = probs.get_mut(opt_lbl) {
-                                            *v *= inv;
-                                            exp_sc += *v * (idx_o as f32 + 1.0);
+                                    for opt_lbl in &fld.options {
+                                        if let Some(v) = probs.get(opt_lbl) {
                                             if *v > top_v { top_v = *v; top_k = opt_lbl.clone(); }
                                         }
                                     }
                                     *decision = top_k.clone();
                                     *best_option = top_k;
-                                    *expected_score = exp_sc;
                                     *confidence = top_v;
                                     *needs_escalation = false;
                                 }
@@ -2270,16 +2265,15 @@ impl QuartzEngine {
                                     needs_escalation,
                                     ..
                                 }) => {
-                                    let mut sum_p = 0.0f32;
-                                    for (k, v) in probs.iter_mut() {
-                                        *v = w_s1 * *v + if k == &s2_choice { w_s2 } else { 0.0 };
-                                        sum_p += *v;
-                                    }
-                                    let inv = if sum_p > 1e-6 { 1.0 / sum_p } else { 1.0 };
+                                    *expected_score = blend_score(
+                                        &fld.options,
+                                        probs,
+                                        ScoreVerification::Choice(&s2_choice),
+                                        w_s2,
+                                    );
                                     let mut top_k = s2_choice.clone();
                                     let mut top_v = -1.0f32;
-                                    for (k, v) in probs.iter_mut() {
-                                        *v *= inv;
+                                    for (k, v) in probs.iter() {
                                         if *v > top_v {
                                             top_v = *v;
                                             top_k = k.clone();
@@ -2288,12 +2282,6 @@ impl QuartzEngine {
                                     *decision = top_k.clone();
                                     *best_option = top_k;
                                     *confidence = top_v;
-                                    *expected_score = fld
-                                        .options
-                                        .iter()
-                                        .enumerate()
-                                        .map(|(i, o)| (i as f32) * probs.get(o).copied().unwrap_or(0.0))
-                                        .sum();
                                     *needs_escalation = false;
                                 }
                                 _ => {}
@@ -4190,6 +4178,43 @@ pub fn build_escalate_rationale_prompt(
     prompt
 }
 
+#[cfg(any(feature = "cuda", test))]
+enum ScoreVerification<'a> {
+    Votes(&'a std::collections::HashMap<String, f32>),
+    Choice(&'a str),
+}
+
+/// Blend S2 into S1 and return the expected zero-based index in schema order.
+#[cfg(any(feature = "cuda", test))]
+fn blend_score(
+    options: &[String],
+    probs: &mut BTreeMap<String, f32>,
+    verification: ScoreVerification<'_>,
+    w_s2: f32,
+) -> f32 {
+    let w_s1 = 1.0 - w_s2;
+    let mut sum = 0.0;
+    for (label, p) in probs.iter_mut() {
+        let s2 = match verification {
+            ScoreVerification::Votes(votes) => votes.get(label).copied().unwrap_or(0.0),
+            ScoreVerification::Choice(choice) => f32::from(label == choice),
+        };
+        *p = w_s1 * *p + w_s2 * s2;
+        sum += *p;
+    }
+    if sum > 1e-6 {
+        let inv = 1.0 / sum;
+        for p in probs.values_mut() {
+            *p *= inv;
+        }
+    }
+    options
+        .iter()
+        .enumerate()
+        .map(|(i, label)| i as f32 * probs.get(label).copied().unwrap_or(0.0))
+        .sum()
+}
+
 /// Extract the final chosen option from a concise System-2 CoT cascade response.
 /// Fields of an inline text decision that the cascade must verify with S2: categorical or score
 /// outputs with at least two options whose S1 confidence is strictly below the request threshold.
@@ -4438,6 +4463,36 @@ mod cascade_tests {
     };
     use std::collections::BTreeMap;
     use tokenizers::Tokenizer;
+
+    #[test]
+    fn vote_and_choice_blends_use_zero_based_schema_order() {
+        use super::{ScoreVerification, blend_score};
+
+        let options = ["low", "medium", "high"].map(String::from);
+        let mut vote_probs = BTreeMap::from([
+            ("low".into(), 0.5),
+            ("medium".into(), 0.25),
+            ("high".into(), 0.25),
+        ]);
+        let mut choice_probs = vote_probs.clone();
+        let votes = std::collections::HashMap::from([("low".into(), 1.0)]);
+        let vote = blend_score(
+            &options,
+            &mut vote_probs,
+            ScoreVerification::Votes(&votes),
+            0.5,
+        );
+        let choice = blend_score(
+            &options,
+            &mut choice_probs,
+            ScoreVerification::Choice("low"),
+            0.5,
+        );
+
+        assert_eq!(vote_probs, choice_probs);
+        assert_eq!(vote, choice);
+        assert_eq!(vote, 0.375); // 0 * 0.75 + 1 * 0.125 + 2 * 0.125
+    }
 
     #[test]
     fn initial_verification_chat_budget() {
