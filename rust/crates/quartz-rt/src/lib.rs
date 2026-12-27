@@ -279,6 +279,19 @@ pub enum FieldDecisionOutput {
     },
 }
 
+impl FieldDecisionOutput {
+    fn needs_escalation(&self) -> bool {
+        match self {
+            Self::MultiChoice { needs_escalation, .. } => needs_escalation.values().any(|&flag| flag),
+            Self::Categorical { needs_escalation, .. }
+            | Self::Score { needs_escalation, .. }
+            | Self::TimeSpan { needs_escalation, .. }
+            | Self::Box { needs_escalation, .. }
+            | Self::TextSpan { needs_escalation, .. } => *needs_escalation,
+        }
+    }
+}
+
 fn is_false(b: &bool) -> bool {
     !*b
 }
@@ -300,6 +313,26 @@ pub struct DecisionResponse {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cascade_reasoning: Option<String>,
     pub decisions: BTreeMap<String, FieldDecisionOutput>,
+}
+
+impl DecisionResponse {
+    fn finish_text_cascade(&mut self, reasonings: &[String]) {
+        // Verification can resolve the last abstention even though the cascade ran.
+        self.needs_escalation = self.decisions.values().any(FieldDecisionOutput::needs_escalation);
+        if !reasonings.is_empty() {
+            self.cascade_reasoning = Some(reasonings.join("\n---\n"));
+        }
+    }
+
+    fn should_generate_rationale(&self, trigger_classes: &[String]) -> bool {
+        self.needs_escalation
+            || (!trigger_classes.is_empty()
+                && self.decisions.values().any(|field| match field {
+                    FieldDecisionOutput::Categorical { best_option, .. }
+                    | FieldDecisionOutput::Score { best_option, .. } => trigger_classes.contains(best_option),
+                    _ => false,
+                }))
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -2320,9 +2353,7 @@ impl QuartzEngine {
                         reasonings.push(full_text);
                     }
                 }
-                if !reasonings.is_empty() {
-                    resp.cascade_reasoning = Some(reasonings.join("\n---\n"));
-                }
+                resp.finish_text_cascade(&reasonings);
             }
         }
         Ok(())
@@ -3302,7 +3333,6 @@ impl QuartzEngine {
         raw_text: Option<&str>,
     ) -> DecisionResponse {
         let mut decisions = BTreeMap::new();
-        let mut any_escalation = false;
 
         for (fld, ho) in req.schema.iter().zip(head_outputs.iter()) {
             let out = match fld.field_type.as_str() {
@@ -3321,9 +3351,6 @@ impl QuartzEngine {
                         }
                     }
                     let esc = ho.epistemic_uncertainty >= req.abstain_threshold;
-                    if esc {
-                        any_escalation = true;
-                    }
                     FieldDecisionOutput::Categorical {
                         field_type: fld.field_type.clone(),
                         decision: if esc { "uncertain".to_string() } else { best_opt.clone() },
@@ -3359,9 +3386,6 @@ impl QuartzEngine {
                         }
                     }
                     let esc = ho.epistemic_uncertainty >= req.abstain_threshold;
-                    if esc {
-                        any_escalation = true;
-                    }
                     FieldDecisionOutput::Score {
                         field_type: "score".to_string(),
                         decision: if esc { "uncertain".to_string() } else { best_opt.clone() },
@@ -3388,9 +3412,6 @@ impl QuartzEngine {
                         let ap = ho.multi_alpha_pos.get(i).copied().unwrap_or(1.0);
                         let bn = ho.multi_beta_neg.get(i).copied().unwrap_or(1.0);
                         let esc = u >= req.abstain_threshold;
-                        if esc {
-                            any_escalation = true;
-                        }
                         probs.insert(opt.clone(), p);
                         cis.insert(opt.clone(), beta_ci95(ap, bn));
                         conf.insert(opt.clone(), p.max(1.0 - p));
@@ -3490,7 +3511,7 @@ impl QuartzEngine {
             num_prefill_tokens,
             prefix_cache_hit,
             abstain_threshold: req.abstain_threshold,
-            needs_escalation: any_escalation,
+            needs_escalation: decisions.values().any(FieldDecisionOutput::needs_escalation),
             loops_executed,
             selected_block_ids,
             lm_head_faulted: self.model.is_lm_head_loaded(),
@@ -4051,23 +4072,7 @@ impl QuartzEngine {
     /// chosen verdict (off the ALREADY-HOT `ContextHandle` when `context_id` is supplied).
     pub fn escalate(&self, req: &EscalateRequest) -> Result<EscalateResponse> {
         let dec = self.decide(&req.decision)?;
-        let mut should_escalate = dec.needs_escalation;
-        if !should_escalate && !req.trigger_classes.is_empty() {
-            for out in dec.decisions.values() {
-                match out {
-                    FieldDecisionOutput::Categorical { best_option, .. }
-                    | FieldDecisionOutput::Score { best_option, .. } => {
-                        if req.trigger_classes.contains(best_option) {
-                            should_escalate = true;
-                            break;
-                        }
-                    }
-                    _ => {}
-                }
-            }
-        }
-
-        if !should_escalate {
+        if !dec.should_generate_rationale(&req.trigger_classes) {
             return Ok(EscalateResponse {
                 decision: dec,
                 escalated: false,
@@ -4501,6 +4506,119 @@ mod cascade_tests {
         assert_eq!(reasoning_e.as_deref(), Some("Thinking Process:"));
     }
 
+    fn resolved_choice_response() -> DecisionResponse {
+        let mut decisions = BTreeMap::new();
+        let mut probs = BTreeMap::new();
+        probs.insert("none".to_string(), 0.14);
+        probs.insert("T-0513".to_string(), 0.86);
+        let mut cis = BTreeMap::new();
+        cis.insert("none".to_string(), [0.05, 0.25]);
+        cis.insert("T-0513".to_string(), [0.75, 0.95]);
+        decisions.insert(
+            "pick".to_string(),
+            FieldDecisionOutput::Categorical {
+                field_type: "choice".to_string(),
+                decision: "T-0513".to_string(),
+                best_option: "T-0513".to_string(),
+                probs,
+                credible_intervals_95: cis,
+                confidence: 0.86,
+                epistemic_uncertainty: 0.08,
+                evidence_strength: 12.0,
+                needs_escalation: false,
+            },
+        );
+        DecisionResponse {
+            request_id: "qesc_1".to_string(),
+            backend: "cuda".to_string(),
+            latency_ms: 42.0,
+            num_prefill_tokens: 64,
+            prefix_cache_hit: false,
+            abstain_threshold: 0.4,
+            needs_escalation: false,
+            loops_executed: 1,
+            selected_block_ids: vec![],
+            lm_head_faulted: false,
+            cascade_escalated: false,
+            cascade_reasoning: None,
+            decisions,
+        }
+    }
+
+    #[test]
+    fn resolved_cascade_skips_rationale_unless_winner_triggers_it() {
+        let mut dec = resolved_choice_response();
+        // Both vote and ordinary verification clear the field before finalization.
+        dec.needs_escalation = true;
+        dec.cascade_escalated = true;
+        dec.finish_text_cascade(&["FINAL: T-0513".into()]);
+        assert!(!dec.needs_escalation);
+        assert!(dec.cascade_escalated);
+        assert!(!dec.should_generate_rationale(&[]));
+        assert!(!dec.should_generate_rationale(&["none".into()]));
+        assert!(dec.should_generate_rationale(&["T-0513".into()]));
+    }
+
+    #[test]
+    fn failed_score_verification_keeps_rationale_pending() {
+        let mut dec = resolved_choice_response();
+        dec.decisions.insert(
+            "risk".into(),
+            FieldDecisionOutput::Score {
+                field_type: "score".into(),
+                decision: "uncertain".into(),
+                best_option: "high".into(),
+                expected_score: 1.6,
+                expected_score_ci_95: [1.1, 2.0],
+                probs: BTreeMap::from([("low".into(), 0.4), ("high".into(), 0.6)]),
+                credible_intervals_95: BTreeMap::new(),
+                confidence: 0.6,
+                epistemic_uncertainty: 0.7,
+                evidence_strength: 3.0,
+                needs_escalation: true,
+            },
+        );
+        dec.needs_escalation = true;
+        dec.cascade_escalated = true;
+        dec.finish_text_cascade(&["FINAL: T-0513".into(), "unparseable".into()]);
+        assert!(dec.needs_escalation);
+        assert!(dec.should_generate_rationale(&[]));
+
+        if let FieldDecisionOutput::Score { decision, needs_escalation, .. } =
+            dec.decisions.get_mut("risk").unwrap()
+        {
+            *decision = "high".into();
+            *needs_escalation = false;
+        }
+        dec.finish_text_cascade(&["FINAL: high".into()]);
+        assert!(!dec.needs_escalation);
+        assert!(dec.should_generate_rationale(&["high".into()]));
+    }
+
+    #[test]
+    fn cascade_preserves_multi_choice_flags_per_response() {
+        let mut batch = [resolved_choice_response(), resolved_choice_response()];
+        for (dec, uncertain) in batch.iter_mut().zip([true, false]) {
+            dec.needs_escalation = true;
+            dec.cascade_escalated = true;
+            dec.decisions.insert(
+                "tags".into(),
+                FieldDecisionOutput::MultiChoice {
+                    field_type: "multi_choice".into(),
+                    probs: BTreeMap::new(),
+                    credible_intervals_95: BTreeMap::new(),
+                    confidence: BTreeMap::new(),
+                    epistemic_uncertainty: BTreeMap::new(),
+                    needs_escalation: BTreeMap::from([("a".into(), false), ("b".into(), uncertain)]),
+                },
+            );
+            dec.finish_text_cascade(&["FINAL: T-0513".into()]);
+        }
+        assert!(batch[0].needs_escalation);
+        assert!(batch[0].should_generate_rationale(&[]));
+        assert!(!batch[1].needs_escalation);
+    }
+
     #[test]
     fn test_build_escalate_rationale_prompt_includes_media_schema_and_decision() {
         let req: EscalateRequest = serde_json::from_value(serde_json::json!({
@@ -4527,43 +4645,7 @@ mod cascade_tests {
         // Rationale reasoning effort must default to None (thinking disabled).
         assert!(req.rationale_reasoning_effort.is_none());
 
-        let mut decisions = BTreeMap::new();
-        let mut probs = BTreeMap::new();
-        probs.insert("none".to_string(), 0.14);
-        probs.insert("T-0513".to_string(), 0.86);
-        let mut cis = BTreeMap::new();
-        cis.insert("none".to_string(), [0.05, 0.25]);
-        cis.insert("T-0513".to_string(), [0.75, 0.95]);
-        decisions.insert(
-            "pick".to_string(),
-            FieldDecisionOutput::Categorical {
-                field_type: "choice".to_string(),
-                decision: "T-0513".to_string(),
-                best_option: "T-0513".to_string(),
-                probs,
-                credible_intervals_95: cis,
-                confidence: 0.86,
-                epistemic_uncertainty: 0.08,
-                evidence_strength: 12.0,
-                needs_escalation: false,
-            },
-        );
-        let dec = DecisionResponse {
-            request_id: "qesc_1".to_string(),
-            backend: "cuda".to_string(),
-            latency_ms: 42.0,
-            num_prefill_tokens: 64,
-            prefix_cache_hit: false,
-            abstain_threshold: 0.4,
-            needs_escalation: false,
-            loops_executed: 1,
-            selected_block_ids: vec![],
-            lm_head_faulted: false,
-            cascade_escalated: false,
-            cascade_reasoning: None,
-            decisions,
-        };
-
+        let dec = resolved_choice_response();
         let prompt = build_escalate_rationale_prompt(&req, &dec, false);
         assert!(prompt.contains("New proposal: Add retry backoff."));
         assert!(prompt.contains("T-0513 (proposed): Add exponential backoff on retries."));
